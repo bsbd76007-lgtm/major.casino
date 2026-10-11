@@ -5,7 +5,9 @@ import { Prisma, Role } from '@prisma/client';
 import { PASSWORD_POLICY, passwordProblems } from '@frigat/shared';
 import { config } from '../config';
 import { prisma } from '../config/prisma';
-import { identityFromRequest } from '../middleware/auth';
+import { identityFromRequest, signAdminSession } from '../middleware/auth';
+import { writeAudit } from '../services/audit.service';
+import { NOT_ME_KEYBOARD, notifyUser } from '../services/telegram.service';
 import {
   throttled,
   recordAccountFailure,
@@ -276,6 +278,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
         createdAt: true,
         referralCode: true,
         totpEnabled: true,
+        telegramId: true,
         telegramUsername: true,
         telegramLinkedAt: true,
         wallets: { select: { balance: true, currency: true } },
@@ -293,7 +296,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
       createdAt: user.createdAt,
       referralCode: user.referralCode,
       totpEnabled: user.totpEnabled,
-      telegram: user.telegramUsername
+      telegram: user.telegramId
         ? { username: user.telegramUsername, linkedAt: user.telegramLinkedAt }
         : null,
       balance: wallet?.balance.toString() ?? '0',
@@ -532,7 +535,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
 
       req.log.warn(
         { userId: user.id, role: user.role, ip: req.ip },
-        'sign-in completed WITHOUT the email second factor (admin/designated bypass)'
+        'sign-in completed WITHOUT a second factor (admin/designated bypass; admin panel needs an authenticator)'
       );
 
       return reply.send({
@@ -879,8 +882,19 @@ export function registerAuthRoutes(app: FastifyInstance) {
       clearThrottle(req.ip, 'totp-verify', account.id);
       req.log.info({ userId: account.id }, 'sign-in completed with authenticator code');
 
+      const isAdmin = account.role === Role.ADMIN;
+      if (isAdmin) {
+        await writeAudit({
+          adminId: account.id,
+          action: 'ADMIN_SESSION_OPENED',
+          details: { ip: req.ip, userAgent: req.headers['user-agent'] ?? null, via: 'sign-in' },
+        });
+        void notifyUser(account.id, `🔐 FRIGAT admin signed in from IP ${req.ip}. Not you? Press the button below.`, NOT_ME_KEYBOARD);
+      }
+
       return reply.code(200).send({
         token: signToken(account.id, account.role, account.tokenVersion),
+        ...(isAdmin ? { adminSession: signAdminSession(account.id, account.tokenVersion) } : {}),
         user: {
           id: account.id,
           email: account.email,

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { apiFetch } from '@/lib/api';
+import { adminFetch } from '@/lib/adminClient';
 import { formatDecimalString } from '@/lib/decimal';
 
 export interface WithdrawalRow {
@@ -42,7 +42,7 @@ export function WithdrawalQueue({
     setBusy(id);
     setMessage(null);
     try {
-      const response = await apiFetch(`/api/admin/withdrawals/${id}`, {
+      const response = await adminFetch(`/api/admin/withdrawals/${id}`, {
         method: 'POST',
         body: JSON.stringify({ action, reason: action === 'REJECT' ? reason : undefined }),
       });

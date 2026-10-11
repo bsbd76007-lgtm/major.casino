@@ -15,9 +15,8 @@ import {
   sealSecret,
   spendSecondFactor,
 } from '../services/totp.service';
+import { botUsername, createLinkToken, sendTelegram } from '../services/telegram.service';
 import { gameState } from '../websocket/gameState.store';
-
-const TELEGRAM_USERNAME = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
 
 const OPEN_WITHDRAWALS = ['PENDING', 'PENDING_ADMIN_REVIEW', 'CONFIRMING'] as const;
 
@@ -44,6 +43,7 @@ export function registerAccountRoutes(app: FastifyInstance) {
       select: {
         totpEnabled: true,
         totpBackupCodes: true,
+        telegramId: true,
         telegramUsername: true,
         telegramLinkedAt: true,
       },
@@ -53,7 +53,7 @@ export function registerAccountRoutes(app: FastifyInstance) {
     return reply.send({
       totpEnabled: user.totpEnabled,
       backupCodesRemaining: user.totpEnabled ? user.totpBackupCodes.length : 0,
-      telegram: user.telegramUsername
+      telegram: user.telegramId
         ? { username: user.telegramUsername, linkedAt: user.telegramLinkedAt }
         : null,
     });
@@ -164,34 +164,34 @@ export function registerAccountRoutes(app: FastifyInstance) {
     return reply.send({ enabled: false });
   });
 
-  app.post<{ Body: { username?: unknown } }>('/api/account/telegram', async (req, reply) => {
+  app.post('/api/account/telegram', async (req, reply) => {
     const userId = requireUser(req, reply);
     if (!userId) return reply;
 
-    const username = str(req.body?.username).replace(/^@/, '');
-    if (!TELEGRAM_USERNAME.test(username)) {
-      return reply.code(400).send({
-        error: 'invalid_telegram_username',
-        message: 'Enter a Telegram username: 5–32 letters, digits or underscores.',
+    const bot = await botUsername();
+    if (!bot) {
+      return reply.code(503).send({
+        error: 'telegram_unavailable',
+        message: 'Telegram is not available right now. Try again later.',
       });
     }
 
-    const linkedAt = new Date();
-    await prisma.user.update({
-      where: { id: userId },
-      data: { telegramUsername: username, telegramLinkedAt: linkedAt },
-    });
-    return reply.send({ telegram: { username, linkedAt } });
+    const { token, expiresAt } = createLinkToken(userId);
+    return reply.send({ linkUrl: `https://t.me/${bot}?start=${token}`, expiresAt });
   });
 
   app.delete('/api/account/telegram', async (req, reply) => {
     const userId = requireUser(req, reply);
     if (!userId) return reply;
 
+    const before = await prisma.user.findUnique({ where: { id: userId }, select: { telegramId: true } });
     await prisma.user.update({
       where: { id: userId },
-      data: { telegramUsername: null, telegramLinkedAt: null },
+      data: { telegramId: null, telegramUsername: null, telegramLinkedAt: null },
     });
+    if (before?.telegramId) {
+      void sendTelegram(before.telegramId, 'This Telegram account was disconnected from FRIGAT.');
+    }
     return reply.send({ telegram: null });
   });
 

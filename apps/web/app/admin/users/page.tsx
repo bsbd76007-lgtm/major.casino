@@ -1,10 +1,9 @@
 import { Suspense } from 'react';
-import { cookies } from 'next/headers';
 
 import { UsersTable } from '@/app/admin/users/UsersTable';
 import type { AdminUserRow } from '@/app/admin/users/UserDrawer';
 
-import { SESSION_COOKIE } from '@/lib/adminAuth';
+import { adminRequestHeaders } from '@/lib/adminApi.server';
 import { API_URL } from '@/lib/endpoints';
 
 export const dynamic = 'force-dynamic';
@@ -17,14 +16,14 @@ interface UsersResponse {
 }
 
 async function loadUsers(q: string, skip: number) {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const headers = await adminRequestHeaders();
   const base = API_URL;
   const search = new URLSearchParams({ take: '25', skip: String(skip) });
   if (q) search.set('q', q);
 
   try {
     const response = await fetch(`${base}/api/admin/users?${search}`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: headers ?? {},
       cache: 'no-store',
     });
     if (!response.ok) return { error: `Users API returned ${response.status}.` };

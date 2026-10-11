@@ -545,6 +545,33 @@ html[data-admin-theme='light'] .adm-table td { border-bottom-color: #eef2f7; }
 .admin-gate__btn--quiet {
   color: #dfe7ee; background: transparent; border: 1px solid #1e2731;
 }
+button.admin-gate__btn { border: 0; font-family: inherit; cursor: pointer; }
+button.admin-gate__btn--quiet { border: 1px solid #1e2731; }
+.admin-gate__btn:disabled { opacity: .6; cursor: default; }
+.admin-gate__form {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: min(100%, 320px); margin-top: 8px;
+}
+.admin-gate__form .admin-gate__actions { justify-content: center; margin-top: 0; }
+.admin-gate__input {
+  width: 100%; padding: 10px 12px; text-align: center;
+  font-family: var(--fg-num); font-size: 20px; font-weight: 600; letter-spacing: .2em;
+  color: #dfe7ee; background: #0f172a; border: 1px solid #1e2731; border-radius: var(--fg-r);
+}
+.admin-gate__input:focus-visible { outline: 2px solid #5b8fb9; outline-offset: 2px; }
+.admin-gate__error { margin: 0; font-size: 13px; line-height: 1.5; color: #f87171; }
+.admin-gate__link { font-size: 13px; color: #7d8b9a; }
+.admin-stepup {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(7, 11, 15, .8);
+}
+.admin-stepup__card {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: min(100%, 400px); padding: 24px; text-align: center;
+  color: #dfe7ee; background: #111820; border: 1px solid #1e2731; border-radius: var(--fg-r);
+}
+.admin-stepup__title { font-size: 20px; }
 
 
 .supadm {

@@ -17,6 +17,7 @@ export interface AuthedUser {
 
 interface AuthResponse {
   token?: string;
+  adminSession?: string;
   user?: AuthedUser;
   error?: string;
   message?: string;
@@ -57,13 +58,13 @@ const FALLBACK_COPY: Record<string, string> = {
   account_deleted: 'This account has been deleted.',
 };
 
-async function establishSession(token: string): Promise<void> {
+async function establishSession(token: string, adminSession?: string): Promise<void> {
   writeStoredToken(token);
   try {
     await fetch('/api/session', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, adminSession }),
     });
   } catch {
   }
@@ -145,7 +146,7 @@ export async function verifyTotp(challenge: string, code: string): Promise<Authe
     throw new AuthError(messageFor(body, response.status));
   }
 
-  await establishSession(parsed.token);
+  await establishSession(parsed.token, parsed.adminSession);
   return parsed.user;
 }
 

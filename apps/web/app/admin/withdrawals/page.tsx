@@ -1,8 +1,7 @@
-import { cookies } from 'next/headers';
 
 import { WithdrawalQueue, type WithdrawalRow } from '@/app/admin/withdrawals/WithdrawalQueue';
 
-import { SESSION_COOKIE } from '@/lib/adminAuth';
+import { adminRequestHeaders } from '@/lib/adminApi.server';
 import { API_URL } from '@/lib/endpoints';
 
 export const dynamic = 'force-dynamic';
@@ -15,11 +14,11 @@ interface QueueResponse {
 }
 
 async function loadQueue() {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const headers = await adminRequestHeaders();
   const base = API_URL;
   try {
     const response = await fetch(`${base}/api/admin/withdrawals?status=PENDING&take=50`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: headers ?? {},
       cache: 'no-store',
     });
     if (!response.ok) return { error: `Withdrawals API returned ${response.status}.` };

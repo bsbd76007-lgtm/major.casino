@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { Prisma, Role, TransactionType, TransactionStatus } from '@prisma/client';
 import { prisma } from '../../config/prisma';
-import { requireAdmin } from '../../middleware/auth';
+import { requireAdmin, requireFreshAdmin } from '../../middleware/auth';
 import { adjustBalance, InsufficientFundsError } from '../../services/ledger.service';
 import { auditWithin, isUnknownAdminError } from '../../services/audit.service';
 
@@ -130,7 +130,7 @@ export function registerAdminUserRoutes(app: FastifyInstance) {
     Body: { amount?: string; direction?: string; reason?: string; idempotencyKey?: string };
   }>(
     '/api/admin/users/:id/balance',
-    { preHandler: requireAdmin },
+    { preHandler: requireFreshAdmin },
     async (req, reply) => {
       const { amount, direction, reason, idempotencyKey } = req.body ?? {};
       const adminId = req.identity!.userId;
@@ -181,7 +181,7 @@ export function registerAdminUserRoutes(app: FastifyInstance) {
 
   app.patch<{ Params: { id: string }; Body: { role?: string; reason?: string } }>(
     '/api/admin/users/:id/role',
-    { preHandler: requireAdmin },
+    { preHandler: requireFreshAdmin },
     async (req, reply) => {
       const { role, reason } = req.body ?? {};
       const adminId = req.identity!.userId;
@@ -227,7 +227,7 @@ export function registerAdminUserRoutes(app: FastifyInstance) {
 
   app.patch<{ Params: { id: string }; Body: { revSharePercentage?: string; reason?: string } }>(
     '/api/admin/users/:id/revshare',
-    { preHandler: requireAdmin },
+    { preHandler: requireFreshAdmin },
     async (req, reply) => {
       const { revSharePercentage, reason } = req.body ?? {};
       const adminId = req.identity!.userId;
@@ -287,7 +287,7 @@ export function registerAdminUserRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string }; Body: { frozen?: boolean; reason?: string } }>(
     '/api/admin/users/:id/freeze',
-    { preHandler: requireAdmin },
+    { preHandler: requireFreshAdmin },
     async (req, reply) => {
       const { frozen, reason } = req.body ?? {};
       const adminId = req.identity!.userId;

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useSocket } from '@/hooks/useSocket';
-import { apiJson, ApiError } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { adminJson } from '@/lib/adminClient';
 import { WS_URL } from '@/lib/endpoints';
 
 export interface SupportMessage {
@@ -57,7 +58,7 @@ export function SupportConsole() {
 
   const load = useCallback(async () => {
     try {
-      const body = await apiJson<{ tickets: SupportTicket[] }>('api/support/tickets');
+      const body = await adminJson<{ tickets: SupportTicket[] }>('/api/admin/support/tickets');
       setTickets(body.tickets ?? []);
       setError(null);
     } catch (err) {
@@ -136,7 +137,7 @@ export function SupportConsole() {
     setSending(true);
     setError(null);
     try {
-      const body = await apiJson<{ message: SupportMessage }>('api/support/message', {
+      const body = await adminJson<{ message: SupportMessage }>('/api/admin/support/message', {
         method: 'POST',
         body: JSON.stringify({ ticketId: selectedId, text }),
       });
@@ -161,7 +162,7 @@ export function SupportConsole() {
   const closeTicket = useCallback(async () => {
     if (!selectedId) return;
     try {
-      await apiJson('api/support/close', {
+      await adminJson('/api/admin/support/close', {
         method: 'POST',
         body: JSON.stringify({ ticketId: selectedId }),
       });

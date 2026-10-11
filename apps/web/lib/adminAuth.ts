@@ -1,6 +1,11 @@
 import { jwtVerify } from 'jose';
+import type { NextResponse } from 'next/server';
 
 export const SESSION_COOKIE = 'token';
+
+export const ADMIN_SESSION_COOKIE = 'admin_session';
+
+export const ADMIN_SESSION_HEADER = 'x-admin-session';
 
 export interface AdminClaims {
   userId: string;
@@ -15,10 +20,10 @@ export type SessionResult =
   | { status: 'forbidden'; claims: AdminClaims }
   | { status: 'misconfigured' };
 
-function secretKey(): Uint8Array | null {
+function secretKey(suffix = ''): Uint8Array | null {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) return null;
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(`${secret}${suffix}`);
 }
 
 export async function verifySession(
@@ -53,4 +58,34 @@ export async function verifySession(
   } catch {
     return { status: 'invalid' };
   }
+}
+
+export async function verifyAdminSession(
+  token: string | undefined | null,
+  userId: string
+): Promise<{ expiresAt: number } | null> {
+  const key = secretKey(':admin-session');
+  if (!key || !token) return null;
+
+  try {
+    const { payload } = await jwtVerify(token, key, { algorithms: ['HS256'] });
+    if (payload.purpose !== 'admin' || payload.sub !== userId || typeof payload.exp !== 'number') {
+      return null;
+    }
+    return { expiresAt: payload.exp * 1000 };
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminSessionCookie(response: NextResponse, token: string, expiresAt: string) {
+  response.cookies.set({
+    name: ADMIN_SESSION_COOKIE,
+    value: token,
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    expires: new Date(expiresAt),
+  });
 }

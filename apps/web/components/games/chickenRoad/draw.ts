@@ -1,12 +1,8 @@
-import type { KeyedSprite } from '@/lib/spriteMask';
-
 import type { View } from './view';
 import { PIXEL_SIZE } from './config';
 import {
   CAR_PALETTES,
   PAL,
-  chickenFrame,
-  drawSprite,
   px,
   pxQuad,
   type CarPalette,
@@ -318,8 +314,6 @@ export function drawRoad(ctx: CanvasRenderingContext2D, v: View, road: RoadSpec)
   }
 }
 
-export function drawAtmosphere(_ctx: CanvasRenderingContext2D, _v: View) {}
-
 export type CoverState = 'ahead' | 'next' | 'stand' | 'cleared';
 
 export function drawCover(
@@ -329,8 +323,6 @@ export function drawCover(
   t: number,
   radius: number,
   state: CoverState,
-  multiplier: string,
-  chance: string,
   timeSeconds: number,
   _locked = false
 ) {
@@ -529,23 +521,6 @@ export function roundedRect(
   ctx.closePath();
 }
 
-export const CHICKEN_RENDERER: 'vector' | 'image' = 'vector';
-
-export const CHICKEN_SPRITE_SRC = '/chicken.modal.jpg';
-
-export function drawChickenSprite(
-  ctx: CanvasRenderingContext2D,
-  sprite: KeyedSprite,
-  cx: number,
-  cy: number,
-  boxH: number
-) {
-  const aspect = sprite.width / sprite.height;
-  const drawH = boxH;
-  const drawW = boxH * aspect;
-  ctx.drawImage(sprite.canvas, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
-}
-
 export function drawChickenSmooth(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -639,16 +614,4 @@ export function drawChickenSmooth(
   ctx.fill();
 
   ctx.restore();
-}
-
-export function drawChicken(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  boxH: number,
-  timeSeconds: number
-) {
-  const frame = chickenFrame(timeSeconds);
-  const footY = cy + boxH * 0.5;
-  drawSprite(ctx, frame, cx, footY, boxH);
 }

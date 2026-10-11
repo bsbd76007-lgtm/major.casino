@@ -8,6 +8,7 @@ import { version as SERVER_VERSION } from '../package.json';
 import { registerSocketServer } from './websocket/socket.server';
 import { registerSessionGuard } from './middleware/auth';
 import { registerRoutes } from './routes';
+import { startTelegramBot } from './services/telegram.bot';
 
 export async function buildApp(options: { logger?: boolean } = {}) {
   const app = Fastify({
@@ -80,10 +81,12 @@ export async function buildApp(options: { logger?: boolean } = {}) {
 
 async function bootstrap() {
   const app = await buildApp();
+  let stopTelegram = () => {};
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received — shutting down`);
     try {
+      stopTelegram();
       await app.close();
       await prisma.$disconnect();
       process.exit(0);
@@ -97,6 +100,7 @@ async function bootstrap() {
 
   await app.listen({ host: config.host, port: config.port });
   app.log.info(`Frigat server listening on ${config.host}:${config.port}`);
+  stopTelegram = startTelegramBot(app.log);
 }
 
 if (require.main === module) {

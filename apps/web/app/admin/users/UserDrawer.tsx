@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { apiFetch } from '@/lib/api';
+import { adminFetch } from '@/lib/adminClient';
 import { formatDecimalString } from '@/lib/decimal';
 
 export interface AdminUserRow {
@@ -62,7 +62,7 @@ export function UserDrawer({
     setBusy(label);
     setMessage(null);
     try {
-      const response = await apiFetch(`/api/admin/${path}`, {
+      const response = await adminFetch(`/api/admin/${path}`, {
         method,
         body: JSON.stringify(body),
       });

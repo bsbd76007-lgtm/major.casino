@@ -9,7 +9,10 @@ export type AdminAction =
   | 'ACCOUNT_UNFROZEN'
   | 'WITHDRAWAL_APPROVED'
   | 'WITHDRAWAL_REJECTED'
-  | 'RISK_CONFIG_UPDATED';
+  | 'RISK_CONFIG_UPDATED'
+  | 'ADMIN_SESSION_OPENED'
+  | 'ADMIN_SESSION_FAILED'
+  | 'SESSIONS_REVOKED';
 
 export interface AuditParams {
   adminId: string;

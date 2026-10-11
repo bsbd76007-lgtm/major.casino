@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { SupportSender, SupportStatus } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
-import { identityFromRequest, requireAdmin } from '../middleware/auth';
+import { checkAdminSession, identityFromRequest, requireAdmin } from '../middleware/auth';
 import { pushSupportEvent } from '../websocket/socket.server';
 
 const MAX_TEXT = 2000;
@@ -52,6 +52,9 @@ export function registerSupportRoutes(app: FastifyInstance) {
     const ticketId = String(req.body?.ticketId ?? '');
 
     if (identity?.role === 'ADMIN' && ticketId) {
+      const admin = await checkAdminSession(req);
+      if (!admin.ok) return reply.code(admin.status).send({ error: admin.error, message: admin.message });
+
       const ticket = await prisma.supportTicket.findUnique({ where: { id: ticketId } });
       if (!ticket) return reply.code(404).send({ error: 'ticket_not_found' });
 

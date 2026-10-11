@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { Prisma, GameType, TransactionType } from '@prisma/client';
 import { prisma } from '../../config/prisma';
-import { requireAdmin } from '../../middleware/auth';
+import { requireAdmin, requireFreshAdmin } from '../../middleware/auth';
 import { pushBalanceToUser } from '../../websocket/socket.server';
 import { auditWithin, isUnknownAdminError } from '../../services/audit.service';
 import {
@@ -155,7 +155,7 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
   for (const verb of ['approve', 'reject'] as const) {
     app.post<{ Params: { id: string }; Body: { reason?: string } }>(
       `/api/admin/withdrawals/:id/${verb}`,
-      { preHandler: requireAdmin },
+      { preHandler: requireFreshAdmin },
       async (req, reply) => {
         const adminId = req.identity!.userId;
         const reason = req.body?.reason;
@@ -211,7 +211,7 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string }; Body: { action?: string; reason?: string } }>(
     '/api/admin/withdrawals/:id',
-    { preHandler: requireAdmin },
+    { preHandler: requireFreshAdmin },
     async (req, reply) => {
       const { action, reason } = req.body ?? {};
       const adminId = req.identity!.userId;
@@ -268,7 +268,7 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
       maintenanceMessage?: string | null;
       limits?: Array<{ gameType?: string; minBet?: string; maxBet?: string; maxWin?: string }>;
     };
-  }>('/api/admin/risk', { preHandler: requireAdmin }, async (req, reply) => {
+  }>('/api/admin/risk', { preHandler: requireFreshAdmin }, async (req, reply) => {
     const { maintenanceMode, maintenanceMessage, limits } = req.body ?? {};
     const adminId = req.identity!.userId;
 

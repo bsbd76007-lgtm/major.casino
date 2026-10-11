@@ -14,7 +14,9 @@
     "test": "vitest run",
     "seed": "prisma db seed",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "admin:code": "tsx scripts/admin-code.ts",
+    "telegram:icons": "tsx scripts/telegram-icons.ts"
   },
   "prisma": {
     "seed": "tsx ../../prisma/seed.ts"

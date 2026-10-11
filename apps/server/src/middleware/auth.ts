@@ -97,18 +97,104 @@ export function identityFromRequest(req: FastifyRequest): AuthedIdentity | null 
   return { userId, role: claims.role === 'ADMIN' ? 'ADMIN' : 'USER' };
 }
 
-export async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
+const ADMIN_SESSION_SECRET = `${config.jwtSecret}:admin-session`;
+export const ADMIN_SESSION_HEADER = 'x-admin-session';
+export const ADMIN_SESSION_TTL_SECONDS = 2 * 60 * 60;
+export const STEP_UP_WINDOW_SECONDS = 5 * 60;
+
+export function signAdminSession(userId: string, tokenVersion: number): string {
+  return jwt.sign({ purpose: 'admin', tv: tokenVersion }, ADMIN_SESSION_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: ADMIN_SESSION_TTL_SECONDS,
+    subject: userId,
+  });
+}
+
+interface AdminSessionClaims {
+  userId: string;
+  tv: number;
+  verifiedAt: number;
+}
+
+function adminSessionFromRequest(req: FastifyRequest): AdminSessionClaims | null {
+  const raw = req.headers[ADMIN_SESSION_HEADER];
+  const token = typeof raw === 'string' ? raw.trim() : '';
+  if (!token) return null;
+
+  try {
+    const claims = jwt.verify(token, ADMIN_SESSION_SECRET, {
+      algorithms: ['HS256'],
+    }) as jwt.JwtPayload;
+    if (claims.purpose !== 'admin' || typeof claims.sub !== 'string') return null;
+    if (typeof claims.tv !== 'number' || typeof claims.iat !== 'number') return null;
+    return { userId: claims.sub, tv: claims.tv, verifiedAt: claims.iat };
+  } catch {
+    return null;
+  }
+}
+
+type AdminCheck =
+  | { ok: true; identity: AuthedIdentity; verifiedAt: number }
+  | { ok: false; status: number; error: string; message: string };
+
+export async function checkAdminSession(req: FastifyRequest): Promise<AdminCheck> {
   const identity = identityFromRequest(req);
-
   if (!identity) {
-    await reply.code(401).send({ error: 'unauthorized' });
-    return reply;
+    return { ok: false, status: 401, error: 'unauthorized', message: 'Sign in first.' };
   }
-  if (identity.role !== 'ADMIN') {
+
+  const user = await prisma.user.findUnique({
+    where: { id: identity.userId },
+    select: { role: true, tokenVersion: true, totpEnabled: true, deletedAt: true },
+  });
+  if (!user || user.deletedAt || user.role !== 'ADMIN') {
     req.log.warn({ userId: identity.userId }, 'non-admin blocked from admin route');
-    await reply.code(403).send({ error: 'forbidden' });
+    return { ok: false, status: 403, error: 'forbidden', message: 'This account is not an administrator.' };
+  }
+  if (!user.totpEnabled) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'totp_required',
+      message: 'Turn on two-factor sign-in for this account before using the admin panel.',
+    };
+  }
+
+  const session = adminSessionFromRequest(req);
+  if (!session || session.userId !== identity.userId || session.tv !== user.tokenVersion) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'admin_session_required',
+      message: 'Enter your authenticator code to open the admin panel.',
+    };
+  }
+
+  return { ok: true, identity: { userId: identity.userId, role: 'ADMIN' }, verifiedAt: session.verifiedAt };
+}
+
+async function guardAdmin(req: FastifyRequest, reply: FastifyReply, freshWithinSeconds: number | null) {
+  const check = await checkAdminSession(req);
+  if (!check.ok) {
+    await reply.code(check.status).send({ error: check.error, message: check.message });
     return reply;
   }
 
-  req.identity = identity;
+  if (freshWithinSeconds !== null && Date.now() / 1000 - check.verifiedAt > freshWithinSeconds) {
+    await reply.code(403).send({
+      error: 'step_up_required',
+      message: 'Confirm this action with a fresh authenticator code.',
+    });
+    return reply;
+  }
+
+  req.identity = check.identity;
+}
+
+export async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
+  return guardAdmin(req, reply, null);
+}
+
+export async function requireFreshAdmin(req: FastifyRequest, reply: FastifyReply) {
+  return guardAdmin(req, reply, STEP_UP_WINDOW_SECONDS);
 }

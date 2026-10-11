@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { apiJson } from '@/lib/api';
-import { API_URL } from '@/lib/token';
+import { adminJson } from '@/lib/adminClient';
 
 const THEME_KEY = 'frigat.admin.theme';
 
@@ -66,7 +65,7 @@ export function AdminHeader({
 
     const load = async () => {
       try {
-        const metrics = await apiJson<MetricsShape>(`${API_URL}/api/admin/metrics`);
+        const metrics = await adminJson<MetricsShape>('/api/admin/metrics');
         if (cancelled) return;
 
         const next: AdminAlert[] = [];

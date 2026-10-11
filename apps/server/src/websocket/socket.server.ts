@@ -84,6 +84,12 @@ export function pushSupportEvent(
   }
 }
 
+export function disconnectUser(userId: string, reason = 'Session revoked') {
+  for (const [ws, meta] of connectionMeta) {
+    if (meta.userId === userId) ws.close(1008, reason);
+  }
+}
+
 export function pushBalanceToUser(userId: string, balance: string) {
   const payload = JSON.stringify({ type: 'BALANCE', data: { balance } });
   for (const [ws, meta] of connectionMeta) {

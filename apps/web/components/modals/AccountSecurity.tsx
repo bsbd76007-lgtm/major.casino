@@ -10,13 +10,13 @@ import { useGameSocket } from '@/components/providers/GameSocketProvider';
 interface SecurityState {
   totpEnabled: boolean;
   backupCodesRemaining: number;
-  telegram: { username: string; linkedAt: string } | null;
+  telegram: { username: string | null; linkedAt: string } | null;
 }
 
 const ERROR_KEYS: Record<string, string> = {
   invalid_totp: 'security.totpInvalid',
   totp_not_set_up: 'security.totpRestart',
-  invalid_telegram_username: 'security.tgInvalid',
+  telegram_unavailable: 'security.tgUnavailable',
   invalid_password: 'security.deletePassword',
   balance_not_empty: 'security.deleteBalance',
   withdrawal_pending: 'security.deleteWithdrawal',
@@ -60,7 +60,6 @@ const CSS = `
   color: var(--fg-muted); border: 1px solid var(--fg-line); }
 .acsec__badge--on { color: var(--fg-pos-soft); border-color: color-mix(in srgb, var(--fg-pos) 45%, transparent);
   background: color-mix(in srgb, var(--fg-pos) 12%, transparent); }
-.acsec__badge--beta { color: var(--fg-gold); border-color: color-mix(in srgb, var(--fg-gold) 45%, transparent); }
 .acsec__body { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .acsec__row { display: flex; gap: 8px; }
 .acsec__input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; font: inherit; font-size: 13px;
@@ -75,6 +74,7 @@ const CSS = `
 .acsec__btn:focus-visible { outline: none; box-shadow: var(--fg-ring); }
 .acsec__btn--primary { color: var(--fg-on-accent); background: var(--fg-accent-deep); border-color: transparent; }
 .acsec__btn--primary:hover:not(:disabled) { background: var(--fg-accent-mid); }
+a.acsec__btn { text-decoration: none; text-align: center; }
 .acsec__btn--danger { color: #fff; background: #b3444f; border-color: transparent; }
 .acsec__btn--danger:hover:not(:disabled) { background: #c25560; }
 .acsec__key { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-family: var(--fg-num);
@@ -174,24 +174,41 @@ export function AccountSecurity() {
     }
   };
 
-  const [tgName, setTgName] = useState('');
+  const [tgLink, setTgLink] = useState<{ url: string; expiresAt: number } | null>(null);
   const [tgBusy, setTgBusy] = useState(false);
   const [tgError, setTgError] = useState<string | null>(null);
 
-  const linkTelegram = async (event: FormEvent) => {
-    event.preventDefault();
+  const linkTelegram = async () => {
     setTgBusy(true);
     setTgError(null);
     try {
-      await post('api/account/telegram', { username: tgName });
-      setTgName('');
-      await load();
+      const result = await post<{ linkUrl: string; expiresAt: string }>('api/account/telegram');
+      setTgLink({ url: result.linkUrl, expiresAt: Date.parse(result.expiresAt) });
     } catch (err) {
       setTgError(message(err));
     } finally {
       setTgBusy(false);
     }
   };
+
+  const linked = state?.telegram != null;
+
+  useEffect(() => {
+    if (!tgLink) return;
+    if (linked) {
+      setTgLink(null);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (Date.now() >= tgLink.expiresAt) {
+        setTgLink(null);
+        setTgError(t('security.tgExpired'));
+        return;
+      }
+      void load();
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [tgLink, linked, load, t]);
 
   const unlinkTelegram = async () => {
     setTgBusy(true);
@@ -308,32 +325,40 @@ export function AccountSecurity() {
       <div className="acsec__card">
         <div className="acsec__head">
           <h4 className="acsec__title">{t('security.tgTitle')}</h4>
-          <span className="acsec__badge acsec__badge--beta">{t('security.beta')}</span>
+          <span className={`acsec__badge${state.telegram ? ' acsec__badge--on' : ''}`}>
+            {state.telegram ? t('security.on') : t('security.off')}
+          </span>
         </div>
         <p className="acsec__desc">{t('security.tgDesc')}</p>
         <div className="acsec__body">
           {tgError && <p className="acsec__err" role="alert">{tgError}</p>}
           {state.telegram ? (
             <div className="acsec__row">
-              <div className="acsec__key">@{state.telegram.username}</div>
+              <div className="acsec__key">
+                {state.telegram.username ? `@${state.telegram.username}` : t('security.tgLinkedNoName')}
+              </div>
               <button type="button" className="acsec__btn" disabled={tgBusy} onClick={() => void unlinkTelegram()}>
                 {t('security.tgUnlink')}
               </button>
             </div>
+          ) : tgLink ? (
+            <>
+              <p className="acsec__desc" role="status">{t('security.tgWaiting')}</p>
+              <div className="acsec__row">
+                <a className="acsec__btn acsec__btn--primary" href={tgLink.url} target="_blank" rel="noopener noreferrer">
+                  {t('security.tgOpen')}
+                </a>
+                <button type="button" className="acsec__btn" onClick={() => setTgLink(null)}>
+                  {t('security.cancel')}
+                </button>
+              </div>
+            </>
           ) : (
-            <form className="acsec__row" onSubmit={linkTelegram}>
-              <input
-                className="acsec__input"
-                placeholder="@username"
-                autoComplete="off"
-                value={tgName}
-                onChange={(e) => setTgName(e.target.value)}
-                aria-label={t('security.tgTitle')}
-              />
-              <button type="submit" className="acsec__btn acsec__btn--primary" disabled={tgBusy || !tgName.trim()}>
-                {t('security.tgLink')}
+            <div className="acsec__row">
+              <button type="button" className="acsec__btn acsec__btn--primary" disabled={tgBusy} onClick={() => void linkTelegram()}>
+                {t('security.tgConnect')}
               </button>
-            </form>
+            </div>
           )}
         </div>
       </div>

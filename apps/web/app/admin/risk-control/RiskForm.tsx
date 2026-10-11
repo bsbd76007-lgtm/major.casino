@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { apiFetch } from '@/lib/api';
+import { adminFetch } from '@/lib/adminClient';
 
 const GAMES = ['CRASH', 'MINES', 'ROULETTE', 'COINFLIP', 'PLINKO', 'DICE', 'LIMBO', 'KENO'] as const;
 const DECIMAL = /^\d+(\.\d{1,8})?$/;
@@ -69,7 +69,7 @@ export function RiskForm({ config }: { config: RiskConfig }) {
     setIsBusy(true);
     setMessage(null);
     try {
-      const response = await apiFetch('/api/admin/risk', {
+      const response = await adminFetch('/api/admin/risk', {
         method: 'PUT',
         body: JSON.stringify({
           maintenanceMode: maintenance,

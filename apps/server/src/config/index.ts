@@ -23,6 +23,20 @@ function optional(name: string, fallback: string): string {
   return process.env[name] ?? fallback;
 }
 
+function parseIconMap(raw: string): Record<string, string> {
+  if (!raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    );
+  } catch {
+    console.error('[config] TELEGRAM_BUTTON_ICONS is not valid JSON — buttons will show without icons.');
+    return {};
+  }
+}
+
 const DEPLOYED_WEB_ORIGIN = 'https://frigat-web.onrender.com';
 
 function splitOrigins(raw: string | undefined): string[] {
@@ -93,6 +107,13 @@ export const config = {
     .split(',')
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean),
+
+  telegram: {
+    botToken: optional('TELEGRAM_BOT_TOKEN', '').trim(),
+    botUsername: optional('TELEGRAM_BOT_USERNAME', '').trim().replace(/^@/, ''),
+    webhookSecret: optional('TELEGRAM_WEBHOOK_SECRET', '').trim(),
+    buttonIcons: parseIconMap(optional('TELEGRAM_BUTTON_ICONS', '')),
+  },
 
   turnstile: {
     secretKey: optional('TURNSTILE_SECRET_KEY', ''),

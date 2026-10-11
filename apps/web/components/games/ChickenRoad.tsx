@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
-import { loadKeyedSprite, type KeyedSprite } from '@/lib/spriteMask';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
@@ -37,10 +36,7 @@ import {
 } from './chickenRoad/config';
 import {
   CAR_UNITS,
-  CHICKEN_RENDERER,
-  CHICKEN_SPRITE_SRC,
   CHICKEN_UNITS,
-  drawAtmosphere,
   drawBarrier,
   drawBarrierShadow,
   drawCar3D,
@@ -113,7 +109,6 @@ export default function ChickenRoad() {
   const lanesRef = useRef<Map<number, LaneTraffic>>(new Map());
   const geomRef = useRef<Geometry>({ ...SEED_GEOMETRY });
   const stageRef = useRef<HTMLDivElement>(null);
-  const chickenSpriteRef = useRef<KeyedSprite | null>(null);
   const gateClosedAtRef = useRef<Map<number, number>>(new Map());
   const reducedMotionRef = useRef(false);
   const cameraRef = useRef(0);
@@ -168,18 +163,6 @@ export default function ChickenRoad() {
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (CHICKEN_RENDERER !== 'image') return;
-
-    let cancelled = false;
-    void loadKeyedSprite(CHICKEN_SPRITE_SRC).then((sprite) => {
-      if (!cancelled) chickenSpriteRef.current = sprite;
-    });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(
@@ -487,12 +470,9 @@ export default function ChickenRoad() {
       const carLenPx = CAR_UNITS.len * carScale;
       const carWidthPx = CAR_UNITS.width * carScale;
 
-      const chickenSprite = chickenSpriteRef.current;
-      const spriteAspect = chickenSprite
-        ? chickenSprite.width / chickenSprite.height
-        : CHICKEN_UNITS.w / CHICKEN_UNITS.h;
-      const chickenDrawH = Math.min(chickenScale * 11, (laneW * 0.82) / spriteAspect);
-      const chickenDrawW = chickenDrawH * spriteAspect;
+      const chickenAspect = CHICKEN_UNITS.w / CHICKEN_UNITS.h;
+      const chickenDrawH = Math.min(chickenScale * 11, (laneW * 0.82) / chickenAspect);
+      const chickenDrawW = chickenDrawH * chickenAspect;
       const chickenBoxW = chickenDrawW * 0.6;
       const chickenBoxH = chickenDrawH * 0.6;
       geomRef.current = {
@@ -547,8 +527,6 @@ export default function ChickenRoad() {
           LAYOUT.chickenY,
           coverR,
           state,
-          multiplier,
-          chance,
           reducedMotionRef.current ? 0 : now / 1000,
           locked
         );
@@ -617,8 +595,6 @@ export default function ChickenRoad() {
       });
       standing.sort((a, b) => a.t - b.t);
       for (const item of standing) item.paint();
-
-      drawAtmosphere(ctx, view);
 
       const doomed = doomedRef.current;
       if (phaseRef.current === 'PLAYING' && doomed) {
@@ -892,4 +868,3 @@ export default function ChickenRoad() {
     </div>
   );
 }
-

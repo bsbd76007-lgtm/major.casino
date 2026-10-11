@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { apiJson } from '@/lib/api';
-import { API_URL } from '@/lib/token';
+import { adminJson } from '@/lib/adminClient';
 import { formatDecimalString } from '@/lib/decimal';
 
 interface GameRow {
@@ -48,8 +47,8 @@ export default function GameAnalyticsPage() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const data = await apiJson<{ games: GameRow[] }>(
-        `${API_URL}/api/admin/game-analytics`
+      const data = await adminJson<{ games: GameRow[] }>(
+        '/api/admin/game-analytics'
       );
       setRows(data.games);
     } catch (err) {

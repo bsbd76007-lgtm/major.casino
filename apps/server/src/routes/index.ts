@@ -11,6 +11,7 @@ import { registerVipRoutes } from './vip.routes';
 import { registerBonusRoutes } from './bonuses.routes';
 import { registerSeedRoutes } from './seed.routes';
 import { registerGameRoutes } from './games';
+import { registerTelegramRoutes } from './telegram.routes';
 
 export function registerRoutes(app: FastifyInstance) {
   registerHealthRoutes(app);
@@ -18,6 +19,7 @@ export function registerRoutes(app: FastifyInstance) {
   registerAuthRoutes(app);
 
   registerAccountRoutes(app);
+  registerTelegramRoutes(app);
 
   registerAdminRoutes(app);
 

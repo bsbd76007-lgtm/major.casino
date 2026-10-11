@@ -1,6 +1,5 @@
-import { cookies } from 'next/headers';
 
-import { SESSION_COOKIE } from '@/lib/adminAuth';
+import { adminRequestHeaders } from '@/lib/adminApi.server';
 import { API_URL } from '@/lib/endpoints';
 import { formatDecimalString } from '@/lib/decimal';
 
@@ -29,14 +28,14 @@ type MetricsResult =
   | { ok: false; reason: string };
 
 async function loadMetrics(): Promise<MetricsResult> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return { ok: false, reason: 'No admin session cookie was present.' };
+  const headers = await adminRequestHeaders();
+  if (!headers) return { ok: false, reason: 'No admin session cookie was present.' };
 
   const base = API_URL;
 
   try {
     const response = await fetch(`${base}/api/admin/metrics`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers,
       cache: 'no-store',
     });
 

@@ -1,8 +1,7 @@
-import { cookies } from 'next/headers';
 
 import { AuditTable, type AuditEntry } from '@/app/admin/audit-logs/AuditTable';
 
-import { SESSION_COOKIE } from '@/lib/adminAuth';
+import { adminRequestHeaders } from '@/lib/adminApi.server';
 import { API_URL } from '@/lib/endpoints';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +16,7 @@ interface AuditResponse {
 }
 
 async function loadAudit(params: { action?: string; q?: string; skip: number }) {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const headers = await adminRequestHeaders();
   const base = API_URL;
   const search = new URLSearchParams({ take: '50', skip: String(params.skip) });
   if (params.action) search.set('action', params.action);
@@ -25,7 +24,7 @@ async function loadAudit(params: { action?: string; q?: string; skip: number }) 
 
   try {
     const response = await fetch(`${base}/api/admin/audit-logs?${search}`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: headers ?? {},
       cache: 'no-store',
     });
     if (!response.ok) return { error: `Audit API returned ${response.status}.` };

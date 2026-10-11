@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 
-import { apiJson } from '@/lib/api';
-import { API_URL } from '@/lib/token';
+import { adminJson } from '@/lib/adminClient';
 
 interface Metrics {
   activeConnections: number;
@@ -46,10 +45,10 @@ export default function SecurityPage() {
   const load = useCallback(async () => {
     setError(null);
     const [m, r, f, a] = await Promise.allSettled([
-      apiJson<Metrics>(`${API_URL}/api/admin/metrics`),
-      apiJson<RiskConfig>(`${API_URL}/api/admin/risk`),
-      apiJson<{ users: FrozenUser[] }>(`${API_URL}/api/admin/users?frozen=true&take=25`),
-      apiJson<{ entries: AuditEntry[] }>(`${API_URL}/api/admin/audit-logs?take=15`),
+      adminJson<Metrics>('/api/admin/metrics'),
+      adminJson<RiskConfig>('/api/admin/risk'),
+      adminJson<{ users: FrozenUser[] }>('/api/admin/users?frozen=true&take=25'),
+      adminJson<{ entries: AuditEntry[] }>('/api/admin/audit-logs?take=15'),
     ]);
 
     if (m.status === 'fulfilled') setMetrics(m.value);
