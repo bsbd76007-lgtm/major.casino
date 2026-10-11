@@ -20,6 +20,15 @@ async function main() {
   if (!user) throw new Error(`No account for ${email}.`);
   if (user.role !== 'ADMIN') throw new Error(`${email} is not an admin.`);
 
+  if (process.argv.includes('--reset')) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { totpEnabled: false, totpSecret: null, totpLastStep: null, totpBackupCodes: [] },
+    });
+    console.log(`Two-factor sign-in cleared for ${email}. Sign in with the password, then set it up again under Account → Security.`);
+    return;
+  }
+
   let secret = user.totpEnabled && user.totpSecret ? openSecret(user.totpSecret) : null;
 
   if (!secret) {
