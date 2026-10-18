@@ -115,9 +115,7 @@ export const config = {
     buttonIcons: parseIconMap(optional('TELEGRAM_BUTTON_ICONS', '')),
   },
 
-  adminTotpDisabled:
-    process.env.NODE_ENV !== 'production' &&
-    ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
+  adminTotpDisabled: ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
 
   turnstile: {
     secretKey: optional('TURNSTILE_SECRET_KEY', ''),
