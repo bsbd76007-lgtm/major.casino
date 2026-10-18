@@ -64,12 +64,6 @@ export const metadata: Metadata = {
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
   },
 
-  icons: {
-    icon: [{ url: '/major-icon.png', type: 'image/png' }],
-    shortcut: [{ url: '/major-icon.png', type: 'image/png' }],
-    apple: [{ url: '/major-icon.png' }],
-  },
-
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
