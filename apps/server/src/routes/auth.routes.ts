@@ -243,6 +243,10 @@ async function deliverCode(
   }
 }
 
+function needsAuthenticator(account: { role: Role; totpEnabled: boolean }): boolean {
+  return account.totpEnabled && !(account.role === Role.ADMIN && config.adminTotpDisabled);
+}
+
 function bypassesOtp(role: Role, email: string): boolean {
   if (role === Role.ADMIN) return true;
   return config.otpBypassEmails.includes(email.trim().toLowerCase());
@@ -521,7 +525,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
     clearThrottle(req.ip, 'login', credentials.email);
 
     if (bypassesOtp(user.role, user.email)) {
-      if (user.totpEnabled) {
+      if (needsAuthenticator(user)) {
         req.log.info({ userId: user.id }, 'password accepted — authenticator code required');
         return reply.send({
           requiresOtp: false,
@@ -710,7 +714,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
 
       clearThrottle(req.ip, 'google');
 
-      if (account.totpEnabled) {
+      if (needsAuthenticator(account)) {
         req.log.info({ userId: account.id }, 'google accepted — authenticator code required');
         return reply.send({
           requiresTotp: true,
@@ -801,7 +805,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
 
       clearThrottle(req.ip, 'otp-verify', email);
 
-      if (account.totpEnabled) {
+      if (needsAuthenticator(account)) {
         req.log.info({ userId: account.id }, 'email code accepted — authenticator code required');
         return reply.code(200).send({
           requiresTotp: true,

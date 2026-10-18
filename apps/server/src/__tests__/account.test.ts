@@ -503,6 +503,18 @@ describe('admin session', () => {
         payload: { frozen: true, reason: 'step-up skipped' },
       });
       expect(freeze.statusCode).toBe(200);
+
+      const enrolled = await makeUser({ role: Role.ADMIN });
+      await enable2fa(enrolled.token);
+      const login = await app.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        payload: { email: enrolled.email, password: PASSWORD },
+      });
+      expect(login.statusCode).toBe(200);
+      const body = login.json() as { token?: string; requiresTotp?: boolean };
+      expect(body.requiresTotp).toBeUndefined();
+      expect(body.token).toBeDefined();
     } finally {
       mutable.adminTotpDisabled = false;
     }
