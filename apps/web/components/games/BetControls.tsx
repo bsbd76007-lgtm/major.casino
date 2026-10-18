@@ -45,61 +45,61 @@ interface Validation {
   needsFunds?: boolean;
 }
 
-const STYLE_ID = 'fg-bet-controls-styles';
+const STYLE_ID = 'mj-bet-controls-styles';
 const CSS = `
-.fg-bet { display: flex; flex-direction: column; gap: 10px; width: 100%;
+.mj-bet { display: flex; flex-direction: column; gap: 10px; width: 100%;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--fg-text); }
-.fg-bet__label { font-size: 12px; font-weight: 600; letter-spacing: .04em;
-  text-transform: uppercase; color: var(--fg-muted); }
-.fg-bet__row { display: flex; gap: 8px; align-items: stretch; }
-.fg-bet__field { position: relative; flex: 1 1 auto; min-width: 0; }
-.fg-bet__input { width: 100%; box-sizing: border-box; padding: 8px 56px 8px 10px;
-  font-family: var(--fg-num); font-size: 15px; font-variant-numeric: tabular-nums;
-  letter-spacing: -.01em; color: var(--fg-text); background: var(--fg-sunken);
-  border: 1px solid var(--fg-hairline); border-radius: var(--fg-r); outline: none;
-  box-shadow: var(--fg-input-inset);
-  transition: border-color var(--fg-t), box-shadow var(--fg-t); }
-.fg-bet__input::placeholder { color: var(--fg-placeholder); }
-.fg-bet__input:focus-visible { border-color: transparent;
-  box-shadow: var(--fg-input-inset), 0 0 0 2px rgba(59, 124, 255,.5); }
-.fg-bet__input[aria-invalid="true"] { border-color: var(--fg-red); }
-.fg-bet__input:disabled { opacity: .55; cursor: not-allowed; }
-.fg-bet__currency { position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
-  font-size: 12px; font-weight: 600; color: var(--fg-muted); pointer-events: none; }
-.fg-bet__mods { display: flex; gap: 6px; flex: 0 0 auto; }
-.fg-bet__mod { min-width: 46px; padding: 0 10px; font-size: 13px; font-weight: 600;
-  color: var(--fg-text); background: var(--fg-panel-2); border: 1px solid var(--fg-line); border-radius: var(--fg-r);
-  cursor: pointer; transition: background var(--fg-t), color var(--fg-t), border-color var(--fg-t); }
-.fg-bet__mod:hover:not(:disabled) { background: var(--fg-hover-2); color: #fff; }
-.fg-bet__mod:active:not(:disabled) { transform: scale(.98) translateY(1px); }
-.fg-bet__mod:focus-visible { outline: none; border-color: var(--fg-accent); box-shadow: var(--fg-ring); }
-.fg-bet__mod:disabled { opacity: .45; cursor: not-allowed; }
-.fg-bet__meta { display: flex; justify-content: space-between; gap: 12px;
-  font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.fg-bet__error { display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin: 0; font-size: 12px; font-weight: 500; color: var(--fg-red); }
-.fg-bet__deposit { flex: 0 0 auto; padding: 4px 8px; font-family: inherit; font-size: 11px;
-  font-weight: 800; letter-spacing: .04em; color: var(--fg-bg); background: var(--fg-accent);
-  border: 0; border-radius: var(--fg-r); cursor: pointer; }
-.fg-bet__deposit:hover { filter: brightness(1.08); box-shadow: var(--fg-cta-glow); }
-.fg-bet__deposit:active { transform: scale(.98) translateY(1px); }
-.fg-bet__deposit:focus-visible { outline: none; box-shadow: var(--fg-ring); }
-.fg-bet__action { width: 100%; padding: 8px 10px; font-size: 15px; font-weight: 700;
-  letter-spacing: .02em; color: var(--fg-bg); background: var(--fg-accent); border: none;
-  border-radius: var(--fg-r); cursor: pointer;
-  transition: filter var(--fg-snap), transform var(--fg-snap), box-shadow var(--fg-snap); }
-.fg-bet__action:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--fg-cta-glow); }
-.fg-bet__action:active:not(:disabled) { transform: scale(.98) translateY(1px); }
-.fg-bet__action:focus-visible { outline: none; box-shadow: var(--fg-ring); }
-.fg-bet__action:disabled { opacity: .5; cursor: not-allowed; }
-.fg-bet__action--cashout { color: #1a1204; background: #d9a441; }
-.fg-bet__action--cashout:focus-visible { box-shadow: 0 0 0 3px rgba(217, 164, 65,.35); }
-.fg-bet__action--cashout-accent { color: var(--fg-bg); background: var(--fg-accent); }
-.fg-bet__action--cashout-accent:focus-visible { box-shadow: var(--fg-ring); }
-.fg-bet__quote { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; opacity: .8; }
+  color: var(--mj-text); }
+.mj-bet__label { font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--mj-muted); }
+.mj-bet__row { display: flex; gap: 8px; align-items: stretch; }
+.mj-bet__field { position: relative; flex: 1 1 auto; min-width: 0; }
+.mj-bet__input { width: 100%; box-sizing: border-box; padding: 8px 56px 8px 10px;
+  font-family: var(--mj-num); font-size: 15px; font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em; color: var(--mj-text); background: var(--mj-sunken);
+  border: 1px solid var(--mj-hairline); border-radius: var(--mj-r); outline: none;
+  box-shadow: var(--mj-input-inset);
+  transition: border-color var(--mj-t), box-shadow var(--mj-t); }
+.mj-bet__input::placeholder { color: var(--mj-placeholder); }
+.mj-bet__input:focus-visible { border-color: transparent;
+  box-shadow: var(--mj-input-inset), 0 0 0 2px rgba(59, 124, 255,.5); }
+.mj-bet__input[aria-invalid="true"] { border-color: var(--mj-red); }
+.mj-bet__input:disabled { opacity: .55; cursor: not-allowed; }
+.mj-bet__currency { position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
+  font-size: 12px; font-weight: 600; color: var(--mj-muted); pointer-events: none; }
+.mj-bet__mods { display: flex; gap: 6px; flex: 0 0 auto; }
+.mj-bet__mod { min-width: 46px; padding: 0 10px; font-size: 13px; font-weight: 600;
+  color: var(--mj-text); background: var(--mj-panel-2); border: 1px solid var(--mj-line); border-radius: var(--mj-r);
+  cursor: pointer; transition: background var(--mj-t), color var(--mj-t), border-color var(--mj-t); }
+.mj-bet__mod:hover:not(:disabled) { background: var(--mj-hover-2); color: #fff; }
+.mj-bet__mod:active:not(:disabled) { transform: scale(.98) translateY(1px); }
+.mj-bet__mod:focus-visible { outline: none; border-color: var(--mj-accent); box-shadow: var(--mj-ring); }
+.mj-bet__mod:disabled { opacity: .45; cursor: not-allowed; }
+.mj-bet__meta { display: flex; justify-content: space-between; gap: 12px;
+  font-size: 12px; color: var(--mj-muted); font-variant-numeric: tabular-nums; }
+.mj-bet__error { display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 0; font-size: 12px; font-weight: 500; color: var(--mj-red); }
+.mj-bet__deposit { flex: 0 0 auto; padding: 4px 8px; font-family: inherit; font-size: 11px;
+  font-weight: 800; letter-spacing: .04em; color: var(--mj-bg); background: var(--mj-accent);
+  border: 0; border-radius: var(--mj-r); cursor: pointer; }
+.mj-bet__deposit:hover { filter: brightness(1.08); box-shadow: var(--mj-cta-glow); }
+.mj-bet__deposit:active { transform: scale(.98) translateY(1px); }
+.mj-bet__deposit:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+.mj-bet__action { width: 100%; padding: 8px 10px; font-size: 15px; font-weight: 700;
+  letter-spacing: .02em; color: var(--mj-bg); background: var(--mj-accent); border: none;
+  border-radius: var(--mj-r); cursor: pointer;
+  transition: filter var(--mj-snap), transform var(--mj-snap), box-shadow var(--mj-snap); }
+.mj-bet__action:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--mj-cta-glow); }
+.mj-bet__action:active:not(:disabled) { transform: scale(.98) translateY(1px); }
+.mj-bet__action:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+.mj-bet__action:disabled { opacity: .5; cursor: not-allowed; }
+.mj-bet__action--cashout { color: #1a1204; background: #d9a441; }
+.mj-bet__action--cashout:focus-visible { box-shadow: 0 0 0 3px rgba(217, 164, 65,.35); }
+.mj-bet__action--cashout-accent { color: var(--mj-bg); background: var(--mj-accent); }
+.mj-bet__action--cashout-accent:focus-visible { box-shadow: var(--mj-ring); }
+.mj-bet__quote { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; opacity: .8; }
 @media (prefers-reduced-motion: reduce) {
-  .fg-bet__input, .fg-bet__mod, .fg-bet__action { transition: none; }
+  .mj-bet__input, .mj-bet__mod, .mj-bet__action { transition: none; }
 }
 `;
 
@@ -195,19 +195,19 @@ export function BetControls({
 
   return (
     <form
-      className={className ? `fg-bet ${className}` : 'fg-bet'}
+      className={className ? `mj-bet ${className}` : 'mj-bet'}
       onSubmit={handleSubmit}
       noValidate
     >
-      <label className="fg-bet__label" htmlFor={inputId}>
+      <label className="mj-bet__label" htmlFor={inputId}>
         {t('bet.amount')}
       </label>
 
-      <div className="fg-bet__row">
-        <div className="fg-bet__field">
+      <div className="mj-bet__row">
+        <div className="mj-bet__field">
           <input
             id={inputId}
-            className="fg-bet__input"
+            className="mj-bet__input"
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -219,13 +219,13 @@ export function BetControls({
             aria-invalid={validation.message !== null}
             aria-describedby={validation.message ? errorId : undefined}
           />
-          <span className="fg-bet__currency">{currency}</span>
+          <span className="mj-bet__currency">{currency}</span>
         </div>
 
-        <div className="fg-bet__mods">
+        <div className="mj-bet__mods">
           <button
             type="button"
-            className="fg-bet__mod"
+            className="mj-bet__mod"
             onClick={() => applyModifier((v) => divideDecimal(v, 2n))}
             disabled={modifiersDisabled}
             aria-label={t('bet.halve')}
@@ -234,7 +234,7 @@ export function BetControls({
           </button>
           <button
             type="button"
-            className="fg-bet__mod"
+            className="mj-bet__mod"
             onClick={() => applyModifier((v) => multiplyDecimal(v, 2n))}
             disabled={modifiersDisabled}
             aria-label={t('bet.double')}
@@ -243,7 +243,7 @@ export function BetControls({
           </button>
           <button
             type="button"
-            className="fg-bet__mod"
+            className="mj-bet__mod"
             onClick={() => applyModifier(() => ceiling)}
             disabled={modifiersDisabled}
             aria-label={t('bet.max')}
@@ -253,7 +253,7 @@ export function BetControls({
         </div>
       </div>
 
-      <div className="fg-bet__meta">
+      <div className="mj-bet__meta">
         <span>
           {t('bet.min')} {formatDecimalString(minBet, 2, locale)} ·{' '}
           {t('bet.maxShort')} {formatDecimalString(maxBet, 2, locale)}
@@ -266,12 +266,12 @@ export function BetControls({
       </div>
 
       {validation.message && (
-        <p className="fg-bet__error" id={errorId} role="alert">
+        <p className="mj-bet__error" id={errorId} role="alert">
           {validation.message}
           {validation.needsFunds && (
             <button
               type="button"
-              className="fg-bet__deposit"
+              className="mj-bet__deposit"
               onClick={() => openPanel('deposit')}
             >
               {t('bet.deposit')}
@@ -283,21 +283,21 @@ export function BetControls({
       {showCashout ? (
         <button
           type="submit"
-          className={`fg-bet__action fg-bet__action--cashout${
-            cashoutTone === 'accent' ? ' fg-bet__action--cashout-accent' : ''
+          className={`mj-bet__action mj-bet__action--cashout${
+            cashoutTone === 'accent' ? ' mj-bet__action--cashout-accent' : ''
           }`}
           disabled={disabled || busy}
         >
           {busy ? t('bet.cashingOut') : t('bet.cashout')}
           {cashoutAmount && isDecimalString(cashoutAmount) && (
-            <span className="fg-bet__quote">
+            <span className="mj-bet__quote">
               {formatDecimalString(cashoutAmount, 2, locale)} {currency}
               {cashoutMultiplier ? ` · ${cashoutMultiplier.toFixed(2)}×` : ''}
             </span>
           )}
         </button>
       ) : (
-        <button type="submit" className="fg-bet__action" disabled={betDisabled}>
+        <button type="submit" className="mj-bet__action" disabled={betDisabled}>
           {busy ? t('bet.placing') : betLabel}
         </button>
       )}

@@ -104,18 +104,6 @@ export const SECTIONS: ReadonlyArray<{
   { id: 'new', titleKey: 'home.sections.new' },
 ];
 
-export const GAME_ART: Partial<Record<GameSlug, string>> = {
-  crash: '/crash.jpg',
-  mines: '/mines.jpg',
-  roulette: '/roulette.jpg',
-  plinko: '/plinko.jpg',
-  coinflip: '/coin-flip.jpg',
-  dice: '/dice.jpg',
-  limbo: '/limbo.jpg',
-  keno: '/keno.jpg',
-  chicken: '/chicken.jpg',
-};
-
 export const CATEGORIES: ReadonlyArray<{
   id: GameCategory;
   labelKey: string;

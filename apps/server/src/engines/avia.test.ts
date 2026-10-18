@@ -5,7 +5,7 @@ import {
   aviaExpectedMultiplier,
   aviaExpectedSpot,
   type AviaMode,
-} from '@frigat/shared';
+} from '@major/shared';
 
 import { fly, isAviaMode, landingChance, play, safeLandingMaxStake } from './avia.engine';
 import { HOUSE_EDGE } from '../config/game.config';

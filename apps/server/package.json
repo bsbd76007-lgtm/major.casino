@@ -1,5 +1,5 @@
 {
-  "name": "@frigat/server",
+  "name": "@major/server",
   "version": "0.1.0",
   "private": true,
   "main": "src/index.ts",
@@ -24,7 +24,7 @@
   "dependencies": {
     "@fastify/cors": "^11.3.0",
     "@fastify/websocket": "^11.3.3",
-    "@frigat/shared": "*",
+    "@major/shared": "*",
     "@prisma/client": "^5.16.0",
     "argon2": "^0.40.3",
     "dotenv": "^17.4.2",

@@ -61,7 +61,7 @@ export default function ReferralsPage() {
       setStatus({ kind: 'ready', data });
       setLink(referralLink(data.referralCode));
     } catch {
-      setStatus({ kind: 'error', message: 'Could not reach the FRIGAT server.' });
+      setStatus({ kind: 'error', message: 'Could not reach the Major Casino server.' });
     }
   }, [token]);
 
@@ -117,7 +117,7 @@ export default function ReferralsPage() {
       });
       await load();
     } catch {
-      setNotice({ tone: 'err', text: 'Could not reach the FRIGAT server.' });
+      setNotice({ tone: 'err', text: 'Could not reach the Major Casino server.' });
     } finally {
       setClaiming(false);
     }

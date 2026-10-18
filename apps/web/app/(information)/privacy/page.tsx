@@ -6,7 +6,7 @@ import { PRIVACY_POLICY } from '@/lib/legalContent';
 export const metadata: Metadata = {
   title: 'Privacy policy',
   description:
-    'What personal data FRIGAT collects, the legal basis for holding it, how long it is kept, which third parties process it, and how to exercise your rights.',
+    'What personal data Major Casino collects, the legal basis for holding it, how long it is kept, which third parties process it, and how to exercise your rights.',
   alternates: { canonical: '/privacy' },
 };
 

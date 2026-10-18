@@ -77,7 +77,7 @@ export const config = {
     port: parseInt(optional('SMTP_PORT', '587'), 10),
     user: optional('SMTP_USER', ''),
     pass: optional('SMTP_PASS', ''),
-    from: optional('SMTP_FROM', 'FRIGAT <no-reply@frigat.local>'),
+    from: optional('SMTP_FROM', 'Major Casino <no-reply@frigat.local>'),
   },
 
   nowpayments: {
@@ -114,6 +114,10 @@ export const config = {
     webhookSecret: optional('TELEGRAM_WEBHOOK_SECRET', '').trim(),
     buttonIcons: parseIconMap(optional('TELEGRAM_BUTTON_ICONS', '')),
   },
+
+  adminTotpDisabled:
+    process.env.NODE_ENV !== 'production' &&
+    ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
 
   turnstile: {
     secretKey: optional('TURNSTILE_SECRET_KEY', ''),

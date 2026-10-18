@@ -190,7 +190,7 @@ export function registerAccountRoutes(app: FastifyInstance) {
       data: { telegramId: null, telegramUsername: null, telegramLinkedAt: null },
     });
     if (before?.telegramId) {
-      void sendTelegram(before.telegramId, 'This Telegram account was disconnected from FRIGAT.');
+      void sendTelegram(before.telegramId, 'This Telegram account was disconnected from Major Casino.');
     }
     return reply.send({ telegram: null });
   });

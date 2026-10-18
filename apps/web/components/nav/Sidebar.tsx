@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
+import { BrandMark } from '@/components/icons/BrandMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { GAME_ICONS } from '@/components/icons';
@@ -13,6 +13,7 @@ import {
   GridIcon,
   HeadphonesIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   UserPlusIcon,
 } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -27,7 +28,7 @@ interface SidebarProps {
 
 const RAIL_ICON_PX = 18;
 
-const COLLAPSE_KEY = 'frigat.rail.collapsed';
+const COLLAPSE_KEY = 'major.rail.collapsed';
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
@@ -79,14 +80,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         aria-label={t('nav.aria')}
       >
         <Link className="rail__brand" href="/" onClick={onClose} aria-label={t('nav.homeAria')}>
-          <Image
-            src="/frigat-monogram.png"
-            alt=""
-            width={400}
-            height={345}
-            className="rail__mark"
-          />
-          <span className="rail__word">Frigat</span>
+          <BrandMark className="rail__mark" />
+          <span className="rail__word">Major</span>
         </Link>
 
         <div className="rail__scroll">
@@ -118,6 +113,13 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onNavigate={onClose}
               icon={<RailIcon name="rewards" />}
               label={t('nav.bonuses')}
+            />
+            <RailLink
+              href="/free-money"
+              active={pathname === '/free-money'}
+              onNavigate={onClose}
+              icon={<RailIcon name="giveaway" />}
+              label={t('nav.freeMoney')}
             />
             <RailLink
               href="/architecture"
@@ -199,6 +201,7 @@ const RAIL_ICONS = {
   vip: CrownIcon,
   referrals: UserPlusIcon,
   rewards: GiftIcon,
+  giveaway: SparklesIcon,
   architecture: ShieldCheckIcon,
   support: HeadphonesIcon,
 } as const;

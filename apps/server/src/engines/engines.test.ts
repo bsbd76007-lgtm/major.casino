@@ -1,4 +1,4 @@
-import { CRYPTO_CODES, CRYPTO_CURRENCIES, isValidCryptoAddress } from '@frigat/shared';
+import { CRYPTO_CODES, CRYPTO_CURRENCIES, isValidCryptoAddress } from '@major/shared';
 import assert from 'assert';
 import { describe, it } from 'vitest';
 import { createHmac } from 'crypto';
@@ -13,7 +13,7 @@ import {
   hashServerSeed,
   calculateOutcome,
   verifySeedCommitment,
-} from '@frigat/shared';
+} from '@major/shared';
 import * as dice from './dice.engine';
 import * as coinflip from './coinflip.engine';
 import * as roulette from './roulette.engine';
@@ -33,7 +33,7 @@ import {
   SLOTS_SYMBOLS,
   SLOTS_WEIGHTS,
   type SlotSymbol,
-} from '@frigat/shared';
+} from '@major/shared';
 import { HOUSE_EDGE } from '../config/game.config';
 import type { SeedContext } from '../types/engine.types';
 

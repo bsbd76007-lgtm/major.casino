@@ -2,7 +2,7 @@ import { bonusFor, wageringRemaining } from './depositBonus.service';
 import { createHash, timingSafeEqual } from 'crypto';
 import { Prisma, TransactionType, type CryptoPaymentStatus } from '@prisma/client';
 
-import { CRYPTO_CODES, cryptoSpec, isCryptoCurrency, type CryptoCurrencyCode } from '@frigat/shared';
+import { CRYPTO_CODES, cryptoSpec, isCryptoCurrency, type CryptoCurrencyCode } from '@major/shared';
 
 import { config } from '../config';
 import { BinancePriceError, getBinanceUsdtAskBook } from './binancePrice.service';

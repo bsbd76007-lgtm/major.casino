@@ -30,7 +30,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@frigat/shared'],
+  transpilePackages: ['@major/shared'],
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
 

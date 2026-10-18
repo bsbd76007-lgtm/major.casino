@@ -7,7 +7,7 @@ import {
   KENO_MAX_PICKS,
   KENO_PAYTABLE,
   KENO_TILE_COUNT,
-} from '@frigat/shared/constants';
+} from '@major/shared/constants';
 
 import { KenoCanvas } from '@/components/canvas/KenoCanvas';
 import { BetControls } from '@/components/games/BetControls';
@@ -213,7 +213,7 @@ export default function KenoPage() {
                     </div>
                   ))
               ) : (
-                <p className="opt__stat" style={{ color: 'var(--fg-dim)' }}>
+                <p className="opt__stat" style={{ color: 'var(--mj-dim)' }}>
                   {t('game.pickTile')}
                 </p>
               )}

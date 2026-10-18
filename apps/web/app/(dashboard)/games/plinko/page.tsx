@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { PLINKO_ROWS, PLINKO_TABLES, type PlinkoRisk } from '@frigat/shared/constants';
+import { PLINKO_ROWS, PLINKO_TABLES, type PlinkoRisk } from '@major/shared/constants';
 
 import { PlinkoCanvas, type PlinkoDrop } from '@/components/canvas/PlinkoCanvas';
 import { BetControls } from '@/components/games/BetControls';

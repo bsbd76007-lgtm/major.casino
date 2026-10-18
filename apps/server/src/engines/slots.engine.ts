@@ -6,7 +6,7 @@ import {
   SLOTS_SYMBOLS,
   SLOTS_WEIGHTS,
   type SlotSymbol,
-} from '@frigat/shared';
+} from '@major/shared';
 import { floatAt } from './provable';
 import type { EngineResult, SeedContext } from '../types/engine.types';
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { cryptoSpec, isValidCryptoAddress } from '@frigat/shared/crypto';
+import { cryptoSpec, isValidCryptoAddress } from '@major/shared/crypto';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { CurrencyGrid, paymentEndpoint, type CurrencyCode } from '@/components/modals/CurrencyGrid';

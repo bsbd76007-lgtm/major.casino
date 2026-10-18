@@ -1,4 +1,4 @@
-import { SLOTS_SYMBOLS, SLOTS_WEIGHTS, type SlotSymbol } from '@frigat/shared';
+import { SLOTS_SYMBOLS, SLOTS_WEIGHTS, type SlotSymbol } from '@major/shared';
 
 import { STRIP_LENGTH } from './choreography';
 

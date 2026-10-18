@@ -1,4 +1,4 @@
-import type { GameType } from '@frigat/shared';
+import type { GameType } from '@major/shared';
 
 export {
   BET_LIMITS,
@@ -21,7 +21,7 @@ export {
   SLOTS_PAYTABLE,
   SLOTS_PAYLINES,
   SLOTS_PAYLINE_NAMES,
-} from '@frigat/shared';
+} from '@major/shared';
 
 export const HOUSE_EDGE: Record<GameType, number> = {
   CRASH: 0.025,

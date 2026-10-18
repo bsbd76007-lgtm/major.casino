@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import { CRASH } from '@frigat/shared/constants';
+import { CRASH } from '@major/shared/constants';
 
 import {
   useCanvasRenderer,

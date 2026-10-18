@@ -1,4 +1,4 @@
-import { CHICKEN, chickenHazardAt, type ChickenMode } from '@frigat/shared/constants';
+import { CHICKEN, chickenHazardAt, type ChickenMode } from '@major/shared/constants';
 
 import { chickenMaxLanes, chickenMinCashoutLane, chickenMultiplierAt } from '@/lib/verify';
 

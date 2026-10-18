@@ -5,7 +5,7 @@ import { ArchitectureContent } from '@/app/(information)/architecture/Architectu
 export const metadata: Metadata = {
   title: 'How it works',
   description:
-    'How a FRIGAT round is decided: committed seeds, server-side outcomes, and an exact-decimal ledger you can audit.',
+    'How a Major Casino round is decided: committed seeds, server-side outcomes, and an exact-decimal ledger you can audit.',
   alternates: { canonical: '/architecture' },
 };
 

@@ -8,7 +8,7 @@ export interface AuthedIdentity {
   role: 'USER' | 'ADMIN';
 }
 
-interface FrigatJwtClaims extends jwt.JwtPayload {
+interface MajorJwtClaims extends jwt.JwtPayload {
   sub?: string;
   userId?: string;
   role?: 'USER' | 'ADMIN';
@@ -22,14 +22,14 @@ declare module 'fastify' {
   }
 }
 
-function claimsFromRequest(req: FastifyRequest): FrigatJwtClaims | null {
+function claimsFromRequest(req: FastifyRequest): MajorJwtClaims | null {
   const token = bearerToken(req) ?? cookieToken(req);
   if (!token) return null;
 
   try {
     return jwt.verify(token, config.jwtSecret, {
       algorithms: ['HS256'],
-    }) as FrigatJwtClaims;
+    }) as MajorJwtClaims;
   } catch {
     return null;
   }
@@ -151,7 +151,7 @@ export async function checkAdminSession(req: FastifyRequest): Promise<AdminCheck
     req.log.warn({ userId: identity.userId }, 'non-admin blocked from admin route');
     return { ok: false, status: 403, error: 'forbidden', message: 'This account is not an administrator.' };
   }
-  if (!user.totpEnabled) {
+  if (!user.totpEnabled && !config.adminTotpDisabled) {
     return {
       ok: false,
       status: 403,

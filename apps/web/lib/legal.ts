@@ -17,7 +17,7 @@ const PLACEHOLDER = '[TO BE COMPLETED]';
 
 export const OPERATOR: OperatorDetails = {
   legalName: PLACEHOLDER,
-  tradingName: 'FRIGAT',
+  tradingName: 'Major Casino',
   registrationNumber: PLACEHOLDER,
   address: [PLACEHOLDER],
   jurisdiction: PLACEHOLDER,

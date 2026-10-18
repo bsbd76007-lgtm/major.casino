@@ -1,4 +1,4 @@
-import { calculateOutcome } from '@frigat/shared';
+import { calculateOutcome } from '@major/shared';
 import { ROULETTE_PAYOUTS, ROULETTE_RED } from '../config/game.config';
 import type { EngineResult, SeedContext } from '../types/engine.types';
 

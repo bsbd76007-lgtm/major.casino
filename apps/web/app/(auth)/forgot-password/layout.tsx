@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = {
   title: 'Reset password',
   description:
-    'Request a one-time code to reset the password on your FRIGAT account.',
+    'Request a one-time code to reset the password on your Major Casino account.',
   robots: { index: false, follow: true },
   alternates: { canonical: '/forgot-password' },
 };

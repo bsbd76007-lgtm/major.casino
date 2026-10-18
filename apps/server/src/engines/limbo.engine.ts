@@ -1,4 +1,4 @@
-import { calculateOutcome } from '@frigat/shared';
+import { calculateOutcome } from '@major/shared';
 import { HOUSE_EDGE, LIMBO } from '../config/game.config';
 import type { EngineResult, SeedContext } from '../types/engine.types';
 

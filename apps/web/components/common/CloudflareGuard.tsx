@@ -10,39 +10,39 @@ import {
 import { RadarLoader } from '@/components/common/RadarLoader';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
-const SESSION_KEY = 'frigat.security.verified';
+const SESSION_KEY = 'major.security.verified';
 
 const DEV_PASS_MS = 2000;
 
-const STYLE_ID = 'fg-security-guard-styles';
+const STYLE_ID = 'mj-security-guard-styles';
 
 const CSS = `
 .sec { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center;
   justify-content: center; width: 100%; min-height: 100vh; min-height: 100dvh;
   padding: 16px; box-sizing: border-box;
-  background: var(--fg-bg, var(--fg-bg)); }
+  background: var(--mj-bg, var(--mj-bg)); }
 .sec__box { width: 100%; max-width: 460px; text-align: center;
-  color: var(--fg-text, #fff);
-  font-family: var(--fg-font, ui-sans-serif, system-ui, sans-serif); }
+  color: var(--mj-text, #fff);
+  font-family: var(--mj-font, ui-sans-serif, system-ui, sans-serif); }
 
 .sec__brand { font-size: 24px; font-weight: 900; letter-spacing: .18em;
-  color: var(--fg-accent, #3b7cff); }
+  color: var(--mj-accent, #3b7cff); }
 .sec__title { margin: 14px 0 6px; font-size: 17px; font-weight: 700; }
 .sec__sub { margin: 0; font-size: 13px; line-height: 1.6;
-  color: var(--fg-muted, var(--fg-muted)); }
+  color: var(--mj-muted, var(--mj-muted)); }
 
 .sec__radar { display: flex; justify-content: center; margin: 24px 0 8px; }
 
 .sec__status { margin: 10px 0 0; font-size: 13px; font-weight: 700;
-  color: var(--fg-text, #fff); }
+  color: var(--mj-text, #fff); }
 .sec__widget { display: flex; justify-content: center; margin-top: 16px; min-height: 68px; }
 
 .sec__foot { margin-top: 24px; padding-top: 16px;
-  border-top: 1px solid var(--fg-line, #2a3547); }
+  border-top: 1px solid var(--mj-line, #2a3547); }
 .sec__meta { margin: 0; font-size: 11px; line-height: 1.7;
-  color: var(--fg-dim, var(--fg-dim)); }
-.sec__meta b { font-family: var(--fg-mono, ui-monospace, monospace); font-weight: 600;
-  color: var(--fg-muted, var(--fg-muted)); }
+  color: var(--mj-dim, var(--mj-dim)); }
+.sec__meta b { font-family: var(--mj-mono, ui-monospace, monospace); font-weight: 600;
+  color: var(--mj-muted, var(--mj-muted)); }
 
 `;
 
@@ -104,7 +104,7 @@ export function CloudflareGuard({ children }: CloudflareGuardProps) {
     <>
       <div className="sec" role="status" aria-live="polite">
         <div className="sec__box">
-          <div className="sec__brand">FRIGAT</div>
+          <div className="sec__brand">MAJOR</div>
           <h1 className="sec__title">{t('common.securityTitle')}</h1>
           <p className="sec__sub">
             Checking your browser before you continue. This takes a few seconds
@@ -139,7 +139,7 @@ export function CloudflareGuard({ children }: CloudflareGuardProps) {
                 </>
               )}
               <br />
-              FRIGAT reference: <b>{reference}</b>
+              Major Casino reference: <b>{reference}</b>
             </p>
           </div>
         </div>

@@ -40,30 +40,30 @@ export function ArchitectureContent() {
                   width={168}
                   height={86}
                   rx={10}
-                  fill="var(--fg-panel-2)"
-                  stroke={i === 3 ? 'var(--fg-line-2)' : 'var(--fg-accent)'}
+                  fill="var(--mj-panel-2)"
+                  stroke={i === 3 ? 'var(--mj-line-2)' : 'var(--mj-accent)'}
                   strokeWidth={i === 3 ? 1 : 1.5}
                   strokeOpacity={i === 3 ? 1 : 0.55}
                 />
                 <text
                   x={step.x + 16}
                   y={56}
-                  fill="var(--fg-text)"
+                  fill="var(--mj-text)"
                   fontSize="14"
                   fontWeight="800"
                 >
                   {i + 1}. {step.title}
                 </text>
-                <text x={step.x + 16} y={78} fill="var(--fg-muted)" fontSize="11.5">
+                <text x={step.x + 16} y={78} fill="var(--mj-muted)" fontSize="11.5">
                   {step.line1}
                 </text>
-                <text x={step.x + 16} y={95} fill="var(--fg-muted)" fontSize="11.5">
+                <text x={step.x + 16} y={95} fill="var(--mj-muted)" fontSize="11.5">
                   {step.line2}
                 </text>
                 {i < 3 && (
                   <path
                     d={`M${step.x + 174} 73 L${step.x + 190} 73`}
-                    stroke="var(--fg-accent)"
+                    stroke="var(--mj-accent)"
                     strokeWidth="2"
                     strokeLinecap="round"
                     markerEnd="url(#arrow)"
@@ -81,7 +81,7 @@ export function ArchitectureContent() {
                 markerHeight="5"
                 orient="auto"
               >
-                <path d="M0 0 L8 4 L0 8 z" fill="var(--fg-accent)" />
+                <path d="M0 0 L8 4 L0 8 z" fill="var(--mj-accent)" />
               </marker>
             </defs>
           </svg>

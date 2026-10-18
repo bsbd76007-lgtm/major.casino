@@ -2,7 +2,7 @@ const BINANCE_API_BASE = 'https://api.binance.com/api/v3/depth';
 const REQUEST_TIMEOUT_MS = 3_000;
 const CACHE_TTL_MS = 5_000;
 
-import { cryptoSpec } from '@frigat/shared';
+import { cryptoSpec } from '@major/shared';
 
 export type BinanceAsset = string;
 export interface BinanceAskLevel {

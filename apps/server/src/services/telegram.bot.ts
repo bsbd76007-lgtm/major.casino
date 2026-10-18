@@ -93,7 +93,7 @@ function stamp(date: Date): string {
 
 function siteRow(): InlineKeyboard {
   const url = siteUrl();
-  return url ? [[{ text: 'Open FRIGAT', url, icon: 'site' }]] : [];
+  return url ? [[{ text: 'Open Major Casino', url, icon: 'site' }]] : [];
 }
 
 function greeting(from: TelegramUser): string {
@@ -105,7 +105,7 @@ function greeting(from: TelegramUser): string {
 
 function notLinkedView(): View {
   return {
-    text: 'Welcome to FRIGAT.\n\nThis Telegram is not connected to a FRIGAT account yet. Open FRIGAT → Account → Security and press "Connect Telegram".',
+    text: 'Welcome to Major Casino.\n\nThis Telegram is not connected to a Major Casino account yet. Open Major Casino → Account → Security and press "Connect Telegram".',
     keyboard: siteRow(),
   };
 }
@@ -113,7 +113,7 @@ function notLinkedView(): View {
 function helpView(): View {
   return {
     text: [
-      'FRIGAT bot',
+      'Major Casino bot',
       '',
       '• Security alerts — admin sign-ins and wrong codes, with a button to sign out everywhere',
       '• /balance — your balance',
@@ -127,7 +127,7 @@ function helpView(): View {
 
 function menuView(user: LinkedUser): View {
   return {
-    text: `FRIGAT · ${maskEmail(user.email)}${user.frozen ? '\n⚠️ This account is frozen.' : ''}\n\nWhat would you like to see?`,
+    text: `Major Casino · ${maskEmail(user.email)}${user.frozen ? '\n⚠️ This account is frozen.' : ''}\n\nWhat would you like to see?`,
     keyboard: [
       [
         { text: 'Balance', callback_data: 'bal', icon: 'balance' },
@@ -203,7 +203,7 @@ async function securityView(user: LinkedUser): Promise<View> {
 
 function lockConfirmView(): View {
   return {
-    text: 'Sign out of FRIGAT on every device?\n\nAll sessions end immediately, including any open admin panel. Use this if a sign-in was not you.',
+    text: 'Sign out of Major Casino on every device?\n\nAll sessions end immediately, including any open admin panel. Use this if a sign-in was not you.',
     keyboard: [
       [{ text: 'Yes, sign out everywhere', callback_data: 'lock:yes', icon: 'confirm' }],
       [{ text: 'Cancel', callback_data: 'menu', icon: 'cancel' }],
@@ -226,7 +226,7 @@ async function lockAccount(user: LinkedUser, log: FastifyBaseLogger): Promise<Vi
 
 function unlinkConfirmView(): View {
   return {
-    text: 'Disconnect this Telegram from FRIGAT? You will stop getting security alerts here.',
+    text: 'Disconnect this Telegram from Major Casino? You will stop getting security alerts here.',
     keyboard: [
       [{ text: 'Yes, disconnect', callback_data: 'unlink:yes', icon: 'confirm' }],
       [{ text: 'Cancel', callback_data: 'menu', icon: 'cancel' }],
@@ -240,7 +240,7 @@ async function unlink(user: LinkedUser, log: FastifyBaseLogger): Promise<View> {
     data: { telegramId: null, telegramUsername: null, telegramLinkedAt: null },
   });
   log.info({ userId: user.id }, 'telegram disconnected from the bot');
-  return { text: 'Disconnected. You can connect again from FRIGAT → Account → Security.' };
+  return { text: 'Disconnected. You can connect again from Major Casino → Account → Security.' };
 }
 
 async function viewFor(action: string, user: LinkedUser, log: FastifyBaseLogger): Promise<View> {
@@ -282,7 +282,7 @@ async function linkFromStart(message: TelegramMessage, from: TelegramUser, token
     ? await prisma.user.findUnique({ where: { id: userId }, select: { email: true, deletedAt: true } })
     : null;
   if (!userId || !user || user.deletedAt) {
-    await sendTelegram(chatId, 'This link has expired. Press "Connect Telegram" on FRIGAT again.');
+    await sendTelegram(chatId, 'This link has expired. Press "Connect Telegram" on Major Casino again.');
     return;
   }
 
@@ -291,7 +291,7 @@ async function linkFromStart(message: TelegramMessage, from: TelegramUser, token
   if (holder && holder.id !== userId) {
     await sendTelegram(
       chatId,
-      'This Telegram account is already connected to another FRIGAT account. Disconnect it there first.'
+      'This Telegram account is already connected to another Major Casino account. Disconnect it there first.'
     );
     return;
   }
@@ -303,7 +303,7 @@ async function linkFromStart(message: TelegramMessage, from: TelegramUser, token
     });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      await sendTelegram(chatId, 'This Telegram account is already connected to another FRIGAT account.');
+      await sendTelegram(chatId, 'This Telegram account is already connected to another Major Casino account.');
       return;
     }
     throw err;
@@ -311,7 +311,7 @@ async function linkFromStart(message: TelegramMessage, from: TelegramUser, token
 
   log.info({ userId, telegramId }, 'telegram account linked');
   const linked = await linkedUser(telegramId);
-  const connected = `Connected to FRIGAT account ${maskEmail(user.email)}. Security alerts for this account will arrive here.`;
+  const connected = `Connected to Major Casino account ${maskEmail(user.email)}. Security alerts for this account will arrive here.`;
   if (linked) {
     const menu = menuView(linked);
     await sendWelcomeVideo(chatId, `${greeting(from)}\n\n${connected}\n\n${menu.text}`, menu.keyboard);

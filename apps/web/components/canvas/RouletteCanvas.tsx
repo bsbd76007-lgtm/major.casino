@@ -6,7 +6,7 @@ import {
   ROULETTE_WHEEL_ORDER,
   pocketColor,
   type RoulettePocketColor,
-} from '@frigat/shared/constants';
+} from '@major/shared/constants';
 
 import {
   useCanvasRenderer,

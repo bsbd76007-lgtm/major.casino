@@ -2,9 +2,9 @@
 
 import { apiFetch, ApiError } from '@/lib/api';
 
-export const ADMIN_STEP_UP_EVENT = 'frigat:admin-step-up';
+export const ADMIN_STEP_UP_EVENT = 'major:admin-step-up';
 
-export const ADMIN_LOCK_EVENT = 'frigat:admin-lock';
+export const ADMIN_LOCK_EVENT = 'major:admin-lock';
 
 export interface StepUpRequest {
   resolve: (confirmed: boolean) => void;

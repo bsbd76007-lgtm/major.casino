@@ -11,7 +11,7 @@ import {
   chicken,
   avia,
 } from '../engines';
-import { AVIA } from '@frigat/shared';
+import { AVIA } from '@major/shared';
 import {
   processBet,
   processWin,

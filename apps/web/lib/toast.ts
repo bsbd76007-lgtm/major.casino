@@ -9,7 +9,7 @@ export interface Toast {
   duration: number;
 }
 
-const EVENT = 'frigat:toast';
+const EVENT = 'major:toast';
 
 export function showToast(
   message: string,

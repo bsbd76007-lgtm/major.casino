@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CHICKEN, chickenHazardAt, type ChickenMode } from '@frigat/shared';
+import { CHICKEN, chickenHazardAt, type ChickenMode } from '@major/shared';
 
 import {
   bustLane,

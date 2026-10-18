@@ -154,13 +154,13 @@ export default function CrashPage() {
             {cashedOutAt !== null && (
               <div className="opt__stat">
                 <span>{t('game.cashedOut')}</span>
-                <b style={{ color: 'var(--fg-gold)' }}>{cashedOutAt.toFixed(2)}×</b>
+                <b style={{ color: 'var(--mj-gold)' }}>{cashedOutAt.toFixed(2)}×</b>
               </div>
             )}
             {cashedOutAt !== null && crashPoint !== null && (
               <div className="opt__stat">
                 <span>{t('game.rocketFlewTo')}</span>
-                <b style={{ color: phase === 'CRASHED' ? 'var(--fg-red)' : 'var(--fg-text)' }}>
+                <b style={{ color: phase === 'CRASHED' ? 'var(--mj-red)' : 'var(--mj-text)' }}>
                   {(phase === 'CRASHED' ? crashPoint : multiplier).toFixed(2)}×
                 </b>
               </div>

@@ -36,60 +36,60 @@ interface LocaleChrome {
 const COPY: Record<EmailLocale, Record<CodeEmailKind, CodeEmailCopy>> = {
   en: {
     register: {
-      subject: (code) => `${code} is your FRIGAT verification code`,
+      subject: (code) => `${code} is your Major Casino verification code`,
       eyebrow: 'Account verification',
       title: 'Confirm your email',
-      intro: 'Welcome to FRIGAT. Enter this code to finish creating your account.',
+      intro: 'Welcome to Major Casino. Enter this code to finish creating your account.',
       notice:
         'If you did not sign up, you can safely ignore this email. No account is created until the code is entered.',
-      reason: 'someone started creating a FRIGAT account with this address',
+      reason: 'someone started creating a Major Casino account with this address',
     },
     login: {
-      subject: (code) => `${code} is your FRIGAT sign-in code`,
+      subject: (code) => `${code} is your Major Casino sign-in code`,
       eyebrow: 'Sign-in verification',
       title: 'Your sign-in code',
-      intro: 'Use this code to finish signing in to your FRIGAT account.',
+      intro: 'Use this code to finish signing in to your Major Casino account.',
       notice:
-        'If this was not you, someone may know your password. Change it right away and never share this code. FRIGAT staff will never ask you for it.',
-      reason: 'a sign-in to your FRIGAT account was requested',
+        'If this was not you, someone may know your password. Change it right away and never share this code. Major Casino staff will never ask you for it.',
+      reason: 'a sign-in to your Major Casino account was requested',
     },
     reset: {
-      subject: (code) => `${code} is your FRIGAT password reset code`,
+      subject: (code) => `${code} is your Major Casino password reset code`,
       eyebrow: 'Password reset',
       title: 'Reset your password',
-      intro: 'Use this code to set a new password for your FRIGAT account.',
+      intro: 'Use this code to set a new password for your Major Casino account.',
       notice:
         'If you did not ask to reset your password, ignore this email. Your password stays the same and cannot be changed without this code.',
-      reason: 'a password reset was requested for your FRIGAT account',
+      reason: 'a password reset was requested for your Major Casino account',
     },
   },
   ru: {
     register: {
-      subject: (code) => `${code} — код подтверждения FRIGAT`,
+      subject: (code) => `${code} — код подтверждения Major Casino`,
       eyebrow: 'Подтверждение аккаунта',
       title: 'Подтвердите email',
-      intro: 'Добро пожаловать в FRIGAT. Введите этот код, чтобы завершить регистрацию.',
+      intro: 'Добро пожаловать в Major Casino. Введите этот код, чтобы завершить регистрацию.',
       notice:
         'Если вы не регистрировались, просто проигнорируйте это письмо. Аккаунт не будет создан, пока не введён код.',
-      reason: 'с этим адресом начали создавать аккаунт FRIGAT',
+      reason: 'с этим адресом начали создавать аккаунт Major Casino',
     },
     login: {
-      subject: (code) => `${code} — код для входа в FRIGAT`,
+      subject: (code) => `${code} — код для входа в Major Casino`,
       eyebrow: 'Подтверждение входа',
       title: 'Ваш код для входа',
-      intro: 'Введите этот код, чтобы завершить вход в аккаунт FRIGAT.',
+      intro: 'Введите этот код, чтобы завершить вход в аккаунт Major Casino.',
       notice:
-        'Если это были не вы, возможно, кто-то знает ваш пароль. Сразу смените его и никому не сообщайте этот код. Сотрудники FRIGAT никогда его не запрашивают.',
-      reason: 'был запрошен вход в ваш аккаунт FRIGAT',
+        'Если это были не вы, возможно, кто-то знает ваш пароль. Сразу смените его и никому не сообщайте этот код. Сотрудники Major Casino никогда его не запрашивают.',
+      reason: 'был запрошен вход в ваш аккаунт Major Casino',
     },
     reset: {
-      subject: (code) => `${code} — код сброса пароля FRIGAT`,
+      subject: (code) => `${code} — код сброса пароля Major Casino`,
       eyebrow: 'Сброс пароля',
       title: 'Сброс пароля',
-      intro: 'Введите этот код, чтобы задать новый пароль для аккаунта FRIGAT.',
+      intro: 'Введите этот код, чтобы задать новый пароль для аккаунта Major Casino.',
       notice:
         'Если вы не запрашивали сброс пароля, проигнорируйте это письмо. Пароль останется прежним, и без этого кода его нельзя изменить.',
-      reason: 'был запрошен сброс пароля для вашего аккаунта FRIGAT',
+      reason: 'был запрошен сброс пароля для вашего аккаунта Major Casino',
     },
   },
 };
@@ -111,7 +111,7 @@ const CHROME: Record<EmailLocale, LocaleChrome> = {
     textValidity: (d) => `Expires in ${d} and can be used once.`,
     preheader: (code, d) => `Your code is ${code}. It expires in ${d}.`,
     sentTo: (to, reason) => `This email was sent to ${to} because ${reason}.`,
-    footer: (year) => `© ${year} FRIGAT · 18+ · Please play responsibly.`,
+    footer: (year) => `© ${year} Major Casino · 18+ · Please play responsibly.`,
   },
   ru: {
     yourCode: 'Ваш код',
@@ -121,7 +121,7 @@ const CHROME: Record<EmailLocale, LocaleChrome> = {
     textValidity: (d) => `Код действует ${d}, использовать его можно один раз.`,
     preheader: (code, d) => `Ваш код: ${code}. Действует ${d}.`,
     sentTo: (to, reason) => `Это письмо отправлено на ${to}, потому что ${reason}.`,
-    footer: (year) => `© ${year} FRIGAT · 18+ · Играйте ответственно.`,
+    footer: (year) => `© ${year} Major Casino · 18+ · Играйте ответственно.`,
   },
 };
 
@@ -129,8 +129,8 @@ export function parseEmailLocale(value: unknown): EmailLocale {
   return value === 'ru' ? 'ru' : 'en';
 }
 
-const LOGO_CID = 'frigat-logo';
-const LOGO_PATH = resolve(__dirname, '../../assets/email/frigat-monogram.png');
+const LOGO_CID = 'major-logo';
+const LOGO_PATH = resolve(__dirname, '../../assets/email/major-mark.png');
 
 let logo: Buffer | null | undefined;
 
@@ -172,7 +172,7 @@ function escapeHtml(value: string): string {
 
 function brandMark(hasLogo: boolean): string {
   if (hasLogo) {
-    return `<td width="32" valign="middle" style="width:32px;"><img src="cid:${LOGO_CID}" width="32" height="28" alt="FRIGAT" style="display:block;width:32px;height:28px;border:0;outline:none;text-decoration:none;"></td>`;
+    return `<td width="32" valign="middle" style="width:32px;"><img src="cid:${LOGO_CID}" width="32" height="29" alt="Major Casino" style="display:block;width:32px;height:29px;border:0;outline:none;text-decoration:none;"></td>`;
   }
   return `<td width="32" height="32" align="center" valign="middle" style="width:32px;height:32px;background-color:${C.mark};border-radius:8px;font-family:${SANS};font-size:18px;font-weight:800;line-height:32px;color:${C.onMark};">F</td>`;
 }
@@ -226,7 +226,7 @@ export function renderCodeEmail(
 <table role="presentation" cellspacing="0" cellpadding="0" border="0">
 <tr>
 ${brandMark(logoBytes !== null)}
-<td style="padding-left:12px;font-family:${SANS};font-size:18px;font-weight:800;letter-spacing:4px;color:#ffffff;">FRIGAT</td>
+<td style="padding-left:12px;font-family:${SANS};font-size:18px;font-weight:800;letter-spacing:4px;color:#ffffff;">MAJOR</td>
 </tr>
 </table>
 </td>
@@ -276,7 +276,7 @@ ${escapeHtml(chrome.footer(year))}
 </html>`;
 
   const attachments: MailAttachment[] = logoBytes
-    ? [{ filename: 'frigat.png', content: logoBytes, cid: LOGO_CID, contentType: 'image/png' }]
+    ? [{ filename: 'major.png', content: logoBytes, cid: LOGO_CID, contentType: 'image/png' }]
     : [];
 
   return { subject, text, html, attachments };

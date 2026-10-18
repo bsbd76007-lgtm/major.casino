@@ -19,7 +19,7 @@ function run(cmd: string, args: string[], env: NodeJS.ProcessEnv = {}) {
 }
 
 export function createScratchDb(): ScratchDb {
-  const name = `frigat_test_${randomBytes(6).toString('hex')}`;
+  const name = `major_test_${randomBytes(6).toString('hex')}`;
 
   loadEnv({ path: path.join(process.cwd(), '.env'), quiet: true });
 

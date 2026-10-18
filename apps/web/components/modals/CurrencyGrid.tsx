@@ -1,6 +1,6 @@
 'use client';
 
-import { CRYPTO_CURRENCIES, type CryptoCurrencyCode } from '@frigat/shared/crypto';
+import { CRYPTO_CURRENCIES, type CryptoCurrencyCode } from '@major/shared/crypto';
 
 import { API_URL } from '@/lib/token';
 

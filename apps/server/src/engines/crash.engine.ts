@@ -1,4 +1,4 @@
-import { calculateOutcome } from '@frigat/shared';
+import { calculateOutcome } from '@major/shared';
 import { CRASH, HOUSE_EDGE } from '../config/game.config';
 import type { SeedContext } from '../types/engine.types';
 

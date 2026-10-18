@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { Providers } from '@/app/providers';
 import { THEME_SCRIPT } from '@/components/providers/ThemeProvider';
+import { STORAGE_MIGRATION_SCRIPT } from '@/lib/legacyStorage';
 import { Footer } from '@/components/nav/Footer';
 import { CloudflareGuard } from '@/components/common/CloudflareGuard';
 import { CookieConsent } from '@/components/common/CookieConsent';
@@ -14,12 +15,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(OPERATOR.siteUrl),
 
   title: {
-    default: 'FRIGAT — Provably fair casino games',
-    template: '%s — FRIGAT',
+    default: 'Major Casino — Provably fair casino games',
+    template: '%s — Major Casino',
   },
   description:
     'Provably fair casino games with verifiable outcomes. Every roll, drop and card is committed to a published seed hash before it is dealt, so any round can be checked after the fact.',
-  applicationName: 'FRIGAT',
+  applicationName: 'Major Casino',
   keywords: [
     'provably fair casino',
     'provably fair games',
@@ -37,19 +38,19 @@ export const metadata: Metadata = {
     'chicken road',
     'avia masters',
     'verifiable outcomes',
-    'FRIGAT',
+    'Major Casino',
   ],
-  authors: [{ name: 'FRIGAT', url: OPERATOR.siteUrl }],
-  creator: 'FRIGAT',
-  publisher: 'FRIGAT',
+  authors: [{ name: 'Major Casino', url: OPERATOR.siteUrl }],
+  creator: 'Major Casino',
+  publisher: 'Major Casino',
   category: 'games',
   alternates: { canonical: '/' },
   formatDetection: { email: false, address: false, telephone: false },
 
   openGraph: {
     type: 'website',
-    siteName: 'FRIGAT',
-    title: 'FRIGAT — Provably fair casino games',
+    siteName: 'Major Casino',
+    title: 'Major Casino — Provably fair casino games',
     description:
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
     url: '/',
@@ -58,15 +59,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FRIGAT — Provably fair casino games',
+    title: 'Major Casino — Provably fair casino games',
     description:
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
   },
 
   icons: {
-    icon: [{ url: '/frigat-monogram.png', type: 'image/png' }],
-    shortcut: [{ url: '/frigat-monogram.png', type: 'image/png' }],
-    apple: [{ url: '/frigat-monogram.png' }],
+    icon: [{ url: '/major-icon.png', type: 'image/png' }],
+    shortcut: [{ url: '/major-icon.png', type: 'image/png' }],
+    apple: [{ url: '/major-icon.png' }],
   },
 
   verification: {
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr" data-theme="dark" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: STORAGE_MIGRATION_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>

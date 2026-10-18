@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import type { SlotSymbol } from '@frigat/shared';
+import type { SlotSymbol } from '@major/shared';
 
 export const TIMING = {
   accelerateMs: 380,

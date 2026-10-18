@@ -23,7 +23,7 @@ import {
   POPUP_REDIRECT_URI,
 } from '../services/googleAuth.service';
 
-const CLIENT_ID = 'frigat-test-client.apps.googleusercontent.com';
+const CLIENT_ID = 'major-test-client.apps.googleusercontent.com';
 const SECRET = 'test-secret';
 
 function idTokenPayload(payload: Record<string, unknown>) {

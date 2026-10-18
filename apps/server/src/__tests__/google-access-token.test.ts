@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { config } from '../config';
 import { verifyGoogleAccessToken } from '../services/googleAuth.service';
 
-const CLIENT_ID = 'frigat-test-client.apps.googleusercontent.com';
+const CLIENT_ID = 'major-test-client.apps.googleusercontent.com';
 const future = () => String(Math.floor(Date.now() / 1000) + 600);
 
 function tokeninfoReturns(body: Record<string, unknown>, status = 200) {

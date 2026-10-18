@@ -1,4 +1,4 @@
-import { KENO_DRAW_COUNT, KENO_MAX_PICKS, KENO_PAYTABLE, KENO_TILE_COUNT } from '@frigat/shared';
+import { KENO_DRAW_COUNT, KENO_MAX_PICKS, KENO_PAYTABLE, KENO_TILE_COUNT } from '@major/shared';
 import { provableShuffle } from './provable';
 import type { EngineResult, SeedContext } from '../types/engine.types';
 

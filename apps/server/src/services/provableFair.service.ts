@@ -1,7 +1,7 @@
 import {
   generateServerSeed,
   hashServerSeed,
-} from '@frigat/shared';
+} from '@major/shared';
 import { randomBytes } from 'crypto';
 import { prisma } from '../config/prisma';
 import { gameState } from '../websocket/gameState.store';

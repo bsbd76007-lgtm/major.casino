@@ -1,4 +1,4 @@
-import type { GameType } from '@frigat/shared';
+import type { GameType } from '@major/shared';
 
 export interface SeedContext {
   serverSeed: string;

@@ -1,5 +1,5 @@
 import { CHICKEN, HOUSE_EDGE } from '../config/game.config';
-import { chickenHazardAt, type ChickenMode } from '@frigat/shared';
+import { chickenHazardAt, type ChickenMode } from '@major/shared';
 import { floatAt } from './provable';
 import type { SeedContext } from '../types/engine.types';
 

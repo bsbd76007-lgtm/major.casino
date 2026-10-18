@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { hashServerSeed } from '@frigat/shared';
+import { hashServerSeed } from '@major/shared';
 import { prisma } from '../../config/prisma';
 import { publicHandle } from './bets.routes';
 

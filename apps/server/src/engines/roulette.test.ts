@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ROULETTE_RED } from '@frigat/shared';
+import { ROULETTE_RED } from '@major/shared';
 
 import { spin } from './roulette.engine';
 import type { SeedContext } from '../types/engine.types';

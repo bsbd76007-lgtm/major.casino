@@ -9,7 +9,7 @@ import {
   type AviaEventKind,
   type AviaMode,
   type AviaSpotId,
-} from '@frigat/shared';
+} from '@major/shared';
 import { HOUSE_EDGE } from '../config/game.config';
 import { floatAt } from './provable';
 import type { EngineResult, SeedContext } from '../types/engine.types';

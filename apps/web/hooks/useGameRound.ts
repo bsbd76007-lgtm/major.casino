@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { GameType } from '@frigat/shared/types';
+import type { GameType } from '@major/shared/types';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import type { ClientActionType, ServerEventType } from '@/hooks/useSocket';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PLINKO_ROWS, PLINKO_TABLES, type PlinkoRisk } from '@frigat/shared';
+import { PLINKO_ROWS, PLINKO_TABLES, type PlinkoRisk } from '@major/shared';
 
 import { drop } from './plinko.engine';
 import { HOUSE_EDGE } from '../config/game.config';

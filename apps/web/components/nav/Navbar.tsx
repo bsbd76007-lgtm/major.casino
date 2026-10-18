@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { BrandMark } from '@/components/icons/BrandMark';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -89,15 +89,8 @@ export function Navbar({ onMenuToggle, menuOpen, inGame = false }: NavbarProps) 
       </button>
 
       <Link className="dash__brand" href="/" aria-label={t('nav.homeAria')}>
-        <Image
-          src="/frigat-monogram.png"
-          alt=""
-          width={400}
-          height={345}
-          priority
-          className="dash__mark"
-        />
-        <span className="dash__word">Frigat</span>
+        <BrandMark className="dash__mark" />
+        <span className="dash__word">Major</span>
       </Link>
 
       <HeaderSearch />

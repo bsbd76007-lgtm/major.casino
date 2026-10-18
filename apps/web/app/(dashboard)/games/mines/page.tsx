@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { MINES } from '@frigat/shared/constants';
+import { MINES } from '@major/shared/constants';
 
 import { MinesCanvas } from '@/components/canvas/MinesCanvas';
 import { BetControls } from '@/components/games/BetControls';

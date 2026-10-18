@@ -1,4 +1,4 @@
-import type { ChickenMode } from '@frigat/shared';
+import type { ChickenMode } from '@major/shared';
 import type { MinesLayout } from '../engines/mines.engine';
 import type { SeedContext } from '../types/engine.types';
 

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { GameType } from '@frigat/shared';
+import type { GameType } from '@major/shared';
 import { HOUSE_EDGE } from '../../config/game.config';
 
 const ROULETTE_POCKETS = 37;

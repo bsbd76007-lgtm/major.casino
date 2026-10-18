@@ -12,7 +12,7 @@ import {
 
 import { CATALOGUE, type CatalogueEntry } from '@/lib/gameCatalogue';
 
-const STORAGE_KEY = 'frigat.favorites';
+const STORAGE_KEY = 'major.favorites';
 
 export type GameId = CatalogueEntry['slug'];
 

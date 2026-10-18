@@ -1,8 +1,8 @@
 export type ConsentChoice = 'accepted' | 'rejected';
 
-const STORAGE_KEY = 'frigat.consent.analytics';
+const STORAGE_KEY = 'major.consent.analytics';
 
-export const CONSENT_EVENT = 'frigat:consent';
+export const CONSENT_EVENT = 'major:consent';
 
 export function readConsent(): ConsentChoice | null {
   if (typeof window === 'undefined') return null;

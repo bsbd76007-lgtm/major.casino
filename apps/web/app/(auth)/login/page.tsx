@@ -223,7 +223,7 @@ function LoginForm() {
   if (totpChallenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">FRIGAT</span>
+        <span className="auth__brand">MAJOR</span>
         <h1 className="auth__title">{t('security.signInTitle')}</h1>
         <p className="auth__sub">{t('security.signInSub')}</p>
 
@@ -269,7 +269,7 @@ function LoginForm() {
   if (challenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">FRIGAT</span>
+        <span className="auth__brand">MAJOR</span>
         <h1 className="auth__title">{t('auth.checkEmailTitle')}</h1>
         <p className="auth__sub">
           {t('auth.checkEmailSub', { digits: OTP_DIGITS })}{' '}
@@ -332,7 +332,7 @@ function LoginForm() {
 
   return (
     <div className="auth__card">
-      <span className="auth__brand">FRIGAT</span>
+      <span className="auth__brand">MAJOR</span>
       <h1 className="auth__title">{t('auth.signInTitle')}</h1>
       <p className="auth__sub">{t('auth.signInSub')}</p>
 

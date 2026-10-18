@@ -4,7 +4,7 @@ export const TOKEN_STORAGE_KEY = 'token';
 
 const LEGACY_TOKEN_KEY = 'frigat.token';
 
-const LOCAL_CHANGE_EVENT = 'frigat:token';
+const LOCAL_CHANGE_EVENT = 'major:token';
 
 export function readStoredToken(): string | null {
   if (typeof window === 'undefined') return null;

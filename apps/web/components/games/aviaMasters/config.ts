@@ -3,7 +3,7 @@ import {
   type AviaEventKind,
   type AviaMode,
   type AviaSpotId,
-} from '@frigat/shared/constants';
+} from '@major/shared/constants';
 
 import { divideDecimal, multiplyDecimal } from '@/lib/decimal';
 

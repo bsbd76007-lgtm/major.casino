@@ -8,7 +8,7 @@ import { AdminWhoId } from '@/app/admin/AdminGate';
 
 import { writeStoredToken } from '@/lib/token';
 
-const COLLAPSE_KEY = 'frigat.admin.sidebarCollapsed';
+const COLLAPSE_KEY = 'major.admin.sidebarCollapsed';
 
 export interface AdminNavItem {
   href: string;
@@ -139,7 +139,7 @@ export function AdminSidebar({ adminId }: { adminId?: string | null }) {
     >
       <div className="adm-side__brand">
         <Link href="/admin/dashboard" className="adm-side__mark">
-          <span className="adm-side__word">{collapsed ? 'F' : 'Frigat'}</span>
+          <span className="adm-side__word">{collapsed ? 'M' : 'Major'}</span>
         </Link>
         {!collapsed && <span className="adm-side__tag">Admin</span>}
         <button

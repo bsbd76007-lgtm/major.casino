@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import { Prisma, Role } from '@prisma/client';
-import { PASSWORD_POLICY, passwordProblems } from '@frigat/shared';
+import { PASSWORD_POLICY, passwordProblems } from '@major/shared';
 import { config } from '../config';
 import { prisma } from '../config/prisma';
 import { identityFromRequest, signAdminSession } from '../middleware/auth';
@@ -46,7 +46,7 @@ const ARGON2_OPTS: argon2.Options = {
   parallelism: 4,
 };
 
-const DUMMY_HASH_PROMISE = argon2.hash('frigat-nonexistent-account', ARGON2_OPTS);
+const DUMMY_HASH_PROMISE = argon2.hash('major-nonexistent-account', ARGON2_OPTS);
 
 function hashPassword(password: string): Promise<string> {
   return argon2.hash(password, ARGON2_OPTS);
@@ -889,7 +889,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
           action: 'ADMIN_SESSION_OPENED',
           details: { ip: req.ip, userAgent: req.headers['user-agent'] ?? null, via: 'sign-in' },
         });
-        void notifyUser(account.id, `🔐 FRIGAT admin signed in from IP ${req.ip}. Not you? Press the button below.`, NOT_ME_KEYBOARD);
+        void notifyUser(account.id, `🔐 Major Casino admin signed in from IP ${req.ip}. Not you? Press the button below.`, NOT_ME_KEYBOARD);
       }
 
       return reply.code(200).send({

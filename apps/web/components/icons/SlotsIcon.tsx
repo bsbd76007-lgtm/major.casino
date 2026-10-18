@@ -56,14 +56,14 @@ export function SlotsIcon({ size = 40, title, ...rest }: GameIconProps) {
             fontSize="12"
             fontWeight="900"
             fontFamily="ui-sans-serif, system-ui, sans-serif"
-            fill="var(--fg-gold)"
+            fill="var(--mj-gold)"
           >
             {reel.symbol}
           </text>
         </g>
       ))}
 
-      <path d="M7 24h34" stroke="var(--fg-accent)" strokeWidth="1.2" opacity=".75" />
+      <path d="M7 24h34" stroke="var(--mj-accent)" strokeWidth="1.2" opacity=".75" />
 
       <circle cx="44" cy="16" r="2.6" fill="#e5484d" />
       <path d="M44 18v7" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" />

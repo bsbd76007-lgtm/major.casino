@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import type { GameType } from '@frigat/shared/types';
+import type { GameType } from '@major/shared/types';
 
 import type { GameHistoryEntry } from '@/components/games/GameHistoryBar';
 

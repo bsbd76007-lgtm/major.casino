@@ -26,9 +26,9 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: frigat
-          POSTGRES_PASSWORD: frigat
-          POSTGRES_DB: frigat
+          POSTGRES_USER: major
+          POSTGRES_PASSWORD: major
+          POSTGRES_DB: major
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
@@ -37,7 +37,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://frigat:frigat@localhost:5432/frigat?schema=public
+      DATABASE_URL: postgresql://major:major@localhost:5432/major?schema=public
       # Signing key for tokens minted inside the tests. Not a secret: this
       # database exists for the length of one job.
       JWT_SECRET: ci-test-secret-not-used-anywhere-else
@@ -71,7 +71,7 @@ jobs:
       - name: Generate Prisma client
         run: npx prisma generate --schema prisma/schema.prisma
 
-      # Both workspaces resolve @frigat/shared from its compiled dist/, which
+      # Both workspaces resolve @major/shared from its compiled dist/, which
       # is gitignored. The pretypecheck/prebuild hooks build it, but doing it
       # once up front means a failure here is legible as a shared-package
       # problem rather than surfacing inside an unrelated typecheck.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MINES } from '@frigat/shared';
+import { MINES } from '@major/shared';
 
 import { generateLayout, isMine, multiplierAfter } from './mines.engine';
 import { HOUSE_EDGE } from '../config/game.config';

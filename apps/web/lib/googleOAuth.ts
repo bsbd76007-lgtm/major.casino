@@ -1,7 +1,7 @@
 export const GOOGLE_START_PATH = '/api/auth/google/start';
 export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
-export const GOOGLE_STATE_COOKIE = 'frigat_google_oauth';
-export const GOOGLE_RESULT_KEY = 'frigat.google.result';
+export const GOOGLE_STATE_COOKIE = 'major_google_oauth';
+export const GOOGLE_RESULT_KEY = 'major.google.result';
 
 export interface GoogleRedirectResult {
   code?: string;

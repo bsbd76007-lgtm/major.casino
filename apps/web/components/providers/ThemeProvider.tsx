@@ -17,7 +17,7 @@ export const THEMES: readonly Theme[] = ['dark', 'dim', 'light'] as const;
 
 export const DEFAULT_THEME: Theme = 'dark';
 
-export const THEME_STORAGE_KEY = 'frigat.theme';
+export const THEME_STORAGE_KEY = 'major.theme';
 
 function isTheme(value: unknown): value is Theme {
   return THEMES.includes(value as Theme);

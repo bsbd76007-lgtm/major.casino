@@ -173,7 +173,7 @@ async function postJson(
     });
   } catch (err) {
     console.error(`[auth] request to ${API_URL}${path} failed before a response (network or CORS)`, err);
-    throw new AuthError('Could not reach the FRIGAT server. Is it running?');
+    throw new AuthError('Could not reach the Major Casino server. Is it running?');
   }
 
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;

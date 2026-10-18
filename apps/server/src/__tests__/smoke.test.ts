@@ -24,7 +24,7 @@ describe('integration harness', () => {
   });
 
   it('points at a throwaway database, never the developer one', () => {
-    expect(process.env.DATABASE_URL).toMatch(/frigat_test_[0-9a-f]{12}/);
+    expect(process.env.DATABASE_URL).toMatch(/major_test_[0-9a-f]{12}/);
   });
 
   it('can read and write through Prisma', async () => {

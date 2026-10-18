@@ -28,7 +28,7 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 
 type View = 'signin' | 'code' | 'totp' | 'forgot' | 'reset';
 
-const STYLE_ID = 'fg-auth-modal-styles';
+const STYLE_ID = 'mj-auth-modal-styles';
 
 const CSS = `
 .authm__overlay { position: fixed; inset: 0; z-index: 130; display: flex;
@@ -36,43 +36,43 @@ const CSS = `
   background: rgba(5, 10, 16, .74); backdrop-filter: blur(4px); }
 .authm__panel { position: relative; width: 100%; max-width: 420px;
   max-height: min(90vh, 780px); overflow-y: auto; padding: 10px;
-  box-sizing: border-box; color: var(--fg-text); background: var(--fg-panel);
-  border: var(--fg-edge); border-radius: var(--fg-r-lg); }
+  box-sizing: border-box; color: var(--mj-text); background: var(--mj-panel);
+  border: var(--mj-edge); border-radius: var(--mj-r-lg); }
 .authm__panel:focus { outline: none; }
 .authm__head { display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px; margin-bottom: 16px; }
-.authm__title { margin: 0; font-size: 19px; font-weight: 800; color: var(--fg-text); }
-.authm__sub { margin: 4px 0 0; font-size: 12.5px; color: var(--fg-muted); }
+.authm__title { margin: 0; font-size: 19px; font-weight: 800; color: var(--mj-text); }
+.authm__sub { margin: 4px 0 0; font-size: 12.5px; color: var(--mj-muted); }
 .authm__close { flex: 0 0 auto; display: grid; place-items: center; width: 32px;
-  height: 32px; color: var(--fg-muted); background: transparent;
-  border: 1px solid var(--fg-line); border-radius: var(--fg-r); cursor: pointer; }
-.authm__close:hover { color: var(--fg-text); background: var(--fg-hover); }
+  height: 32px; color: var(--mj-muted); background: transparent;
+  border: 1px solid var(--mj-line); border-radius: var(--mj-r); cursor: pointer; }
+.authm__close:hover { color: var(--mj-text); background: var(--mj-hover); }
 .authm__field { margin-bottom: 12px; }
 .authm__field label { display: block; margin-bottom: 6px; font-size: 11px;
   font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--fg-muted); }
+  color: var(--mj-muted); }
 .authm__input { width: 100%; box-sizing: border-box; padding: 6px 8px;
-  font: inherit; font-size: 13px; color: var(--fg-text); background: var(--fg-sunken);
-  border: 1px solid var(--fg-hairline); border-radius: var(--fg-r); outline: none;
-  box-shadow: var(--fg-input-inset);
-  transition: border-color var(--fg-t), box-shadow var(--fg-t); }
-.authm__input:focus-visible { border-color: var(--fg-accent);
-  box-shadow: var(--fg-input-inset), var(--fg-ring); }
+  font: inherit; font-size: 13px; color: var(--mj-text); background: var(--mj-sunken);
+  border: 1px solid var(--mj-hairline); border-radius: var(--mj-r); outline: none;
+  box-shadow: var(--mj-input-inset);
+  transition: border-color var(--mj-t), box-shadow var(--mj-t); }
+.authm__input:focus-visible { border-color: var(--mj-accent);
+  box-shadow: var(--mj-input-inset), var(--mj-ring); }
 .authm__submit { width: 100%; padding: 8px; font: inherit; font-size: 14px;
-  font-weight: 800; color: var(--fg-on-accent); background: var(--fg-accent-deep);
-  border: 0; border-radius: var(--fg-r-lg); cursor: pointer; }
+  font-weight: 800; color: var(--mj-on-accent); background: var(--mj-accent-deep);
+  border: 0; border-radius: var(--mj-r-lg); cursor: pointer; }
 .authm__submit:disabled { opacity: .45; cursor: not-allowed; }
-.authm__submit:focus-visible { outline: none; box-shadow: var(--fg-ring); }
+.authm__submit:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .authm__row { display: flex; align-items: center; justify-content: space-between;
   gap: 10px; margin-top: 12px; }
 .authm__link { padding: 0; font: inherit; font-size: 12.5px; font-weight: 600;
-  color: var(--fg-accent); background: none; border: 0; cursor: pointer; }
+  color: var(--mj-accent); background: none; border: 0; cursor: pointer; }
 .authm__link:hover { text-decoration: underline; }
 .authm__msg { margin: 0 0 12px; padding: 10px 8px; font-size: 12.5px;
-  font-weight: 600; border-radius: var(--fg-r-lg); }
+  font-weight: 600; border-radius: var(--mj-r-lg); }
 .authm__msg--err { color: #d69199; background: rgba(240, 97, 109, .12);
   border: 1px solid rgba(240, 97, 109, .35); }
-.authm__msg--ok { color: var(--fg-pos-soft); background: rgba(59, 124, 255, .1);
+.authm__msg--ok { color: var(--mj-pos-soft); background: rgba(59, 124, 255, .1);
   border: 1px solid rgba(59, 124, 255, .3); }
 `;
 

@@ -1,5 +1,5 @@
 {
-  "name": "@frigat/web",
+  "name": "@major/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@frigat/shared": "*",
+    "@major/shared": "*",
     "framer-motion": "^12.43.0",
     "jose": "^5.10.0",
     "next": "^15.5.27",

@@ -9,7 +9,7 @@ export interface AuthedIdentity {
   tokenVersion: number;
 }
 
-interface FrigatJwtClaims extends jwt.JwtPayload {
+interface MajorJwtClaims extends jwt.JwtPayload {
   sub?: string;
   userId?: string;
   role?: 'USER' | 'ADMIN';
@@ -43,11 +43,11 @@ export function authenticateConnection(req: IncomingMessage): AuthedIdentity {
   const token = extractToken(req);
   if (!token) throw new AuthError('Missing authentication token');
 
-  let claims: FrigatJwtClaims;
+  let claims: MajorJwtClaims;
   try {
     claims = jwt.verify(token, config.jwtSecret, {
       algorithms: ['HS256'],
-    }) as FrigatJwtClaims;
+    }) as MajorJwtClaims;
   } catch (err) {
     throw new AuthError(
       err instanceof jwt.TokenExpiredError ? 'Token expired' : 'Invalid token'

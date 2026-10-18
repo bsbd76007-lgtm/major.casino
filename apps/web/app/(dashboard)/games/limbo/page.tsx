@@ -138,7 +138,7 @@ export default function LimboPage() {
             </label>
             <input
               id="limbo-target"
-              className="fg-bet__input"
+              className="mj-bet__input"
               type="text"
               inputMode="decimal"
               autoComplete="off"

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 
+import { config } from '../../config';
 import { prisma } from '../../config/prisma';
 import {
   ADMIN_SESSION_TTL_SECONDS,
@@ -31,7 +32,7 @@ export function registerAdminSessionRoutes(app: FastifyInstance) {
       req.log.warn({ userId: identity.userId, ip: req.ip }, 'non-admin tried to open an admin session');
       return reply.code(403).send({ error: 'forbidden', message: 'This account is not an administrator.' });
     }
-    if (!user.totpEnabled) {
+    if (!user.totpEnabled && !config.adminTotpDisabled) {
       return reply.code(403).send({
         error: 'totp_required',
         message: 'Turn on two-factor sign-in for this account before using the admin panel.',
@@ -41,11 +42,11 @@ export function registerAdminSessionRoutes(app: FastifyInstance) {
     const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
     const context = { ip: req.ip, userAgent: req.headers['user-agent'] ?? null };
 
-    if (!code || !(await spendSecondFactor(identity.userId, code))) {
+    if (!config.adminTotpDisabled && (!code || !(await spendSecondFactor(identity.userId, code)))) {
       recordAccountFailure('admin-session', identity.userId);
       req.log.warn({ userId: identity.userId, ip: req.ip }, 'admin session code rejected');
       await writeAudit({ adminId: identity.userId, action: 'ADMIN_SESSION_FAILED', details: context });
-      void notifyUser(identity.userId, `⚠️ A wrong admin code was entered for your FRIGAT account from IP ${req.ip}.`, NOT_ME_KEYBOARD);
+      void notifyUser(identity.userId, `⚠️ A wrong admin code was entered for your Major Casino account from IP ${req.ip}.`, NOT_ME_KEYBOARD);
       return reply.code(401).send({
         error: 'invalid_totp',
         message: 'That code is not valid. Use the newest code from your app, or a backup code.',
@@ -54,7 +55,7 @@ export function registerAdminSessionRoutes(app: FastifyInstance) {
 
     clearThrottle(req.ip, 'admin-session', identity.userId);
     await writeAudit({ adminId: identity.userId, action: 'ADMIN_SESSION_OPENED', details: context });
-    void notifyUser(identity.userId, `🔐 FRIGAT admin panel opened from IP ${req.ip}. Not you? Press the button below.`, NOT_ME_KEYBOARD);
+    void notifyUser(identity.userId, `🔐 Major Casino admin panel opened from IP ${req.ip}. Not you? Press the button below.`, NOT_ME_KEYBOARD);
     req.log.info({ userId: identity.userId, ip: req.ip }, 'admin session opened');
 
     return reply.send({

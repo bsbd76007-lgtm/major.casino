@@ -1,8 +1,8 @@
 {
-  "name": "frigat",
+  "name": "major",
   "version": "0.1.0",
   "private": true,
-  "description": "FRIGAT - Provably Fair Gaming Platform",
+  "description": "Major Casino - Provably Fair Gaming Platform",
   "workspaces": [
     "apps/*",
     "packages/*"

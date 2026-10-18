@@ -60,7 +60,7 @@ export async function buildApp(options: { logger?: boolean } = {}) {
 
   app.get('/', async () => ({
     status: 'ok',
-    server: 'Frigat API',
+    server: 'Major API',
     version: SERVER_VERSION,
   }));
 
@@ -99,7 +99,10 @@ async function bootstrap() {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 
   await app.listen({ host: config.host, port: config.port });
-  app.log.info(`Frigat server listening on ${config.host}:${config.port}`);
+  app.log.info(`Major server listening on ${config.host}:${config.port}`);
+  if (config.adminTotpDisabled) {
+    app.log.warn('ADMIN_2FA_DISABLED is on: the admin panel opens without an authenticator code');
+  }
   stopTelegram = startTelegramBot(app.log);
 }
 

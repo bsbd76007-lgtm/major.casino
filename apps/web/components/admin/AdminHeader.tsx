@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { adminJson } from '@/lib/adminClient';
 
-const THEME_KEY = 'frigat.admin.theme';
+const THEME_KEY = 'major.admin.theme';
 
 export interface AdminAlert {
   id: string;

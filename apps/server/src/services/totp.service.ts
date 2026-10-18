@@ -14,7 +14,7 @@ export const TOTP = {
   digits: 6,
   stepSeconds: 30,
   window: 1,
-  issuer: 'FRIGAT',
+  issuer: 'Major Casino',
   backupCodes: 8,
 } as const;
 

@@ -180,7 +180,7 @@ export default function PartnerProgramPage() {
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
                   fontSize: 12.5,
-                  color: 'var(--fg-muted)',
+                  color: 'var(--mj-muted)',
                 }}
               >
                 {link}

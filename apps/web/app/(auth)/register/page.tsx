@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { PASSWORD_POLICY, passwordProblems } from '@frigat/shared';
+import { PASSWORD_POLICY, passwordProblems } from '@major/shared';
 
 import {
   AuthError,
@@ -177,7 +177,7 @@ function RegisterForm() {
   if (challenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">FRIGAT</span>
+        <span className="auth__brand">MAJOR</span>
         <h1 className="auth__title">{t('auth.verifyEmailTitle')}</h1>
         <p className="auth__sub">
           {t('auth.verifyEmailSub', { digits: OTP_DIGITS })}{' '}
@@ -249,14 +249,14 @@ function RegisterForm() {
 
   return (
     <div className="auth__card">
-      <span className="auth__brand">FRIGAT</span>
+      <span className="auth__brand">MAJOR</span>
       <h1 className="auth__title">{t('auth.createAccountTitle')}</h1>
       <p className="auth__sub">
         {t('auth.createAccountSub')}
       </p>
 
       {ref && (
-        <p className="auth__sub" style={{ color: 'var(--fg-accent)' }}>
+        <p className="auth__sub" style={{ color: 'var(--mj-accent)' }}>
           {t('auth.invited')}
         </p>
       )}

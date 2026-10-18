@@ -18,7 +18,7 @@ import {
 } from '@/lib/decimal';
 import { aviaLandingChance, aviaSafeLandingMaxStake } from '@/lib/verify';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { AVIA, BET_LIMITS, type AviaMode, type AviaSpotId } from '@frigat/shared/constants';
+import { AVIA, BET_LIMITS, type AviaMode, type AviaSpotId } from '@major/shared/constants';
 
 import {
   GAME_CONFIG,

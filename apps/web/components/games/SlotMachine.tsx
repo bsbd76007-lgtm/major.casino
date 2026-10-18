@@ -10,7 +10,7 @@ import {
   SLOTS_REELS,
   SLOTS_ROWS,
   SLOTS_SYMBOLS,
-} from '@frigat/shared';
+} from '@major/shared';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { openPanel } from '@/lib/appPanels';

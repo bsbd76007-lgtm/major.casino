@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { isValidCryptoAddress } from '@frigat/shared';
+import { isValidCryptoAddress } from '@major/shared';
 
 import {
   NowPaymentsError,

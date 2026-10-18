@@ -143,7 +143,7 @@ async function telegramUpload<T>(method: string, form: FormData): Promise<T | nu
 }
 
 const WELCOME_VIDEO_PATH = resolve(__dirname, '../../assets/telegram/welcome.mp4');
-const WELCOME_VIDEO_META = { width: 1280, height: 720, duration: 10, supports_streaming: true };
+const WELCOME_VIDEO_META = { width: 848, height: 464, duration: 10, supports_streaming: true };
 
 let welcomeVideoId: string | null = null;
 let welcomeVideoBytes: Buffer | null = null;

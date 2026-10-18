@@ -16,6 +16,7 @@ let app: FastifyInstance;
 
 beforeAll(async () => {
   (config.turnstile as { disabled: boolean }).disabled = true;
+  (config as { adminTotpDisabled: boolean }).adminTotpDisabled = false;
   app = await buildApp({ logger: false });
   await app.ready();
 });
@@ -54,7 +55,7 @@ async function enable2fa(token: string) {
   const setup = await app.inject({ method: 'POST', url: '/api/account/2fa/setup', headers: auth(token) });
   expect(setup.statusCode).toBe(200);
   const { secret, otpauthUri } = setup.json() as { secret: string; otpauthUri: string };
-  expect(otpauthUri).toMatch(/^otpauth:\/\/totp\/FRIGAT/);
+  expect(otpauthUri).toMatch(/^otpauth:\/\/totp\/Major%20Casino/);
   const enable = await app.inject({
     method: 'POST',
     url: '/api/account/2fa/enable',
@@ -186,7 +187,7 @@ describe('telegram link', () => {
   };
 
   beforeAll(() => {
-    Object.assign(config.telegram, { botToken: 'test-token', botUsername: 'frigat_test_bot' });
+    Object.assign(config.telegram, { botToken: 'test-token', botUsername: 'major_test_bot' });
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const body = record(url, init);
       const result = body.method === 'sendVideo' ? { video: { file_id: 'welcome-file-id' } } : {};
@@ -218,7 +219,7 @@ describe('telegram link', () => {
     const res = await app.inject({ method: 'POST', url: '/api/account/telegram', headers: auth(token) });
     expect(res.statusCode).toBe(200);
     const { linkUrl } = res.json() as { linkUrl: string };
-    expect(linkUrl).toMatch(/^https:\/\/t\.me\/frigat_test_bot\?start=[A-Za-z0-9_-]{1,64}$/);
+    expect(linkUrl).toMatch(/^https:\/\/t\.me\/major_test_bot\?start=[A-Za-z0-9_-]{1,64}$/);
     return new URL(linkUrl).searchParams.get('start')!;
   }
 
@@ -259,8 +260,8 @@ describe('telegram link', () => {
     await handleTelegramUpdate(startUpdate(700010, '/start'), app.log);
     const greeting = sent.at(-1)!;
     expect(greeting.method).toBe('sendVideo');
-    expect(String(greeting.caption)).toMatch(/^Hi, @tg700010!\n\nWelcome to FRIGAT/);
-    expect(JSON.stringify(greeting.reply_markup)).toContain('Open FRIGAT');
+    expect(String(greeting.caption)).toMatch(/^Hi, @tg700010!\n\nWelcome to Major Casino/);
+    expect(JSON.stringify(greeting.reply_markup)).toContain('Open Major Casino');
 
     await handleTelegramUpdate(startUpdate(700011, '/start'), app.log);
     const videos = sent.filter((body) => body.method === 'sendVideo').map((body) => body.video);

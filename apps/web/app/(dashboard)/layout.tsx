@@ -31,7 +31,7 @@ function SignInGate() {
       <h1>{t('gate.title')}</h1>
       <p>{t('gate.body')}</p>
       {socket.status === 'unauthorized' && (
-        <p style={{ color: 'var(--fg-red)' }}>
+        <p style={{ color: 'var(--mj-red)' }}>
           {t('gate.rejected', { error: socket.error ?? t('gate.unauthorized') })}
         </p>
       )}

@@ -28,11 +28,11 @@ export function AviaIcon({ size = 48, title, ...rest }: GameIconProps) {
 
       <rect x="4" y="34" width="40" height="10" rx="2" fill="#0b1622" />
       <rect x="6" y="36" width="24" height="3" rx="1.5" fill="#1e293b" />
-      <path d="M8 37.5h20" stroke="var(--fg-gold)" strokeWidth="1" strokeDasharray="3 3" />
+      <path d="M8 37.5h20" stroke="var(--mj-gold)" strokeWidth="1" strokeDasharray="3 3" />
 
       <path
         d="M9 33C17 31 25 25 31 15"
-        stroke="var(--fg-accent)"
+        stroke="var(--mj-accent)"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeDasharray="2.5 3.5"
@@ -48,7 +48,7 @@ export function AviaIcon({ size = 48, title, ...rest }: GameIconProps) {
         <rect x="30.5" y="13" width="2.4" height="6.8" rx="1.1" fill="#cbd5e1" />
         <path d="M22.4 13.6h3.2l-1.4 2.8h-2.6z" fill="#e5e7eb" />
         <circle cx="33" cy="16.4" r="1.5" fill="#0f172a" opacity=".8" />
-        <rect x="39.6" y="12.6" width="1.3" height="7.6" rx="0.65" fill="var(--fg-gold)" />
+        <rect x="39.6" y="12.6" width="1.3" height="7.6" rx="0.65" fill="var(--mj-gold)" />
       </g>
     </svg>
   );

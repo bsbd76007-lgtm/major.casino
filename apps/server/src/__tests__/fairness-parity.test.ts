@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createHash, randomBytes } from 'node:crypto';
 
 import { HOUSE_EDGE } from '../config/game.config';
-import { LIMBO, CHICKEN, type ChickenMode } from '@frigat/shared';
+import { LIMBO, CHICKEN, type ChickenMode } from '@major/shared';
 import * as crash from '../engines/crash.engine';
 import * as limbo from '../engines/limbo.engine';
 import * as dice from '../engines/dice.engine';

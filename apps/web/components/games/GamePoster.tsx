@@ -6,10 +6,10 @@ interface PosterProps {
   name: string;
 }
 
-const KICKER = 'FRIGAT ORIGINALS';
+const KICKER = 'MAJOR ORIGINALS';
 
-const DISPLAY = { fontFamily: 'var(--fg-display), system-ui, sans-serif' } as const;
-const BODY = { fontFamily: 'var(--fg-font), system-ui, sans-serif' } as const;
+const DISPLAY = { fontFamily: 'var(--mj-display), system-ui, sans-serif' } as const;
+const BODY = { fontFamily: 'var(--mj-font), system-ui, sans-serif' } as const;
 
 function nameSize(name: string): number {
   const n = name.length;

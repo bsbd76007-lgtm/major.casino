@@ -13,7 +13,7 @@ import {
   type AviaMode,
   type AviaSpotId,
   type ChickenMode,
-} from '@frigat/shared/constants';
+} from '@major/shared/constants';
 
 const OUTCOME_HEX_CHARS = 13;
 const OUTCOME_DIVISOR = Math.pow(2, 52);

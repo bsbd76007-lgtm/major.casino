@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { GAME_ICONS } from '@/components/icons';
@@ -9,7 +8,7 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useFavorites } from '@/context/FavoritesContext';
 
 import { openPanel } from '@/lib/appPanels';
-import { GAME_ART, type CatalogueEntry } from '@/lib/gameCatalogue';
+import { type CatalogueEntry } from '@/lib/gameCatalogue';
 
 interface GameCardProps {
   entry: CatalogueEntry;
@@ -23,7 +22,6 @@ export function GameCard({ entry, onLaunch }: GameCardProps) {
   const favorite = isFavorite(slug);
   const Icon = GAME_ICONS[slug];
   const href = `/games/${slug}`;
-  const art = GAME_ART[slug];
   const name = t(`games.${slug}.name`);
   const Poster = GAME_POSTERS[slug];
 
@@ -69,14 +67,6 @@ export function GameCard({ entry, onLaunch }: GameCardProps) {
       <span className="tile__art">
         {Poster ? (
           <Poster name={name} />
-        ) : art ? (
-          <Image
-            src={art}
-            alt=""
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 220px"
-            className="tile__img"
-          />
         ) : (
           <span className="tile__fallback">
             <Icon size={54} />

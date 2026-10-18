@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GameType } from '@frigat/shared/types';
+import type { GameType } from '@major/shared/types';
 import { readStoredToken, subscribeToToken } from '@/lib/token';
 
 export type ClientActionType =

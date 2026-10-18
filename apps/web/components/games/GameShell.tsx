@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 
-import type { GameType } from '@frigat/shared/types';
+import type { GameType } from '@major/shared/types';
 
 import { GameHistoryBar } from '@/components/games/GameHistoryBar';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';

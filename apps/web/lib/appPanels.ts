@@ -2,7 +2,7 @@
 
 export type AppPanel = 'deposit' | 'withdraw' | 'support' | 'fairness';
 
-const EVENT = 'frigat:open-panel';
+const EVENT = 'major:open-panel';
 
 export function openPanel(panel: AppPanel) {
   if (typeof window === 'undefined') return;

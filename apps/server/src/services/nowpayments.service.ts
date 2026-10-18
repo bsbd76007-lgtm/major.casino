@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import type { CryptoPaymentStatus } from '@prisma/client';
 
-import { cryptoSpec } from '@frigat/shared';
+import { cryptoSpec } from '@major/shared';
 
 import { config } from '../config';
 
@@ -193,7 +193,7 @@ export async function createNowPayment(
       price_currency: 'usd',
       pay_currency: payCurrencyFor(input.currency),
       order_id: input.orderId,
-      order_description: input.description ?? 'FRIGAT deposit',
+      order_description: input.description ?? 'Major Casino deposit',
       ...(config.nowpayments.ipnCallbackUrl
         ? { ipn_callback_url: config.nowpayments.ipnCallbackUrl }
         : {}),

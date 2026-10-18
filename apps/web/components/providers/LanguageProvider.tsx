@@ -30,7 +30,7 @@ export const LOCALES: readonly LocaleOption[] = [
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
-const STORAGE_KEY = 'frigat.locale';
+const STORAGE_KEY = 'major.locale';
 
 type Messages = typeof en;
 
