@@ -180,7 +180,11 @@ async function guardAdmin(req: FastifyRequest, reply: FastifyReply, freshWithinS
     return reply;
   }
 
-  if (freshWithinSeconds !== null && Date.now() / 1000 - check.verifiedAt > freshWithinSeconds) {
+  if (
+    freshWithinSeconds !== null &&
+    !config.adminTotpDisabled &&
+    Date.now() / 1000 - check.verifiedAt > freshWithinSeconds
+  ) {
     await reply.code(403).send({
       error: 'step_up_required',
       message: 'Confirm this action with a fresh authenticator code.',

@@ -42,7 +42,14 @@ export function registerAdminSessionRoutes(app: FastifyInstance) {
     const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
     const context = { ip: req.ip, userAgent: req.headers['user-agent'] ?? null };
 
-    if (!config.adminTotpDisabled && (!code || !(await spendSecondFactor(identity.userId, code)))) {
+    if (!config.adminTotpDisabled && !code) {
+      return reply.code(401).send({
+        error: 'code_required',
+        message: 'Enter the 6-digit code from your authenticator app, or one of your backup codes.',
+      });
+    }
+
+    if (!config.adminTotpDisabled && !(await spendSecondFactor(identity.userId, code))) {
       recordAccountFailure('admin-session', identity.userId);
       req.log.warn({ userId: identity.userId, ip: req.ip }, 'admin session code rejected');
       await writeAudit({ adminId: identity.userId, action: 'ADMIN_SESSION_FAILED', details: context });

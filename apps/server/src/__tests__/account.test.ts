@@ -466,6 +466,48 @@ describe('admin session', () => {
     expect(revoked.statusCode).not.toBe(200);
   });
 
+  it('answers an empty code with code_required, without counting it as a failed attempt', async () => {
+    const admin = await makeUser({ role: Role.ADMIN });
+    await enable2fa(admin.token);
+
+    const empty = await openSession(admin.token, '');
+    expect(empty.statusCode).toBe(401);
+    expect((empty.json() as { error: string }).error).toBe('code_required');
+
+    const actions = (await prisma.adminAuditLog.findMany({ where: { adminId: admin.id } })).map((r) => r.action);
+    expect(actions).not.toContain('ADMIN_SESSION_FAILED');
+  });
+
+  it('opens without a code and skips the step-up when ADMIN_2FA_DISABLED is on', async () => {
+    const mutable = config as { adminTotpDisabled: boolean };
+    mutable.adminTotpDisabled = true;
+    try {
+      const admin = await makeUser({ role: Role.ADMIN });
+      const open = await openSession(admin.token, '');
+      expect(open.statusCode).toBe(200);
+      const { adminSession } = open.json() as { adminSession: string };
+      const metrics = await app.inject({
+        method: 'GET',
+        url: '/api/admin/metrics',
+        headers: adminHeaders(admin.token, adminSession),
+      });
+      expect(metrics.statusCode).toBe(200);
+
+      const target = await makeUser();
+      const iat = Math.floor(Date.now() / 1000) - 10 * 60;
+      const stale = jwt.sign({ purpose: 'admin', tv: 0, iat }, ADMIN_SECRET, { subject: admin.id, expiresIn: '2h' });
+      const freeze = await app.inject({
+        method: 'POST',
+        url: `/api/admin/users/${target.id}/freeze`,
+        headers: adminHeaders(admin.token, stale),
+        payload: { frozen: true, reason: 'step-up skipped' },
+      });
+      expect(freeze.statusCode).toBe(200);
+    } finally {
+      mutable.adminTotpDisabled = false;
+    }
+  });
+
   it('asks for a fresh code before money-moving actions', async () => {
     const admin = await makeUser({ role: Role.ADMIN });
     await enable2fa(admin.token);

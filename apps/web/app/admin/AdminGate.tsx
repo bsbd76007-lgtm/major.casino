@@ -25,7 +25,7 @@ export interface GateUser {
 }
 
 type Phase =
-  | { state: 'checking' }
+  | { state: 'checking'; notice?: string | null }
   | { state: 'locked'; user: GateUser; notice: string | null }
   | { state: 'allowed'; user: GateUser; until: number }
   | { state: 'denied'; user: GateUser | null };
@@ -177,8 +177,11 @@ export function AdminGate({
       : { state: 'checking' }
   );
 
+  const checking = phase.state === 'checking';
+  const checkingNotice = phase.state === 'checking' ? phase.notice ?? null : null;
+
   useEffect(() => {
-    if (phase.state !== 'checking') return;
+    if (!checking) return;
     let cancelled = false;
 
     (async () => {
@@ -202,24 +205,34 @@ export function AdminGate({
       if (cancelled) return;
       if (user?.role !== 'ADMIN') {
         setPhase({ state: 'denied', user });
-      } else if (until !== null && until > Date.now()) {
+        return;
+      }
+      if (until !== null && until > Date.now()) {
         setPhase({ state: 'allowed', user, until });
+        return;
+      }
+
+      const codeless = await openAdminSession('');
+      if (cancelled) return;
+      if (codeless.ok) {
+        setPhase({ state: 'allowed', user, until: codeless.expiresAt });
+        router.refresh();
       } else {
-        setPhase({ state: 'locked', user, notice: null });
+        setPhase({ state: 'locked', user, notice: checkingNotice });
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [phase.state]);
+  }, [checking, checkingNotice, router]);
 
   const allowedUser = phase.state === 'allowed' ? phase.user : null;
   const allowedUntil = phase.state === 'allowed' ? phase.until : null;
 
   useEffect(() => {
     if (!allowedUser || allowedUntil === null) return;
-    const lock = (notice: string) => setPhase({ state: 'locked', user: allowedUser, notice });
+    const lock = (notice: string) => setPhase({ state: 'checking', notice });
     const timer = window.setTimeout(
       () => lock('Your admin session has ended. Enter a new code to continue.'),
       Math.max(allowedUntil - Date.now(), 0)
