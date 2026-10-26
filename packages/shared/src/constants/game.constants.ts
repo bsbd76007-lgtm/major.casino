@@ -12,7 +12,7 @@ export const MINES = {
 export const CHICKEN = {
   maxMultiplier: 10_000,
   minCashoutMultiplier: 2,
-  ramp: { start: 0.4, lanes: 5 },
+  ramp: { start: 0.8, lanes: 5 },
   modes: {
     low: { hazard: 0.2 },
     medium: { hazard: 0.3 },

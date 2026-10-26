@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -12,54 +13,96 @@ const WAGER_PER_TICKET = 100;
 const STYLE_ID = 'mj-free-money-styles';
 
 const CSS = `
-.fm { display: flex; flex-direction: column; gap: 20px; max-width: 980px; margin: 0 auto; }
-.fm__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px;
-  align-items: center; padding: 28px; border-radius: 20px; background: var(--neu-surface);
-  box-shadow: var(--neu-raised); }
-@media (max-width: 760px) { .fm__hero { grid-template-columns: 1fr; padding: 20px; } }
-.fm__copy { display: flex; flex-direction: column; gap: 12px; }
-.fm__tag { align-self: flex-start; padding: 2px 10px; font-size: 11px; font-weight: 800;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-gold);
-  border: 1px solid var(--mj-gold); border-radius: var(--mj-r-pill); }
-.fm__title { margin: 0; font-family: var(--mj-display); font-size: 34px; font-weight: 800;
-  line-height: 1.1; }
-.fm__title b { color: var(--mj-gold); font-weight: 800; }
-.fm__lead { margin: 0; font-size: 14px; line-height: 1.6; color: var(--mj-muted); }
-.fm__car { width: 100%; height: auto; display: block; }
-.fm__clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.fm__unit { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px;
-  border-radius: 12px; box-shadow: var(--neu-pressed); }
-.fm__unit b { font-family: var(--mj-num); font-variant-numeric: tabular-nums; font-size: 24px;
-  font-weight: 700; }
-.fm__unit span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--mj-dim); }
-.fm__ended { margin: 0; font-size: 14px; font-weight: 700; color: var(--mj-gold); }
-.fm__cta { align-self: flex-start; display: inline-flex; align-items: center; height: 48px;
-  padding: 0 24px; font-size: 15px; font-weight: 800; color: var(--mj-on-accent);
-  background: var(--mj-accent-deep); border-radius: 12px; text-decoration: none;
-  box-shadow: var(--neu-raised-sm); }
+.fm { display: flex; flex-direction: column; gap: 24px; max-width: 1080px; margin: 0 auto; }
+
+.fm__hero { position: relative; min-height: 460px; overflow: hidden; border-radius: 20px;
+  background: var(--mj-sunken); border: 1px solid var(--mj-line); }
+.fm__media { position: absolute; top: 0; right: 0; bottom: 0; width: 58%;
+  clip-path: polygon(96px 0, 100% 0, 100% 100%, 0 100%); }
+.fm__stripe { position: absolute; top: 0; right: 0; bottom: 0; width: calc(58% + 16px);
+  background: var(--mj-accent); clip-path: polygon(96px 0, 112px 0, 16px 100%, 0 100%); }
+.fm__photo { object-fit: cover; object-position: 60% 70%; }
+.fm__badge { position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; font-size: 11px;
+  font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mj-bg);
+  background: var(--mj-gold); border-radius: var(--mj-r-pill); }
+
+.fm__copy { position: relative; width: 50%; display: flex; flex-direction: column; gap: 20px;
+  padding: 32px; box-sizing: border-box; }
+.fm__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px;
+  font-weight: 700; color: var(--mj-muted); }
+.fm__tag { padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mj-gold); border: 1px solid var(--mj-gold);
+  border-radius: var(--mj-r-pill); }
+.fm__title { margin: 0; font-family: var(--mj-display); font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800; line-height: 1.04; letter-spacing: -.01em; text-transform: uppercase; }
+.fm__title b { display: block; color: var(--mj-gold); font-weight: 800; }
+.fm__lead { margin: 0; max-width: 42ch; font-size: 15px; line-height: 1.6; color: var(--mj-muted); }
+
+.fm__clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  max-width: 400px; }
+.fm__unit { display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 6px; background: var(--mj-panel); border: 1px solid var(--mj-line);
+  border-radius: 12px; }
+.fm__unit b { font-family: var(--mj-num); font-variant-numeric: tabular-nums; font-size: 30px;
+  font-weight: 700; line-height: 1; }
+.fm__unit span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mj-dim); }
+.fm__ended { margin: 0; font-size: 15px; font-weight: 700; color: var(--mj-gold); }
+
+.fm__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.fm__cta { display: inline-flex; align-items: center; justify-content: center; height: 52px;
+  padding: 0 28px; font-size: 14px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--mj-on-accent); background: var(--mj-accent-deep);
+  border-radius: 12px; text-decoration: none; transition: background-color var(--mj-t); }
 .fm__cta:hover { background: var(--mj-accent-mid); }
-.fm__cta:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+.fm__ghost { display: inline-flex; align-items: center; height: 52px; padding: 0 20px;
+  font-size: 14px; font-weight: 700; color: var(--mj-text); border: 1px solid var(--mj-line);
+  border-radius: 12px; text-decoration: none; transition: background-color var(--mj-t); }
+.fm__ghost:hover { background: var(--mj-hover); }
+.fm__cta:focus-visible, .fm__ghost:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+
+.fm__h2 { margin: 0 0 16px; font-family: var(--mj-display); font-size: 20px; font-weight: 700; }
 .fm__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 760px) { .fm__steps { grid-template-columns: 1fr; } }
-.fm__step { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px;
-  background: var(--neu-surface); box-shadow: var(--neu-raised); }
-.fm__num { font-family: var(--mj-display); font-size: 28px; font-weight: 800; line-height: 1;
-  color: var(--mj-accent); }
-.fm__step h3 { margin: 0; font-size: 15px; }
-.fm__step p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--mj-muted); }
-.fm__panel { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px;
-  background: var(--neu-surface); box-shadow: var(--neu-raised); }
-.fm__panel h2 { margin: 0; font-size: 16px; }
+.fm__step { display: flex; flex-direction: column; gap: 10px; padding: 20px;
+  background: var(--mj-panel); border: 1px solid var(--mj-line); border-radius: 16px; }
+.fm__num { display: inline-flex; align-items: center; justify-content: center; width: 40px;
+  height: 40px; font-family: var(--mj-display); font-size: 16px; font-weight: 800;
+  color: var(--mj-on-accent); background: var(--mj-accent-deep); border-radius: 50%; }
+.fm__step h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.fm__step p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--mj-muted); }
+
+.fm__panel { padding: 24px; background: var(--mj-panel); border: 1px solid var(--mj-line);
+  border-radius: 16px; }
 .fm__specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 760px) { .fm__specs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.fm__spec { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 12px;
-  box-shadow: var(--neu-pressed); }
-.fm__spec span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--mj-dim); }
-.fm__spec b { font-family: var(--mj-num); font-size: 16px; }
-.fm__rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;
-  font-size: 13px; line-height: 1.55; color: var(--mj-muted); }
+.fm__spec { display: flex; flex-direction: column; gap: 6px; padding: 16px;
+  background: var(--mj-sunken); border-radius: 12px; }
+.fm__spec span { font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mj-dim); }
+.fm__spec b { font-family: var(--mj-display); font-size: 22px; font-weight: 700;
+  color: var(--mj-gold); }
+
+.fm__rules { margin: 0; padding: 0; list-style: none; counter-reset: fm-rule;
+  display: flex; flex-direction: column; gap: 12px; }
+.fm__rules li { counter-increment: fm-rule; display: flex; gap: 12px; font-size: 13.5px;
+  line-height: 1.55; color: var(--mj-muted); }
+.fm__rules li::before { content: counter(fm-rule); flex: none; width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+  font-weight: 800; color: var(--mj-accent); border: 1px solid var(--mj-line); border-radius: 50%; }
+#fm-rules { scroll-margin-top: 76px; }
+
+@media (max-width: 860px) {
+  .fm__hero { min-height: 0; }
+  .fm__media { position: relative; width: 100%; aspect-ratio: 16 / 10; clip-path: none; }
+  .fm__stripe { display: none; }
+  .fm__copy { width: 100%; padding: 20px; }
+  .fm__steps { grid-template-columns: 1fr; }
+  .fm__specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fm__panel { padding: 20px; }
+}
+@media (max-width: 480px) {
+  .fm__unit b { font-size: 24px; }
+  .fm__cta, .fm__ghost { flex: 1 1 100%; justify-content: center; }
+}
 `;
 
 function useCountdown(target: number) {
@@ -80,35 +123,9 @@ function useCountdown(target: number) {
   };
 }
 
-function UrusArt() {
-  return (
-    <svg className="fm__car" viewBox="0 0 480 220" role="img" aria-label="Lamborghini Urus">
-      <ellipse cx="240" cy="196" rx="210" ry="10" fill="#000" opacity=".25" />
-      <path
-        d="M34 160 L40 128 Q46 112 66 108 L132 98 L186 62 Q198 54 214 54 L318 56 Q334 57 346 66
-           L394 100 L436 110 Q452 114 454 130 L456 160 Q456 168 448 168 L42 168 Q32 168 34 160 Z"
-        fill="#e0b055"
-      />
-      <path d="M150 100 L196 68 Q204 63 214 63 L258 63 L258 100 Z" fill="#1b2130" />
-      <path d="M268 63 L316 64 Q328 65 336 72 L374 100 L268 100 Z" fill="#1b2130" />
-      <path d="M40 140 L456 140 L456 146 L40 146 Z" fill="#b8862f" />
-      <path d="M432 118 L452 122 L452 132 L430 130 Z" fill="#f4f6fb" />
-      <path d="M38 124 L56 120 L54 132 L36 134 Z" fill="#d33a3a" />
-      <path d="M260 104 L276 104" stroke="#8f5f05" strokeWidth="3" strokeLinecap="round" />
-      <path d="M150 104 L166 104" stroke="#8f5f05" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="122" cy="166" r="32" fill="#151a24" />
-      <circle cx="122" cy="166" r="18" fill="#9aa3b5" />
-      <circle cx="122" cy="166" r="6" fill="#151a24" />
-      <circle cx="372" cy="166" r="32" fill="#151a24" />
-      <circle cx="372" cy="166" r="18" fill="#9aa3b5" />
-      <circle cx="372" cy="166" r="6" fill="#151a24" />
-    </svg>
-  );
-}
-
 export default function FreeMoneyPage() {
   useInjectedStyles(STYLE_ID, CSS);
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const clock = useCountdown(DRAW_AT);
 
   const units = clock
@@ -120,11 +137,33 @@ export default function FreeMoneyPage() {
       ]
     : [];
 
+  const drawDate = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(DRAW_AT);
+
   return (
     <div className="fm">
       <section className="fm__hero">
+        <div className="fm__stripe" aria-hidden="true" />
+        <div className="fm__media">
+          <Image
+            className="fm__photo"
+            src="/promo/urus.png"
+            alt={t('freeMoney.photoAlt')}
+            fill
+            priority
+            sizes="(max-width: 860px) 100vw, 640px"
+          />
+          <span className="fm__badge">{t('freeMoney.prizeTitle')}</span>
+        </div>
+
         <div className="fm__copy">
-          <span className="fm__tag">{t('freeMoney.tag')}</span>
+          <div className="fm__meta">
+            <span className="fm__tag">{t('freeMoney.tag')}</span>
+            <span>{t('freeMoney.drawOn', { date: drawDate })}</span>
+          </div>
           <h1 className="fm__title">
             {t('freeMoney.titleWin')} <b>Lamborghini Urus</b>
           </h1>
@@ -141,33 +180,40 @@ export default function FreeMoneyPage() {
               ))}
             </div>
           )}
-          <Link href="/" className="fm__cta">
-            {t('freeMoney.cta')}
-          </Link>
+          <div className="fm__actions">
+            <Link href="/" className="fm__cta">
+              {t('freeMoney.cta')}
+            </Link>
+            <a href="#fm-rules" className="fm__ghost">
+              {t('freeMoney.rulesTitle')}
+            </a>
+          </div>
         </div>
-        <UrusArt />
       </section>
 
-      <div className="fm__steps">
-        <div className="fm__step">
-          <span className="fm__num">1</span>
-          <h3>{t('freeMoney.step1Title')}</h3>
-          <p>{t('freeMoney.step1Body')}</p>
+      <section>
+        <h2 className="fm__h2">{t('freeMoney.howTitle')}</h2>
+        <div className="fm__steps">
+          <div className="fm__step">
+            <span className="fm__num">1</span>
+            <h3>{t('freeMoney.step1Title')}</h3>
+            <p>{t('freeMoney.step1Body')}</p>
+          </div>
+          <div className="fm__step">
+            <span className="fm__num">2</span>
+            <h3>{t('freeMoney.step2Title')}</h3>
+            <p>{t('freeMoney.step2Body', { amount: `$${WAGER_PER_TICKET}` })}</p>
+          </div>
+          <div className="fm__step">
+            <span className="fm__num">3</span>
+            <h3>{t('freeMoney.step3Title')}</h3>
+            <p>{t('freeMoney.step3Body')}</p>
+          </div>
         </div>
-        <div className="fm__step">
-          <span className="fm__num">2</span>
-          <h3>{t('freeMoney.step2Title')}</h3>
-          <p>{t('freeMoney.step2Body', { amount: `$${WAGER_PER_TICKET}` })}</p>
-        </div>
-        <div className="fm__step">
-          <span className="fm__num">3</span>
-          <h3>{t('freeMoney.step3Title')}</h3>
-          <p>{t('freeMoney.step3Body')}</p>
-        </div>
-      </div>
+      </section>
 
       <section className="fm__panel">
-        <h2>{t('freeMoney.prizeTitle')}</h2>
+        <h2 className="fm__h2">{t('freeMoney.prizeTitle')}</h2>
         <div className="fm__specs">
           <div className="fm__spec">
             <span>{t('freeMoney.specEngine')}</span>
@@ -188,16 +234,16 @@ export default function FreeMoneyPage() {
         </div>
       </section>
 
-      <section className="fm__panel">
-        <h2>{t('freeMoney.rulesTitle')}</h2>
-        <ul className="fm__rules">
+      <section className="fm__panel" id="fm-rules">
+        <h2 className="fm__h2">{t('freeMoney.rulesTitle')}</h2>
+        <ol className="fm__rules">
           <li>{t('freeMoney.ruleTicket', { amount: `$${WAGER_PER_TICKET}` })}</li>
           <li>{t('freeMoney.ruleDraw')}</li>
           <li>{t('freeMoney.ruleWinner')}</li>
           <li>{t('freeMoney.ruleCash')}</li>
           <li>{t('freeMoney.ruleAge')}</li>
           <li>{t('freeMoney.ruleAbuse')}</li>
-        </ul>
+        </ol>
       </section>
     </div>
   );

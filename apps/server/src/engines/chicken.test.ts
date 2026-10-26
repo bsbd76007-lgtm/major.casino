@@ -54,7 +54,7 @@ describe('chicken — ladder', () => {
       expect(multiplierAt(mode, last)).toBeLessThanOrEqual(CHICKEN.maxMultiplier);
       expect(multiplierAt(mode, last + 1)).toBeGreaterThan(CHICKEN.maxMultiplier);
     }
-    expect(MODES.map(maxLanes)).toEqual([43, 27, 15, 9, 7]);
+    expect(MODES.map(maxLanes)).toEqual([42, 26, 14, 8, 5]);
   });
 
   it('ramps the hazard in, so the first hops pay less than a flat rate would', () => {
@@ -80,7 +80,7 @@ describe('chicken — ladder', () => {
       }
       expect(reach(mode, lane)).toBeLessThanOrEqual(RTP / CHICKEN.minCashoutMultiplier + 1e-12);
     }
-    expect(MODES.map(minCashoutLane)).toEqual([5, 4, 3, 2, 2]);
+    expect(MODES.map(minCashoutLane)).toEqual([4, 3, 2, 1, 1]);
   });
 
   it('rejects a lane that is not a non-negative integer', () => {

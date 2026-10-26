@@ -91,6 +91,10 @@ interface LaneTraffic {
 
 const QUICK_BETS = [1, 5, 10, 25, 100] as const;
 
+const FLEE_BOOST = 3.2;
+// Share of a safe hop by which cars in the landing lane must be clear of it.
+const RUSH_SHARE = 0.4;
+
 export default function ChickenRoad() {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
@@ -213,6 +217,8 @@ export default function ChickenRoad() {
     (now: number, dt: number, first: number, last: number) => {
       const settled = laneRef.current;
       const { carLen, carHalf } = geomRef.current;
+      const hop = hopRef.current;
+      const safeLanding = hop !== null && !doomedRef.current ? hop.to : null;
 
       for (const key of Array.from(lanesRef.current.keys())) {
         if (key < first - 2) lanesRef.current.delete(key);
@@ -220,7 +226,7 @@ export default function ChickenRoad() {
 
       for (let l = first; l <= last; l += 1) {
         const traffic = ensureLane(l, now);
-        const closed = l <= settled;
+        const closed = l <= settled || l === safeLanding;
         const dir = traffic.dir;
         const ahead = (a: number, b: number) => (dir > 0 ? a > b : a < b);
         const stopLine = gateFraction(l) - dir * (carHalf + 0.008);
@@ -242,7 +248,7 @@ export default function ChickenRoad() {
 
         let limit: number | null = null;
         for (const car of traffic.cars) {
-          const speed = car.speed * (car.fleeing ? 3.2 : 1);
+          const speed = car.speed * (car.fleeing ? FLEE_BOOST : 1);
           let next = car.t + dir * speed * dt;
 
           const holdAtGate =
@@ -315,13 +321,21 @@ export default function ChickenRoad() {
       setHopping(true);
 
       const traffic = ensureLane(to, now);
+      const { carHalf, chickenHalf } = geomRef.current;
+      // Signed distance past the chicken's landing spot, along the traffic.
+      const past = (car: Car) => (car.t - LAYOUT.chickenY) * traffic.dir;
 
       if (!survived) {
         const speed = randomBetween(modeRef.current.speed);
         const travel = speed * (HOP_MS / 1000);
-        const { carHalf, chickenHalf } = geomRef.current;
+        const start = -(travel + carHalf + chickenHalf);
+        // Clear the road between the doomed car and the chicken, so the hit
+        // lands on time instead of the doomed car queueing behind another.
+        for (const car of traffic.cars) {
+          if (past(car) > start) car.fleeing = true;
+        }
         traffic.cars.push({
-          t: LAYOUT.chickenY - traffic.dir * (travel + carHalf + chickenHalf),
+          t: LAYOUT.chickenY + traffic.dir * start,
           speed,
           fleeing: false,
           doomed: true,
@@ -331,19 +345,31 @@ export default function ChickenRoad() {
         return;
       }
 
+      // The barrier drops as the chicken takes off: hidden traffic waits
+      // behind it, and every visible car still short of the landing spot
+      // floors it, all at one speed so none queues behind a slower one, and
+      // is past the spot before the chicken is over the lane.
+      gateClosedAtRef.current.set(to, now);
+      const clear = carHalf + chickenHalf;
+      const hidden = LAYOUT.tunnelY - traffic.dir * carHalf;
+      // Cars already past the spot rush too, or a slow one ahead would hold
+      // a rushing one back inside it.
+      const rushing = traffic.cars.filter(
+        (car) => !car.doomed && (car.t - hidden) * traffic.dir > 0
+      );
+      const rushSecs = (HOP_MS * RUSH_SHARE) / 1000;
+      const needed = Math.max(0, ...rushing.map((car) => (clear - past(car)) / rushSecs));
+      for (const car of rushing) {
+        car.fleeing = true;
+        car.speed = Math.max(car.speed, needed / FLEE_BOOST);
+      }
+
       landingTimerRef.current = setTimeout(() => {
         landingTimerRef.current = null;
         if (phaseRef.current !== 'PLAYING') return;
         hopRef.current = null;
         visualLaneRef.current = to;
         setHopping(false);
-        const gate = gateFraction(to);
-        const escaping = traffic.cars.filter((car) =>
-          traffic.dir > 0 ? car.t >= gate : car.t <= gate
-        );
-        for (const car of escaping) car.fleeing = true;
-        traffic.cars = escaping;
-        gateClosedAtRef.current.set(to, performance.now());
         setLaneBoth(to);
         onLanded?.();
       }, HOP_MS);
