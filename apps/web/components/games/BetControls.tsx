@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 
 import {
   clampDecimal,
@@ -14,6 +14,7 @@ import {
 } from '@/lib/decimal';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { openPanel } from '@/lib/appPanels';
+import { sfx } from '@/lib/sound';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 export const DEFAULT_MIN_BET = '0.10';
@@ -165,6 +166,7 @@ export function BetControls({
   const applyModifier = useCallback(
     (transform: (current: string) => string) => {
       const base = isDecimalString(amount) ? amount : minBet;
+      sfx('click');
       onAmountChange(clampDecimal(transform(base), minBet, ceiling));
     },
     [amount, minBet, ceiling, onAmountChange]
@@ -181,14 +183,28 @@ export function BetControls({
   const betDisabled = disabled || busy || !validation.valid;
   const showCashout = canCashout && typeof onCashout === 'function';
 
+  // `busy` also covers a bet or a tile reveal in flight, so "cashing out" is
+  // shown only while the cashout this button sent is the thing pending.
+  const [cashoutSent, setCashoutSent] = useState(false);
+  useEffect(() => {
+    if (!busy) setCashoutSent(false);
+  }, [busy]);
+
   const handleSubmit = useCallback(
     (event: React.FormEvent) => {
       event.preventDefault();
       if (showCashout) {
-        if (!disabled && !busy) onCashout!();
+        if (!disabled && !busy) {
+          setCashoutSent(true);
+          sfx('cashout');
+          onCashout!();
+        }
         return;
       }
-      if (!betDisabled) onBet();
+      if (!betDisabled) {
+        sfx('bet');
+        onBet();
+      }
     },
     [showCashout, disabled, busy, onCashout, betDisabled, onBet]
   );
@@ -288,7 +304,7 @@ export function BetControls({
           }`}
           disabled={disabled || busy}
         >
-          {busy ? t('bet.cashingOut') : t('bet.cashout')}
+          {busy && cashoutSent ? t('bet.cashingOut') : t('bet.cashout')}
           {cashoutAmount && isDecimalString(cashoutAmount) && (
             <span className="mj-bet__quote">
               {formatDecimalString(cashoutAmount, 2, locale)} {currency}

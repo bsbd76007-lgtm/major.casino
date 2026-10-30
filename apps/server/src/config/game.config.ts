@@ -24,17 +24,17 @@ export {
 } from '@major/shared';
 
 export const HOUSE_EDGE: Record<GameType, number> = {
-  CRASH: 0.06,
-  MINES: 0.06,
+  CRASH: 0.1,
+  MINES: 0.08,
   ROULETTE: 0,
-  COINFLIP: 0.06,
-  PLINKO: 0.06,
-  DICE: 0.06,
-  LIMBO: 0.06,
-  KENO: 0.06,
-  CHICKEN: 0.06,
-  AVIA: 0.1,
-  SLOTS: 0.08,
+  COINFLIP: 0.08,
+  PLINKO: 0.08,
+  DICE: 0.08,
+  LIMBO: 0.08,
+  KENO: 0.08,
+  CHICKEN: 0.08,
+  AVIA: 0.12,
+  SLOTS: 0.1,
 };
 
 export const ROULETTE_PAYOUTS = {

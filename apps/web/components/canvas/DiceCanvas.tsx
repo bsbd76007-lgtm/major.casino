@@ -7,6 +7,9 @@ import {
   usePrefersReducedMotion,
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
+import { sfx } from '@/lib/sound';
+
+import { drawCity, drawCracks } from './city';
 
 import {
   BOARD,
@@ -36,7 +39,20 @@ export interface DiceCanvasProps {
   className?: string;
 }
 
-const SLIDE_MS = 520;
+const SLIDE_MS = 950;
+const AFTER_MS = 1300;
+const WIN = '#22c55e';
+const LOSS = '#ef4444';
+
+// Pip layout per face on a 3×3 grid, row-major.
+const PIPS: Record<number, number[]> = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
 const TRACK_H = 16;
 const TICKS = [0, 25, 50, 75, 100];
 
@@ -47,7 +63,7 @@ export function DiceCanvas({
   rollId,
   won,
   onRollComplete,
-  height = 210,
+  height = 300,
   className,
 }: DiceCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
@@ -65,13 +81,14 @@ export function DiceCanvas({
       return;
     }
     slideRef.current = { from: markerRef.current, to: roll, startedAt: performance.now(), done: false };
+    sfx('roll');
   }, [rollId, roll]);
 
   const draw = useMemo(
     () =>
-      ({ ctx, width, height: h }: CanvasFrame) => {
-        ctx.fillStyle = THEME.surface;
-        ctx.fillRect(0, 0, width, h);
+      ({ ctx, width, height: h, time }: CanvasFrame) => {
+        const { streetY } = drawCity(ctx, width, h, { time: time / 1000, street: 0.7, traffic: false, dim: 0.12 });
+        const now = performance.now();
 
         const pad = Math.min(width * 0.08, 44);
         const left = pad;
@@ -95,7 +112,14 @@ export function DiceCanvas({
 
         const settled = slide?.done === true;
         const outcome = settled && won !== null ? (won ? POS : NEG) : null;
-        const trackY = h * 0.52;
+        const trackY = h * 0.38;
+
+        // The rail hangs on a dark plate over the skyline so it stays legible.
+        const plateTop = trackY - TRACK_H / 2 - 74;
+        ctx.fillStyle = 'rgba(7, 9, 20, .74)';
+        ctx.beginPath();
+        ctx.roundRect(left - 16, plateTop, span + 32, trackY + TRACK_H / 2 + 34 - plateTop, 12);
+        ctx.fill();
 
         const rail = roundRectPath(left, trackY - TRACK_H / 2, span, TRACK_H, TRACK_H / 2);
         neuInset(ctx, rail, shade(THEME.surface, -0.18), 0.6);
@@ -177,6 +201,43 @@ export function DiceCanvas({
         ctx.fillStyle = tint;
         ctx.fill();
 
+        // The die itself tumbles down the boulevard under the marker.
+        const groundY = streetY + (h - streetY) * 0.62;
+        const die = Math.min(40, h * 0.13);
+        const p = slide ? (reducedMotion ? 1 : Math.min(1, (now - slide.startedAt) / SLIDE_MS)) : 1;
+        const bounce = slide && !settled ? Math.abs(Math.sin(p * Math.PI * 3)) * (1 - p) * h * 0.22 : 0;
+        const spin = slide && !settled ? (1 - p) * Math.PI * 5 : 0;
+        const face =
+          slide && !settled
+            ? (Math.floor(p * 14) % 6) + 1
+            : Math.min(6, Math.floor(((settled && roll !== null ? roll : marker) / 100) * 6) + 1);
+        const since = settled && slide ? now - slide.startedAt - SLIDE_MS : Infinity;
+
+        ctx.fillStyle = 'rgba(0,0,0,.45)';
+        ctx.beginPath();
+        ctx.ellipse(markerX, groundY + die * 0.5, die * (0.6 - Math.min(0.3, bounce / h)), die * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (settled && won === false && since < Infinity) {
+          const crack = reducedMotion ? 1 : Math.min(1, since / 240);
+          drawCracks(ctx, markerX, groundY + die * 0.5, die * 2.6, crack, '#050506', 9);
+          drawCracks(ctx, markerX, groundY + die * 0.5, die * 2.6, crack, alpha(LOSS, 0.75), 9);
+        }
+        drawDie(ctx, markerX, groundY - bounce, die, spin, face, outcome);
+
+        if (settled && won !== null && since < AFTER_MS) {
+          const fade = 1 - since / AFTER_MS;
+          ctx.fillStyle = alpha(won ? WIN : LOSS, 0.2 * fade);
+          ctx.fillRect(0, 0, width, h);
+          if (won && !reducedMotion) {
+            ctx.beginPath();
+            ctx.arc(markerX, groundY, die * (0.8 + (1 - fade) * 2.4), 0, Math.PI * 2);
+            ctx.strokeStyle = alpha(WIN, fade);
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+
       },
     [target, direction, roll, won, reducedMotion]
   );
@@ -196,6 +257,42 @@ export function DiceCanvas({
       }
     />
   );
+}
+
+function drawDie(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  angle: number,
+  face: number,
+  outcome: string | null
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  const half = size / 2;
+  ctx.fillStyle = '#c9ccd6';
+  roundedRect(ctx, -half, -half + size * 0.08, size, size, size * 0.2);
+  ctx.fill();
+  ctx.fillStyle = '#f4f5f8';
+  roundedRect(ctx, -half, -half, size, size, size * 0.2);
+  ctx.fill();
+  if (outcome) {
+    ctx.strokeStyle = outcome;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.fillStyle = face === 1 ? '#d62839' : '#16181d';
+  const step = size * 0.28;
+  for (const cell of PIPS[face] ?? []) {
+    const cx = ((cell % 3) - 1) * step;
+    const cy = (Math.floor(cell / 3) - 1) * step;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * (face === 1 ? 0.13 : 0.085), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function roundedRect(

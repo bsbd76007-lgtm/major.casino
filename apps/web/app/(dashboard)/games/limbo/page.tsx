@@ -9,10 +9,10 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
+import { EDGE } from '@/lib/verify';
 
 const MIN_TARGET = 1.01;
 const MAX_TARGET = 1_000_000;
-const LIMBO_EDGE = 0.06;
 
 const QUICK_TARGETS = [1.5, 2, 5, 10, 100];
 
@@ -43,7 +43,7 @@ export default function LimboPage() {
     return Math.min(MAX_TARGET, Math.max(MIN_TARGET, n));
   }, [targetInput]);
 
-  const winChance = useMemo(() => ((1 - LIMBO_EDGE) / target) * 100, [target]);
+  const winChance = useMemo(() => ((1 - EDGE.LIMBO) / target) * 100, [target]);
 
   const { busy, bet, settle } = useGameRound<{
     achievedMultiplier?: number;
@@ -98,6 +98,7 @@ export default function LimboPage() {
               key={round.id}
               win={round.win}
               payout={round.payout}
+              stake={amount}
               currency={balance.currency}
               multiplier={round.win ? round.settledTarget : null}
               detail={t('result.limbo', {

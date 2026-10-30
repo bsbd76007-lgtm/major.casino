@@ -31,6 +31,16 @@ export const CSS = `
 .chr__chick:disabled { cursor: default; pointer-events: none; }
 .chr__chick:disabled::after { opacity: 0; }
 
+.chr__pan { position: absolute; left: 50%; bottom: 8px; z-index: 25; display: flex; gap: 6px;
+  transform: translateX(-50%); }
+.chr__panbtn { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 10px;
+  font: inherit; font-size: 12px; font-weight: 700; color: #fff; background: rgba(8, 9, 12, .6);
+  border: 1px solid rgba(255,255,255,.16); border-radius: var(--mj-r); cursor: pointer;
+  transition: background var(--mj-t); }
+.chr__panbtn:hover { background: rgba(8, 9, 12, .85); }
+.chr__panbtn:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+.chr__panbtn--home { color: var(--mj-on-accent); background: var(--mj-accent-deep); border-color: transparent; }
+.chr__panbtn--home:hover { background: var(--mj-accent-mid); }
 .chr__hud { position: absolute; left: 12px; right: 12px; top: 12px; display: flex;
   justify-content: space-between; gap: 8px; pointer-events: none; }
 .chr__chip { display: flex; flex-direction: column; gap: 1px; min-width: 84px;

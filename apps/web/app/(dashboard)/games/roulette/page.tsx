@@ -113,6 +113,7 @@ export default function RoulettePage() {
             <RoundResult
               win={Boolean(lastWin)}
               payout={lastPayout}
+              stake={amount}
               currency={balance.currency}
               multiplier={lastWin ? lastPays : null}
               badge={<RouletteBall pocket={pocket} color={pocketColor(pocket)} />}

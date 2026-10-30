@@ -47,6 +47,7 @@ export function GameGrid({ category, onLaunch, onCategoryChange }: GameGridProps
           <GameShelf
             key={section.id}
             title={t(section.titleKey)}
+            icon={section.icon}
             games={section.games}
             category={section.id}
             onLaunch={onLaunch}

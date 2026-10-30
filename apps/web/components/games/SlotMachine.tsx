@@ -12,6 +12,9 @@ import {
   SLOTS_SYMBOLS,
 } from '@major/shared';
 
+import { RoundResult } from '@/components/games/RoundResult';
+import { SoundToggle } from '@/components/games/SoundToggle';
+import { StageFxLayer } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { openPanel } from '@/lib/appPanels';
 import { ApiError, apiJson } from '@/lib/api';
@@ -32,11 +35,10 @@ import { useInjectedStyles } from '@/lib/useInjectedStyles';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 import {
+  DEFAULT_SOUNDS,
   SETTLE_TRAVEL,
-  SILENT,
   STRIP_LENGTH,
   TIMING,
-  useDefaultSounds,
   type Reel,
   type ReelPhase,
   type SlotSounds,
@@ -77,13 +79,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
   const [result, setResult] = useState<SlotSpinResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsFunds, setNeedsFunds] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const spinSeqRef = useRef(0);
 
-  const defaults = useDefaultSounds(soundOn);
-  const audio = useMemo<SlotSounds>(
-    () => ({ ...SILENT, ...(soundOn ? defaults : SILENT), ...sounds }),
-    [defaults, soundOn, sounds]
-  );
+  const audio = useMemo<SlotSounds>(() => ({ ...DEFAULT_SOUNDS, ...sounds }), [sounds]);
   const audioRef = useRef(audio);
   audioRef.current = audio;
 
@@ -146,6 +144,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
     setError(null);
     setNeedsFunds(false);
     setResult(null);
+    spinSeqRef.current += 1;
     setPhase('SPINNING');
     winCellsRef.current = [];
     resolvedAtRef.current = null;
@@ -411,7 +410,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
   return (
     <div className="slot neu">
-      <div className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}`}>
+      <StageFxLayer
+        className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}`}
+      >
         <div className="slot__bulbs" aria-hidden="true">
           {Array.from({ length: MARQUEE_BULBS }, (_, i) => (
             <i key={i} style={{ animationDelay: `${(i % 3) * 0.2}s` }} />
@@ -419,6 +420,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         </div>
         <div className="slot__marquee">
           <h2 className="slot__title">{t('gameUi.slotsTitle')}</h2>
+          <SoundToggle />
           <div className="slot__meta">
             <span className="slot__chip">Bet {formatDecimalString(bet, 2)}</span>
             <span className={`slot__chip${hasWin ? ' slot__chip--win' : ''}`}>
@@ -437,7 +439,23 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
             </div>
           )}
         </div>
-      </div>
+
+        {phase === 'RESULT' && result && (
+          <RoundResult
+            key={spinSeqRef.current}
+            win={hasWin}
+            payout={totalWin}
+            stake={result.betAmount}
+            currency={wallet.currency}
+            multiplier={hasWin ? result.multiplier : null}
+            detail={
+              hasWin
+                ? t('gameUi.slotsLinesWon', { count: result.winningLines.length })
+                : t('gameUi.slotsNoLine')
+            }
+          />
+        )}
+      </StageFxLayer>
 
       <div className="slot__panel">
         <div>
@@ -533,20 +551,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
             )}
           </p>
         )}
-
-        <div className="slot__row">
-          <span className="slot__label" style={{ margin: 0 }}>
-            Sound
-          </span>
-          <button
-            type="button"
-            className="slot__toggle"
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn((on) => !on)}
-          >
-            {soundOn ? 'On' : 'Off'}
-          </button>
-        </div>
 
         {result && result.winningLines.length > 0 && (
           <ul className="slot__lines">

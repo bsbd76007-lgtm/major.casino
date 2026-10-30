@@ -17,6 +17,7 @@ import { Sidebar } from '@/components/nav/Sidebar';
 import { ProvablyFairModal } from '@/components/games/ProvablyFairModal';
 import { SupportChat } from '@/components/support/SupportChat';
 import { Toaster } from '@/components/ui/Toaster';
+import { GameIntro, HomeIntro } from '@/components/home/HomeIntro';
 
 import { subscribeToPanels } from '@/lib/appPanels';
 
@@ -28,7 +29,7 @@ function SignInGate() {
 
   return (
     <div className="dash__gate">
-      <h1>{t('gate.title')}</h1>
+      <h2>{t('gate.title')}</h2>
       <p>{t('gate.body')}</p>
       {socket.status === 'unauthorized' && (
         <p style={{ color: 'var(--mj-red)' }}>
@@ -63,7 +64,8 @@ function DashboardChrome({ children }: { children: ReactNode }) {
   } = useGameSocket();
   const [supportOpen, setSupportOpen] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
-  const inGame = usePathname().startsWith('/games/');
+  const pathname = usePathname();
+  const inGame = pathname.startsWith('/games/');
 
   useEffect(
     () =>
@@ -84,7 +86,17 @@ function DashboardChrome({ children }: { children: ReactNode }) {
 
       <div className="shell">
         <Sidebar open={isNavOpen} onClose={() => setIsNavOpen(false)} />
-        <main className={inGame ? 'dash__main dash__main--game' : 'dash__main'}>{token ? children : <SignInGate />}</main>
+        <main className={inGame ? 'dash__main dash__main--game' : 'dash__main'}>
+          {token ? (
+            children
+          ) : (
+            <>
+              {pathname === '/' && <HomeIntro />}
+              {inGame && <GameIntro slug={pathname.split('/')[2] ?? ''} />}
+              <SignInGate />
+            </>
+          )}
+        </main>
       </div>
 
 

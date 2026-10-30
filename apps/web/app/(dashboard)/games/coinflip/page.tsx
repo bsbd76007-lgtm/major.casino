@@ -10,10 +10,11 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
+import { EDGE } from '@/lib/verify';
 
 type CoinSide = 'HEADS' | 'TAILS';
 
-const COIN_PAYS = 1.98;
+const COIN_PAYS = Math.floor(2 * (1 - EDGE.COINFLIP) * 100) / 100;
 
 interface Flip extends CoinFlight {
   payout: string | null;
@@ -65,8 +66,9 @@ export default function CoinflipPage() {
       subtitle={t('games.coinflip.subtitle')}
       stage={
         <div className="stage__center">
-          <div style={{ width: '100%', maxWidth: 480 }}>
+          <div style={{ width: '100%', maxWidth: 680 }}>
             <CoinflipCanvas
+              height={380}
               pick={side}
               spinning={busy && flip === null}
               flight={flip}
@@ -82,6 +84,7 @@ export default function CoinflipPage() {
               key={flip.id}
               win={flip.win}
               payout={flip.payout}
+              stake={amount}
               currency={balance.currency}
               multiplier={flip.win ? COIN_PAYS : null}
               detail={t('result.coin', {

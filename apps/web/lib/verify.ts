@@ -102,16 +102,20 @@ export async function verifyCommitment(
   return actual.toLowerCase() === publishedHash.trim().toLowerCase();
 }
 
-const EDGE = {
-  CRASH: 0.06,
-  LIMBO: 0.06,
-  CHICKEN: 0.06,
-  AVIA: 0.1,
+// Mirrors HOUSE_EDGE on the server; the fairness-parity test fails if any
+// of these drift from it. Game pages read their quotes from here too.
+export const EDGE = {
+  CRASH: 0.1,
+  LIMBO: 0.08,
+  CHICKEN: 0.08,
+  AVIA: 0.12,
+  DICE: 0.08,
+  COINFLIP: 0.08,
 } as const;
 
-// Crash rounds settled before the edge moved from 2.5% to 6%
-// were priced off this; the verifier shows both so an old round still checks.
-export const LEGACY_CRASH_EDGE = 0.025;
+// Earlier Crash edges, newest first. A round is priced off the edge in force
+// when it was played, so the verifier shows each so an old round still checks.
+export const LEGACY_CRASH_EDGES = [0.06, 0.025] as const;
 
 const CRASH_MAX_MULTIPLIER = 1_000_000;
 const LIMBO_MAX_MULTIPLIER = 1_000_000;

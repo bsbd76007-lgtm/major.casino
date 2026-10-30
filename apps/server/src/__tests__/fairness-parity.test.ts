@@ -53,7 +53,7 @@ describe('fairness parity: server engines ↔ browser verifier', () => {
       'utf8'
     );
 
-    for (const game of ['CRASH', 'LIMBO', 'CHICKEN', 'AVIA'] as const) {
+    for (const game of ['CRASH', 'LIMBO', 'CHICKEN', 'AVIA', 'DICE', 'COINFLIP'] as const) {
       const m = new RegExp(`${game}:\\s*([0-9.]+)`).exec(src);
       expect(m, `${VERIFY_PATH} no longer declares EDGE.${game}`).not.toBeNull();
       expect(

@@ -760,7 +760,7 @@ h1, h2, h3, h4 {
   border: 1px solid var(--mj-line);
   border-radius: var(--mj-r-lg);
 }
-.dash__gate h1 { margin: 0 0 8px; font-size: 18px; }
+.dash__gate h1, .dash__gate h2 { margin: 0 0 8px; font-size: 18px; }
 .dash__gate p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: var(--mj-muted); }
 .dash__gate code { padding: 1px 4px; font-family: var(--mj-mono); font-size: 12px; background: var(--mj-panel-2); border-radius: var(--mj-r-sm); }
 .dash__gate form { display: flex; gap: 8px; }
@@ -3326,17 +3326,19 @@ input[type='number'],
   outline-offset: 2px;
 }
 
-.shelf__title { position: relative; padding-left: 16px; }
-.shelf__title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 7px;
-  height: 2px;
-  margin-top: -1px;
-  background: var(--mj-accent);
+.shelf__title { display: flex; align-items: center; gap: 8px; }
+.shelf__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--mj-on-accent);
+  background: var(--mj-accent-deep);
+  border-radius: var(--mj-r);
 }
+.shelf--lead .shelf__icon { width: 28px; height: 28px; }
+.shelf__head { align-items: center; }
 
 .tile__demo {
   color: var(--mj-text);
@@ -3879,4 +3881,48 @@ html[data-theme='dim'] .auth {
 }
 @media (prefers-reduced-motion: reduce) {
   .dash__header--game { transition: none; }
+}
+
+/* Touch has no hover reveal, so Play now sits on the poster as one solid bar
+   edge to edge — a narrow centred pill left dark bands either side of it. */
+@media (hover: none) {
+  .tile__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 0;
+    gap: 0;
+    background: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  .tile__play {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 10px 8px;
+    font-size: 13px;
+    clip-path: none;
+  }
+}
+
+/* Phone header: the balance stretches across the free run of the bar instead
+   of leaving a dark gap between the logo and the wallet, and search drops to
+   its own full-width row below. */
+@media (max-width: 640px) {
+  .dash__header { row-gap: 8px; }
+  .dash__header .hsearch { order: 10; flex: 1 0 100%; max-width: none; }
+  .dash__header .presence,
+  .dash__right .theme,
+  .dash__right .dash__btn--fair,
+  .dash__right .dash__status { display: none; }
+  .dash__right { flex: 1 1 0; flex-wrap: nowrap; gap: 8px; }
+  .dash__right .dash__balance--action {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+  }
 }

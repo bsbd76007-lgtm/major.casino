@@ -9,7 +9,6 @@ import {
 } from '@/lib/useCanvasRenderer';
 
 import {
-  ACCENT_DEEP,
   BOARD,
   FONT,
   GOLD,
@@ -78,6 +77,13 @@ function makeFlatGrid(width: number, height: number, columns: number, rows: numb
   };
 }
 const FLASH_MS = 900;
+const SHOCK_MS = 1100;
+
+// Win and loss read as colour first: a safe tile turns money-green and rings
+// outward, a mine turns the board red and blows a shockwave across it.
+const WIN = '#22c55e';
+const WIN_DEEP = '#15803d';
+const LOSS = '#ef4444';
 
 export function MinesCanvas({
   gridSize,
@@ -130,12 +136,14 @@ export function MinesCanvas({
         const busted = hitTile !== null;
         ctx.fillStyle = THEME.surface;
         ctx.fillRect(0, 0, width, h);
+        const now = performance.now();
+        const hitAt = hitTile !== null ? turnedAtRef.current.get(hitTile) : undefined;
         if (busted) {
-          ctx.fillStyle = alpha(NEG, 0.05);
+          const age = hitAt ? (now - hitAt) / SHOCK_MS : 1;
+          const pulse = reducedMotion ? 0 : Math.max(0, 1 - age);
+          ctx.fillStyle = alpha(LOSS, 0.08 + pulse * 0.22);
           ctx.fillRect(0, 0, width, h);
         }
-
-        const now = performance.now();
 
         for (let tile = 0; tile < gridSize; tile += 1) {
           const state = stateOf(tile);
@@ -168,6 +176,28 @@ export function MinesCanvas({
           const cy = y + size / 2;
           if (state === 'safe') {
             drawGem(ctx, cx, cy, size, eased);
+            if (!reducedMotion && turnedAt) {
+              const ring = (now - turnedAt) / FLASH_MS;
+              if (ring < 1) {
+                ctx.beginPath();
+                const grow = size * (0.5 + ring * 0.35);
+                ctx.roundRect(cx - grow, cy - grow, grow * 2, grow * 2, radius * (1 + ring));
+                ctx.strokeStyle = alpha(WIN, 0.85 * (1 - ring));
+                ctx.lineWidth = 3 * (1 - ring) + 1;
+                ctx.stroke();
+                for (let i = 0; i < 6; i += 1) {
+                  const angle = (i / 6) * Math.PI * 2 + tile;
+                  const reach = size * (0.3 + ring * 0.55);
+                  ctx.fillStyle = alpha('#bbf7d0', 1 - ring);
+                  ctx.fillRect(
+                    cx + Math.cos(angle) * reach - 2,
+                    cy + Math.sin(angle) * reach - 2,
+                    4,
+                    4
+                  );
+                }
+              }
+            }
           } else if (state === 'mine' || state === 'hit') {
             drawMine(ctx, cx, cy, size, state === 'hit', eased);
           }
@@ -177,9 +207,36 @@ export function MinesCanvas({
             if (flash > 0) {
               ctx.beginPath();
               ctx.roundRect(x, y, size, size, radius);
-              ctx.strokeStyle = alpha(NEG, 0.2 + flash * 0.7);
-              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = alpha(LOSS, 0.2 + flash * 0.8);
+              ctx.lineWidth = 3;
               ctx.stroke();
+            }
+          }
+        }
+
+        // The shockwave is drawn over every tile so it reads as one blast.
+        if (busted && hitAt && !reducedMotion) {
+          const age = (now - hitAt) / SHOCK_MS;
+          if (age < 1) {
+            const cell = grid.cellOf(hitTile as number);
+            const cx = cell.x + cell.size / 2;
+            const cy = cell.y + cell.size / 2;
+            const reach = Math.hypot(width, h) * 0.6;
+            for (const lag of [0, 0.18]) {
+              const t = Math.max(0, age - lag);
+              if (t <= 0) continue;
+              ctx.beginPath();
+              ctx.arc(cx, cy, reach * t, 0, Math.PI * 2);
+              ctx.strokeStyle = alpha(LOSS, 0.7 * (1 - t));
+              ctx.lineWidth = 6 * (1 - t) + 1;
+              ctx.stroke();
+            }
+            for (let i = 0; i < 14; i += 1) {
+              const angle = (i / 14) * Math.PI * 2;
+              const dist = cell.size * (0.4 + age * 2.2) * (0.7 + (i % 3) * 0.2);
+              const fall = age * age * cell.size;
+              ctx.fillStyle = alpha(i % 2 ? '#fca5a5' : '#7f1d1d', 1 - age);
+              ctx.fillRect(cx + Math.cos(angle) * dist - 3, cy + Math.sin(angle) * dist + fall - 3, 6, 6);
             }
           }
         }
@@ -246,9 +303,9 @@ export function MinesCanvas({
 function tileFill(state: MineTileState, hovered: boolean): string {
   switch (state) {
     case 'safe':
-      return ACCENT_DEEP;
+      return WIN_DEEP;
     case 'hit':
-      return NEG;
+      return LOSS;
     case 'mine':
       return shade(NEG, -0.45);
     default:

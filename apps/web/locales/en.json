@@ -71,6 +71,39 @@
       "top": "Top",
       "new": "New",
       "promos": "Promotions"
+    },
+    "banners": {
+      "label": "Promotions",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "tournament": {
+        "title": "Weekly tournament",
+        "text": "Climb the leaderboard on every bet and share the prize pool.",
+        "cta": "Join now"
+      },
+      "vip": {
+        "title": "VIP club",
+        "text": "Higher tiers, bigger rakeback — every bet counts toward the next level.",
+        "cta": "See tiers"
+      },
+      "bonus": {
+        "title": "Deposit bonus",
+        "text": "Top up and get extra to play with on your deposit.",
+        "cta": "Get bonus"
+      },
+      "referral": {
+        "title": "Invite friends",
+        "text": "Earn a share of the house edge on every bet your friends place.",
+        "cta": "Invite"
+      }
+    },
+    "intro": {
+      "title": "Major Casino — provably fair crypto casino",
+      "p1": "Major is an online crypto casino built around original games: Crash, Mines, Plinko, Dice, Limbo, Chicken Road, Avia Masters, roulette, keno, coin flip and slots. Deposit in crypto, play in your browser and withdraw to your own wallet.",
+      "p2": "Every game is provably fair. Before a round is played the server commits to a secret seed by publishing its SHA-256 hash; the result is computed from that seed, your own client seed and a round counter. When you rotate the seed it is revealed, so you can recompute any past round yourself and confirm nothing was changed after your bet.",
+      "p3": "Balances are settled on the server in a single transaction per bet, and VIP tiers, rakeback and deposit bonuses reward regular play.",
+      "howLink": "How provable fairness works",
+      "gamesHeading": "Games"
     }
   },
   "bet": {
@@ -684,7 +717,12 @@
     "chickenCashFrom": "Cash out from",
     "chickenLaneN": "Lane {lane}",
     "chickenGo": "Go",
-    "chickenCashOutShort": "Cash out"
+    "chickenCashOutShort": "Cash out",
+    "slotsLinesWon": "{count} winning line(s)",
+    "slotsNoLine": "No line this spin",
+    "chickenLookBack": "Look back along the path",
+    "chickenLookAhead": "Look at the road ahead",
+    "chickenLookHome": "Back to chicken"
   },
   "promos": {
     "title": "Promotions",
@@ -909,6 +947,14 @@
     "black": "black",
     "green": "green",
     "minesBust": "Round over — try again",
-    "minesCash": "{tiles} safe tiles opened"
+    "minesCash": "{tiles} safe tiles opened",
+    "fxWin": "Win",
+    "fxBigWin": "Big win",
+    "fxLost": "Lost",
+    "lost": "Lost {amount}"
+  },
+  "sound": {
+    "effects": "Sound effects",
+    "music": "Background music"
   }
 }

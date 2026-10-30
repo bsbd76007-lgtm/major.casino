@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Partner program',
   description:
     'The Major Casino affiliate programme: revenue share rates, attribution rules and payout terms.',
-  alternates: { canonical: '/partner-program' },
-};
+  path: '/partner-program',
+});
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <>{children}</>;

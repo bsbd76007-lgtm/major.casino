@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { SoundToggle } from '@/components/games/SoundToggle';
+import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
@@ -91,7 +93,7 @@ export default function AviaMasters() {
   const { balance } = useGameSocket();
 
   const [phase, setPhase] = useState<Phase>('IDLE');
-  const [bet, setBet] = useState('10.00');
+  const [bet, setBet] = useState('20.00');
   const [mode, setMode] = useState<AviaMode>('fast');
   const [safe, setSafe] = useState(false);
   const modeRef = useRef<AviaMode>('fast');
@@ -137,6 +139,8 @@ export default function AviaMasters() {
     () => (safe ? fromUnits(toUnits(safeBet) + toUnits(SAFE_FEE)) : safeBet),
     [safe, safeBet]
   );
+  const safeBetRef = useRef(charged);
+  safeBetRef.current = charged;
 
   const betError = useMemo(() => {
     if (!isDecimalString(bet.trim())) return t('gameUi.aviaInvalidAmount');
@@ -244,9 +248,18 @@ export default function AviaMasters() {
     },
   });
 
+  const fxRef = useRef<Play | null>(null);
+
   const settleRound = useCallback(() => {
     const result = resultRef.current;
     if (!result) return;
+    const paid = isDecimalString(result.payout) && compareDecimal(result.payout, '0') > 0;
+    fxRef.current?.({
+      win: paid,
+      amount: paid ? result.payout : safeBetRef.current,
+      currency: 'USD',
+      multiplier: paid ? result.multiplier : null,
+    });
     setSettled(result);
     setPhaseBoth(result.landed ? 'LANDED' : 'CRASHED');
     setLaunchBalance(null);
@@ -613,7 +626,8 @@ export default function AviaMasters() {
 
   return (
     <div className="avia neu">
-      <div className="avia__stage">
+      <StageFxLayer className="avia__stage" controlRef={fxRef}>
+        <SoundToggle floating />
         <canvas
           ref={canvasRef}
           className="avia__canvas"
@@ -666,7 +680,7 @@ export default function AviaMasters() {
         <p className="avia__hint">
           {isAirborne ? t('gameUi.aviaHintFlying') : t('gameUi.aviaHintIdle')}
         </p>
-      </div>
+      </StageFxLayer>
 
       <div className="avia__panel">
         <div>

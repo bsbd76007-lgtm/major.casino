@@ -5,6 +5,8 @@ import { useEffect, type ReactNode } from 'react';
 import type { GameType } from '@major/shared/types';
 
 import { GameHistoryBar } from '@/components/games/GameHistoryBar';
+import { SoundToggle } from '@/components/games/SoundToggle';
+import { StageFxLayer } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { handleSessionExpiry } from '@/lib/sessionExpiry';
 
@@ -37,6 +39,7 @@ export function GameShell({
       <div className="game__head">
         <h1 className="game__title">{title}</h1>
         {subtitle && <span className="game__sub">{subtitle}</span>}
+        <SoundToggle />
       </div>
 
       <div className="game__history">
@@ -56,7 +59,7 @@ export function GameShell({
       )}
 
       <div className="game__grid">
-        <div className="game__stage">{stage}</div>
+        <StageFxLayer className="game__stage">{stage}</StageFxLayer>
         <aside className="game__panel">{panel}</aside>
       </div>
     </section>

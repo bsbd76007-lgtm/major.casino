@@ -9,6 +9,7 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
+import { EDGE } from '@/lib/verify';
 
 type Direction = 'OVER' | 'UNDER';
 
@@ -21,11 +22,10 @@ interface DiceRound {
   direction: Direction;
 }
 
-const DICE_EDGE = 0.06;
 
 function quoteFor(target: number, direction: Direction): number {
   const chance = direction === 'UNDER' ? target : 100 - target;
-  return Math.floor((100 / chance) * (1 - DICE_EDGE) * 100) / 100;
+  return Math.floor((100 / chance) * (1 - EDGE.DICE) * 100) / 100;
 }
 
 export default function DicePage() {
@@ -71,7 +71,7 @@ export default function DicePage() {
       subtitle={t('games.dice.subtitle')}
       stage={
         <div className="stage__center">
-          <div style={{ width: '100%', maxWidth: 560 }}>
+          <div style={{ width: '100%', maxWidth: 680 }}>
             <DiceCanvas
               target={target}
               direction={direction}
@@ -90,6 +90,7 @@ export default function DicePage() {
               key={round.id}
               win={round.win}
               payout={round.payout}
+              stake={amount}
               currency={balance.currency}
               multiplier={round.win ? quoteFor(round.target, round.direction) : null}
               detail={t('result.rolled', {

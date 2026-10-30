@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE, verifySession } from '@/lib/adminAuth';
+import { LEGACY_HOST, SITE_URL } from '@/lib/site';
 
 const PUBLIC_ROUTES = [
   '/login',
@@ -50,7 +51,21 @@ function isLocalHost(request: NextRequest): boolean {
   );
 }
 
+function requestHost(request: NextRequest): string {
+  const raw = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? '';
+  return raw.split(',')[0]!.trim().toLowerCase().replace(/:\d+$/, '');
+}
+
 export async function middleware(request: NextRequest) {
+  // The old production host moves permanently to the real domain, path and
+  // query intact. Only that exact host: preview deployments keep their own
+  // addresses. /api stays put so a client or OAuth callback still pointed at
+  // the old host keeps working instead of being bounced mid-request.
+  if (requestHost(request) === LEGACY_HOST && !request.nextUrl.pathname.startsWith('/api/')) {
+    const target = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, SITE_URL);
+    return NextResponse.redirect(target, 308);
+  }
+
   if (process.env.NODE_ENV !== 'development' && isInsecure(request)) {
     const secure = request.nextUrl.clone();
     secure.protocol = 'https:';
@@ -89,5 +104,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)'],
+  // Everything but Next's build assets, so robots.txt, sitemap.xml and images
+  // on the old host redirect too; non-admin paths pass straight through below.
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };

@@ -154,8 +154,8 @@ describe('bonus money never leaks into cash rewards', () => {
       betId: betB.transactionId,
       stake: '100',
     });
-    // $50 cash × 6% edge × 50% revshare.
-    expect(reward?.amount).toBe('1.50000000');
+    // $50 cash × 8% edge × 50% revshare.
+    expect(reward?.amount).toBe('2.00000000');
   });
 });
 

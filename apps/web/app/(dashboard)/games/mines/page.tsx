@@ -11,6 +11,7 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
+import { sfx } from '@/lib/sound';
 
 const MINE_OPTIONS = [5, 10, 15, 20, 24];
 
@@ -52,6 +53,7 @@ export default function MinesPage() {
       },
       STATE_UPDATE: (data) => {
         if (typeof data.revealedTile === 'number') {
+          sfx('gem');
           setRevealed((prev) =>
             prev.includes(data.revealedTile as number)
               ? prev
@@ -77,6 +79,7 @@ export default function MinesPage() {
         setMinePositions(raw.minePositions as number[]);
       }
       if (raw.bust) {
+        sfx('explode');
         setOutcome('bust');
         if (typeof raw.hitTile === 'number') setHitTile(raw.hitTile);
       } else {
@@ -121,6 +124,7 @@ export default function MinesPage() {
               bust={outcome === 'bust'}
               title={outcome === 'cashout' ? t('result.cashedOut') : undefined}
               payout={outcome === 'cashout' ? cashedOut : null}
+              stake={amount}
               currency={balance.currency}
               multiplier={outcome === 'cashout' ? multiplier : null}
               detail={

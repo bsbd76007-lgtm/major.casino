@@ -151,6 +151,7 @@ export default function KenoPage() {
             <RoundResult
               win={won}
               payout={payout}
+              stake={amount}
               currency={balance.currency}
               multiplier={won && hitCount !== null ? settledPaytable?.[hitCount] ?? null : null}
               detail={t('result.keno', { hits: hitCount ?? 0, picks: settledPickCount ?? 0 })}

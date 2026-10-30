@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-
 import type { SlotSymbol } from '@major/shared';
+
+import { sfx } from '@/lib/sound';
 
 export const TIMING = {
   accelerateMs: 380,
@@ -62,50 +62,12 @@ export const SILENT: SlotSounds = {
   onLose: () => {},
 };
 
-export function useDefaultSounds(enabled: boolean): SlotSounds {
-  const ctxRef = useRef<AudioContext | null>(null);
-
-  const tone = useCallback(
-    (frequency: number, durationMs: number, type: OscillatorType = 'triangle', gain = 0.05) => {
-      if (!enabled || typeof window === 'undefined') return;
-      const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
-      if (!Ctor) return;
-      const audio: AudioContext = ctxRef.current ?? (ctxRef.current = new Ctor());
-      if (audio.state === 'suspended') void audio.resume();
-
-      const osc = audio.createOscillator();
-      const amp = audio.createGain();
-      osc.type = type;
-      osc.frequency.value = frequency;
-      amp.gain.setValueAtTime(gain, audio.currentTime);
-      amp.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + durationMs / 1000);
-      osc.connect(amp).connect(audio.destination);
-      osc.start();
-      osc.stop(audio.currentTime + durationMs / 1000);
-    },
-    [enabled]
-  );
-
-  useEffect(
-    () => () => {
-      void ctxRef.current?.close();
-      ctxRef.current = null;
-    },
-    []
-  );
-
-  return useMemo<SlotSounds>(
-    () => ({
-      onSpinStart: () => tone(180, 140, 'sawtooth', 0.035),
-      onReelStop: (reel) => tone(300 + reel * 45, 90, 'square', 0.03),
-      onWin: () => {
-        tone(660, 140);
-        window.setTimeout(() => tone(880, 180), 120);
-        window.setTimeout(() => tone(1180, 260), 260);
-      },
-      onLose: () => tone(140, 180, 'sine', 0.02),
-    }),
-    [tone]
-  );
-}
-
+// Spin and reel-stop clicks go through the app-wide sound engine, so the
+// game's sound toggle governs them; the win and loss stings come from the
+// stage reaction when the result is revealed.
+export const DEFAULT_SOUNDS: SlotSounds = {
+  onSpinStart: () => sfx('spin'),
+  onReelStop: () => sfx('reelStop'),
+  onWin: () => {},
+  onLose: () => {},
+};

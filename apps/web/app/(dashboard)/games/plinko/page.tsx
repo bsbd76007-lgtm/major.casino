@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { PLINKO_ROWS, PLINKO_TABLES, type PlinkoRisk } from '@major/shared/constants';
 
 import { PlinkoCanvas, type PlinkoDrop } from '@/components/canvas/PlinkoCanvas';
 import { BetControls } from '@/components/games/BetControls';
 import { GameShell } from '@/components/games/GameShell';
+import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
@@ -21,6 +22,15 @@ export default function PlinkoPage() {
   const [rows, setRows] = useState<number>(12);
   const [risk, setRisk] = useState<PlinkoRisk>('MEDIUM');
   const [drops, setDrops] = useState<PlinkoDrop[]>([]);
+  // What each drop settled for, held until its ball lands in the bucket.
+  const settledRef = useRef(new Map<string, { win: boolean; payout: string | null; stake: string }>());
+  const [landed, setLanded] = useState<{
+    id: string;
+    win: boolean;
+    payout: string | null;
+    stake: string;
+    multiplier: number | null;
+  } | null>(null);
 
   const { busy, bet, settle } = useGameRound<{
     path?: Array<'L' | 'R'>;
@@ -28,7 +38,7 @@ export default function PlinkoPage() {
     rows?: number;
   }>('PLINKO', {
     autoSettle: false,
-    onResult: ({ result, raw }) => {
+    onResult: ({ result, raw, win, payout }) => {
       if (!Array.isArray(result?.path)) {
         settle();
         return;
@@ -37,6 +47,8 @@ export default function PlinkoPage() {
         typeof raw.sessionId === 'string'
           ? raw.sessionId
           : `drop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setLanded(null);
+      settledRef.current.set(id, { win, payout, stake: amount });
       setDrops((prev) => [
         ...prev.slice(-5),
         {
@@ -57,13 +69,32 @@ export default function PlinkoPage() {
       title={t('games.plinko.name')}
       subtitle={`${rows} rows · ${risk.toLowerCase()} risk`}
       stage={
-        <PlinkoCanvas
-          rows={rows}
-          multipliers={multipliers}
-          drops={drops}
-          height={440}
-          onDropComplete={settle}
-        />
+        <>
+          <PlinkoCanvas
+            rows={rows}
+            multipliers={multipliers}
+            drops={drops}
+            height={440}
+            onDropComplete={(drop) => {
+              const settled = settledRef.current.get(drop.id);
+              settledRef.current.delete(drop.id);
+              if (settled) {
+                setLanded({ id: drop.id, ...settled, multiplier: drop.multiplier ?? null });
+              }
+              settle();
+            }}
+          />
+          {landed && (
+            <RoundResult
+              key={landed.id}
+              win={landed.win}
+              payout={landed.payout}
+              stake={landed.stake}
+              currency={balance.currency}
+              multiplier={landed.multiplier}
+            />
+          )}
+        </>
       }
       panel={
         <>

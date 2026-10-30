@@ -80,7 +80,7 @@ describe('chicken — ladder', () => {
       }
       expect(reach(mode, lane)).toBeLessThanOrEqual(RTP / CHICKEN.minCashoutMultiplier + 1e-12);
     }
-    expect(MODES.map(minCashoutLane)).toEqual([4, 3, 2, 1, 1]);
+    expect(MODES.map(minCashoutLane)).toEqual([5, 3, 2, 1, 1]);
   });
 
   it('rejects a lane that is not a non-negative integer', () => {

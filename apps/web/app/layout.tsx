@@ -9,10 +9,10 @@ import { Footer } from '@/components/nav/Footer';
 import { CloudflareGuard } from '@/components/common/CloudflareGuard';
 import { CookieConsent } from '@/components/common/CookieConsent';
 import { Analytics } from '@/components/common/Analytics';
-import { OPERATOR } from '@/lib/legal';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(OPERATOR.siteUrl),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default: 'Major Casino — Provably fair casino games',
@@ -40,11 +40,13 @@ export const metadata: Metadata = {
     'verifiable outcomes',
     'Major Casino',
   ],
-  authors: [{ name: 'Major Casino', url: OPERATOR.siteUrl }],
+  authors: [{ name: 'Major Casino', url: SITE_URL }],
   creator: 'Major Casino',
   publisher: 'Major Casino',
   category: 'games',
-  alternates: { canonical: '/' },
+  // No canonical here: it would be inherited by every page that does not set
+  // its own and point them all at the home page. Pages set theirs through
+  // pageMetadata (lib/seo.ts).
   formatDetection: { email: false, address: false, telephone: false },
 
   openGraph: {
@@ -53,7 +55,6 @@ export const metadata: Metadata = {
     title: 'Major Casino — Provably fair casino games',
     description:
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
-    url: '/',
     locale: 'en_US',
     alternateLocale: ['ru_RU'],
   },

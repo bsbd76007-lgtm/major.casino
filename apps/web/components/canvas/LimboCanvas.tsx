@@ -8,6 +8,8 @@ import {
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
 
+import { drawCity } from './city';
+
 import {
   BOARD,
   FONT,
@@ -78,7 +80,7 @@ export function LimboCanvas({
   target,
   round,
   onRollComplete,
-  height = 260,
+  height = 300,
   className,
 }: LimboCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
@@ -101,8 +103,7 @@ export function LimboCanvas({
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h, time }: CanvasFrame) => {
-        ctx.fillStyle = THEME.surface;
-        ctx.fillRect(0, 0, width, h);
+        drawCity(ctx, width, h, { time: time / 1000, street: 0.9, dim: 0.28 });
 
         const drift = reducedMotion ? 0 : time / 1000;
         for (const spark of SPARKS) {
@@ -165,6 +166,14 @@ export function LimboCanvas({
           drawBurst(ctx, width / 2, readoutY, performance.now() - run.doneAt, plateW);
         }
 
+        if (settled && run && !reducedMotion) {
+          const age = (performance.now() - run.doneAt) / 1200;
+          if (age < 1) {
+            ctx.fillStyle = alpha(win ? '#22c55e' : '#ef4444', 0.2 * (1 - age));
+            ctx.fillRect(0, 0, width, h);
+          }
+        }
+
         if (settled) {
           ctx.fillStyle = win ? POS : NEG;
           ctx.font = `800 13px ${FONT.body}`;
@@ -172,6 +181,30 @@ export function LimboCanvas({
         }
 
         const pad = Math.min(width * 0.1, 52);
+
+        // A glass lift climbs the side of the tower as the multiplier counts
+        // up; the gold floor at the top is the target.
+        {
+          const shaftX = width - pad / 2;
+          const shaftW = Math.max(12, pad * 0.38);
+          const top = h * 0.1;
+          const bottom = h * 0.72;
+          const climb = Math.min(1, Math.log(Math.max(value, 1)) / Math.log(Math.max(target, 1.0001)));
+          ctx.fillStyle = 'rgba(7, 9, 20, .7)';
+          ctx.fillRect(shaftX - shaftW / 2, top, shaftW, bottom - top);
+          ctx.fillStyle = alpha(GOLD, 0.9);
+          ctx.fillRect(shaftX - shaftW / 2 - 4, top - 2, shaftW + 8, 3);
+          const carH = shaftW * 1.2;
+          const sag = win === false && run && !reducedMotion
+            ? Math.min(1, (performance.now() - run.doneAt) / 400) * carH * 0.6
+            : 0;
+          const carY = bottom - carH - climb * (bottom - top - carH) + sag;
+          ctx.fillStyle = win === false ? NEG : win ? '#22c55e' : colour;
+          ctx.fillRect(shaftX - shaftW / 2 + 2, carY, shaftW - 4, carH);
+          ctx.fillStyle = 'rgba(255,255,255,.55)';
+          ctx.fillRect(shaftX - shaftW / 2 + 4, carY + 3, shaftW - 8, carH * 0.35);
+        }
+
         const left = pad;
         const span = width - pad * 2;
         const barY = h * 0.78;

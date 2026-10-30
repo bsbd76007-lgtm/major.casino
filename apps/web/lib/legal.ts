@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site';
+
 export interface OperatorDetails {
   legalName: string;
   tradingName: string;
@@ -27,11 +29,7 @@ export const OPERATOR: OperatorDetails = {
   privacyEmail: PLACEHOLDER,
   dpoName: '',
   
-  siteUrl: (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.RENDER_EXTERNAL_URL ??
-    'https://major.vin'
-  ).replace(/\/$/, ''),
+  siteUrl: SITE_URL,
   minimumAge: 18,
 };
 

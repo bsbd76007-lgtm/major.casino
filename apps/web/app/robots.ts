@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { OPERATOR } from '@/lib/legal';
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -11,16 +11,17 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/admin',
           '/admin/',
+          '/api/',
+          '/login',
+          '/register',
+          '/forgot-password',
           '/favorites',
           '/referrals',
-          '/bonuses',
-          '/vip',
-          '/api/',
-          '/forgot-password',
+          '/free-money',
         ],
       },
     ],
-    sitemap: `${OPERATOR.siteUrl}/sitemap.xml`,
-    host: OPERATOR.siteUrl,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: new URL(SITE_URL).host,
   };
 }

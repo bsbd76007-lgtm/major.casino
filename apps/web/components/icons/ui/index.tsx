@@ -243,3 +243,32 @@ export function EyeOffIcon(props: UiIconProps) {
     </Glyph>
   );
 }
+
+export function VolumeIcon(props: UiIconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M15.5 9a4.5 4.5 0 0 1 0 6" />
+      <path d="M18.5 6.5a8 8 0 0 1 0 11" />
+    </Glyph>
+  );
+}
+
+export function VolumeOffIcon(props: UiIconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </Glyph>
+  );
+}
+
+export function MusicIcon(props: UiIconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M9 18V5.5l11-2v12.5" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="17.5" cy="16" r="2.5" />
+    </Glyph>
+  );
+}

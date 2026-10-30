@@ -11,7 +11,7 @@ import {
   calculateOutcome,
   verifyCoinflip,
   verifyCommitment,
-  LEGACY_CRASH_EDGE,
+  LEGACY_CRASH_EDGES,
   verifyCrash,
   verifyDice,
   verifyLimbo,
@@ -319,8 +319,13 @@ export function ProvablyFairModal({
       switch (verifierGame) {
         case 'CRASH': {
           const current = await verifyCrash(serverSeed, clientSeed, nonceValue);
-          const legacy = await verifyCrash(serverSeed, clientSeed, nonceValue, LEGACY_CRASH_EDGE);
-          detail = `${current.toFixed(2)}× (rounds from before the 6% edge: ${legacy.toFixed(2)}×)`;
+          const legacy = await Promise.all(
+            LEGACY_CRASH_EDGES.map(async (edge) => {
+              const value = await verifyCrash(serverSeed, clientSeed, nonceValue, edge);
+              return `${value.toFixed(2)}× at the older ${edge * 100}% edge`;
+            })
+          );
+          detail = `${current.toFixed(2)}× (${legacy.join('; ')})`;
           break;
         }
         case 'ROULETTE':

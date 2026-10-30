@@ -7,6 +7,7 @@ import {
   FlameIcon,
   GemIcon,
   SlotMachineIcon,
+  SparklesIcon,
   TimerIcon,
   TrendingDownIcon,
   ZapIcon,
@@ -98,10 +99,11 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
 export const SECTIONS: ReadonlyArray<{
   id: GameCategory;
   titleKey: string;
+  icon: ComponentType<UiIconProps>;
 }> = [
-  { id: 'instant', titleKey: 'home.sections.originals' },
-  { id: 'top', titleKey: 'home.sections.top' },
-  { id: 'new', titleKey: 'home.sections.new' },
+  { id: 'instant', titleKey: 'home.sections.originals', icon: SparklesIcon },
+  { id: 'top', titleKey: 'home.sections.top', icon: FlameIcon },
+  { id: 'new', titleKey: 'home.sections.new', icon: ZapIcon },
 ];
 
 export const CATEGORIES: ReadonlyArray<{

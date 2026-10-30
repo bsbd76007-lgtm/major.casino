@@ -1,0 +1,236 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+
+import {
+  CrownIcon,
+  FlameIcon,
+  GiftIcon,
+  UserPlusIcon,
+  type UiIconProps,
+} from '@/components/icons/ui';
+
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { BANNERS, BANNER_INTERVAL_MS, type Banner } from '@/lib/banners';
+import { useInjectedStyles } from '@/lib/useInjectedStyles';
+
+const STYLE_ID = 'mj-banner-carousel-styles';
+const CSS = `
+.bnr { position: relative; margin: 0 0 24px; }
+.bnr__track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; border-radius: var(--mj-r-lg); }
+.bnr__track::-webkit-scrollbar { display: none; }
+.bnr__slide { position: relative; display: block; aspect-ratio: 16 / 5; min-height: 168px;
+  scroll-snap-align: start; overflow: hidden; color: #fff; text-decoration: none;
+  border-radius: var(--mj-r-lg); background: var(--bnr-tone); }
+.bnr__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bnr__card { position: absolute; inset: 0; overflow: hidden; }
+.bnr__ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.14); }
+.bnr__ring--a { width: 340px; height: 340px; right: -60px; top: -120px; }
+.bnr__ring--b { width: 220px; height: 220px; right: 120px; bottom: -150px;
+  border-color: rgba(255,255,255,.09); }
+.bnr__disc { position: absolute; right: 48px; top: 50%; width: 112px; height: 112px;
+  margin-top: -56px; border-radius: 50%; background: rgba(255,255,255,.1);
+  display: grid; place-items: center; color: rgba(255,255,255,.9); }
+.bnr__plate { position: absolute; left: 20px; bottom: 20px; max-width: min(440px, calc(100% - 40px));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 14px 16px; background: rgba(8, 9, 12, .62); border-radius: var(--mj-r-lg); }
+.bnr__slide--card .bnr__plate { background: none; padding: 0; top: 50%; bottom: auto;
+  transform: translateY(-50%); }
+.bnr__title { margin: 0; font-family: var(--mj-display); font-size: 22px; font-weight: 700;
+  line-height: 1.15; letter-spacing: -.01em; }
+.bnr__text { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(255,255,255,.82); }
+.bnr__cta { margin-top: 4px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+  color: var(--mj-on-accent); background: var(--mj-accent-deep); border-radius: var(--mj-r); }
+.bnr__slide:hover .bnr__cta { background: var(--mj-accent-mid); }
+.bnr__slide:focus-visible { outline: 2px solid var(--mj-accent); outline-offset: 2px; }
+
+.bnr__dots { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 6px; }
+.bnr__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: var(--mj-r-pill);
+  background: rgba(255,255,255,.35); cursor: pointer; transition: width var(--mj-t), background var(--mj-t); }
+.bnr__dot[aria-current="true"] { width: 24px; background: #fff; }
+.bnr__arrow { position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px;
+  display: grid; place-items: center; padding: 0; color: #fff; background: rgba(8,9,12,.55);
+  border: 0; border-radius: var(--mj-r-pill); cursor: pointer; opacity: 0;
+  transition: opacity var(--mj-t), background var(--mj-t); }
+.bnr__arrow--prev { left: 12px; }
+.bnr__arrow--next { right: 12px; }
+.bnr:hover .bnr__arrow { opacity: 1; }
+.bnr__arrow:hover { background: rgba(8,9,12,.8); }
+@media (hover: none) { .bnr__arrow { display: none; } }
+
+@media (max-width: 640px) {
+  .bnr { margin-bottom: 20px; }
+  .bnr__slide { aspect-ratio: 16 / 8; min-height: 150px; }
+  .bnr__title { font-size: 17px; }
+  .bnr__text { font-size: 12.5px; }
+  .bnr__plate { left: 12px; bottom: 12px; padding: 10px 12px; max-width: calc(100% - 24px); }
+  .bnr__disc { width: 72px; height: 72px; margin-top: -36px; right: 20px; }
+  .bnr__disc svg { width: 32px; height: 32px; }
+  .bnr__ring--a { width: 220px; height: 220px; }
+  .bnr__dots { right: 12px; bottom: 12px; }
+  .bnr__slide--card .bnr__plate { max-width: calc(100% - 120px); }
+}
+@media (prefers-reduced-motion: reduce) { .bnr__dot { transition: none; } }
+`;
+
+const GLYPH: Record<string, ComponentType<UiIconProps>> = {
+  tournament: FlameIcon,
+  vip: CrownIcon,
+  bonus: GiftIcon,
+  referral: UserPlusIcon,
+};
+
+function Slide({ banner, index }: { banner: Banner; index: number }) {
+  const { t } = useLanguage();
+  // The photo is optional: until a file exists at banner.image the slide
+  // draws its own card, so a missing upload never shows a broken image.
+  const [hasImage, setHasImage] = useState(true);
+  const Glyph = GLYPH[banner.id] ?? GiftIcon;
+
+  return (
+    <Link
+      href={banner.href}
+      className={hasImage ? 'bnr__slide' : 'bnr__slide bnr__slide--card'}
+      style={{ ['--bnr-tone' as string]: banner.tone }}
+      data-index={index}
+      aria-label={t(banner.titleKey)}
+    >
+      {hasImage ? (
+        <img
+          className="bnr__img"
+          src={banner.image}
+          alt=""
+          loading={index === 0 ? 'eager' : 'lazy'}
+          onError={() => setHasImage(false)}
+        />
+      ) : (
+        <span className="bnr__card" aria-hidden="true">
+          <span className="bnr__ring bnr__ring--a" />
+          <span className="bnr__ring bnr__ring--b" />
+          <span className="bnr__disc">
+            <Glyph size={48} />
+          </span>
+        </span>
+      )}
+      <span className="bnr__plate">
+        <span className="bnr__title">{t(banner.titleKey)}</span>
+        <span className="bnr__text">{t(banner.textKey)}</span>
+        <span className="bnr__cta">{t(banner.ctaKey)}</span>
+      </span>
+    </Link>
+  );
+}
+
+export function BannerCarousel() {
+  useInjectedStyles(STYLE_ID, CSS);
+  const { t } = useLanguage();
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const pausedRef = useRef(false);
+  // Only the dot highlight follows the scroll; position itself stays native,
+  // so swipes, the trackpad and the buttons never disagree.
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+            setActive(Number((entry.target as HTMLElement).dataset.index ?? 0));
+          }
+        }
+      },
+      { root: track, threshold: [0.6] }
+    );
+    track.querySelectorAll('.bnr__slide').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const count = BANNERS.length;
+    const next = ((index % count) + count) % count;
+    track.scrollTo({ left: next * (track.clientWidth + 12), behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    if (BANNERS.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (pausedRef.current || document.hidden) return;
+      const track = trackRef.current;
+      if (!track) return;
+      const current = Math.round(track.scrollLeft / (track.clientWidth + 12));
+      goTo(current + 1);
+    }, BANNER_INTERVAL_MS);
+    return () => window.clearInterval(id);
+  }, [goTo]);
+
+  const pause = () => {
+    pausedRef.current = true;
+  };
+  const resume = () => {
+    pausedRef.current = false;
+  };
+
+  return (
+    <section
+      className="bnr"
+      aria-roledescription="carousel"
+      aria-label={t('home.banners.label')}
+      onPointerEnter={pause}
+      onPointerLeave={resume}
+      onTouchStart={pause}
+      onTouchEnd={resume}
+      onFocus={pause}
+      onBlur={resume}
+    >
+      <div className="bnr__track" ref={trackRef}>
+        {BANNERS.map((banner, index) => (
+          <Slide key={banner.id} banner={banner} index={index} />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        className="bnr__arrow bnr__arrow--prev"
+        aria-label={t('home.banners.prev')}
+        onClick={() => goTo(active - 1)}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="bnr__arrow bnr__arrow--next"
+        aria-label={t('home.banners.next')}
+        onClick={() => goTo(active + 1)}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      <div className="bnr__dots">
+        {BANNERS.map((banner, index) => (
+          <button
+            key={banner.id}
+            type="button"
+            className="bnr__dot"
+            aria-current={index === active}
+            aria-label={t(banner.titleKey)}
+            onClick={() => goTo(index)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default BannerCarousel;

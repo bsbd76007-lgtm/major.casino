@@ -10,6 +10,7 @@ import {
 } from '@/components/canvas/CrashCanvas';
 import { BetControls } from '@/components/games/BetControls';
 import { GameShell } from '@/components/games/GameShell';
+import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
@@ -31,6 +32,16 @@ export default function CrashPage() {
   const [hasBet, setHasBet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [afterFlight, setAfterFlight] = useState<{ from: number; to: number } | null>(null);
+  // The player's own settlement, shown the moment it lands: on cashout while
+  // the rocket flies on, or on the bust.
+  const [outcome, setOutcome] = useState<{
+    id: number;
+    win: boolean;
+    payout: string | null;
+    stake: string;
+    multiplier: number | null;
+  } | null>(null);
+  const outcomeSeq = useRef(0);
 
   // One clock drives both the live flight and the post-cashout flight, so the
   // rocket keeps the same speed and frame rate either side of a cashout.
@@ -47,6 +58,7 @@ export default function CrashPage() {
         setCrashPoint(null);
         setCashedOutAt(null);
         setAfterFlight(null);
+        setOutcome(null);
         anchorRef.current = performance.now();
         lastTickRef.current = { at: performance.now(), seconds: 0 };
         settle();
@@ -101,10 +113,18 @@ export default function CrashPage() {
     onError: ({ code }) => {
       setError(t(gameErrorKey(code)));
     },
-    onResult: ({ win, raw }) => {
+    onResult: ({ win, raw, payout }) => {
       if (win && typeof raw.multiplier === 'number') {
         setCashedOutAt(raw.multiplier);
       }
+      outcomeSeq.current += 1;
+      setOutcome({
+        id: outcomeSeq.current,
+        win,
+        payout,
+        stake: amount,
+        multiplier: win && typeof raw.multiplier === 'number' ? raw.multiplier : null,
+      });
     },
   });
 
@@ -164,13 +184,25 @@ export default function CrashPage() {
       subtitle={t('games.crash.subtitle')}
       history={history}
       stage={
-        <CrashCanvas
-          phase={phase}
-          multiplier={multiplier}
-          crashPoint={crashPoint}
-          cashedOutAt={cashedOutAt}
-          height={360}
-        />
+        <>
+          <CrashCanvas
+            phase={phase}
+            multiplier={multiplier}
+            crashPoint={crashPoint}
+            cashedOutAt={cashedOutAt}
+            height={360}
+          />
+          {outcome && (
+            <RoundResult
+              key={outcome.id}
+              win={outcome.win}
+              payout={outcome.payout}
+              stake={outcome.stake}
+              currency={balance.currency}
+              multiplier={outcome.multiplier}
+            />
+          )}
+        </>
       }
       panel={
         <>

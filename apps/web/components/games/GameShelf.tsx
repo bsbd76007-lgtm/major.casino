@@ -1,14 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 
 import { GameCard } from '@/components/games/GameCard';
+import type { UiIconProps } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 import type { CatalogueEntry, GameCategory } from '@/lib/gameCatalogue';
 
 interface GameShelfProps {
   title: string;
+  icon?: ComponentType<UiIconProps>;
   games: readonly CatalogueEntry[];
   category: GameCategory;
   onLaunch?: (entry: CatalogueEntry) => void;
@@ -18,6 +20,7 @@ interface GameShelfProps {
 
 export function GameShelf({
   title,
+  icon: Icon,
   games,
   category,
   onLaunch,
@@ -64,7 +67,14 @@ export function GameShelf({
   return (
     <section className={shelfClass}>
       <header className="shelf__head">
-        <h2 className="shelf__title">{title}</h2>
+        <h2 className="shelf__title">
+          {Icon && (
+            <span className="shelf__icon" aria-hidden="true">
+              <Icon size={14} />
+            </span>
+          )}
+          {title}
+        </h2>
 
         <div className="shelf__tools">
           {onSeeAll && (
