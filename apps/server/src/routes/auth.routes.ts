@@ -749,7 +749,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
     return reply.send({ enabled: botId !== null, botId });
   });
 
-  app.post<{ Body: Record<string, unknown>; Querystring: RegisterQuery }>(
+  app.post<{ Body: { telegram?: unknown }; Querystring: RegisterQuery }>(
     '/api/auth/telegram',
     async (req, reply) => {
       if (!telegramSignInEnabled()) {
@@ -766,8 +766,13 @@ export function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // The widget's fields arrive nested so nothing the client adds to the
+      // body (locale, etc.) can leak into the string the signature covers.
+      const widget = req.body?.telegram;
       const identity = verifyTelegramLogin(
-        typeof req.body === 'object' && req.body !== null ? req.body : {}
+        typeof widget === 'object' && widget !== null && !Array.isArray(widget)
+          ? (widget as Record<string, unknown>)
+          : {}
       );
       if (!identity) {
         req.log.warn({ ip: req.ip }, 'telegram sign-in rejected — bad signature or stale payload');

@@ -145,7 +145,7 @@ export async function signInWithTelegram(
   data: Record<string, string | number>,
   ref?: string | null
 ): Promise<AuthedUser> {
-  const { response, body } = await postJson('/api/auth/telegram', data, ref);
+  const { response, body } = await postJson('/api/auth/telegram', { telegram: data }, ref);
 
   const totp = response.ok ? totpChallengeOf(body) : null;
   if (totp) throw new TotpRequiredError(totp);

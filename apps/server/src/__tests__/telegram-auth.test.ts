@@ -27,7 +27,8 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// Signs a payload exactly as Telegram's Login Widget does.
+// Signs the fields exactly as Telegram's Login Widget does, then wraps them the
+// way the web client posts them — alongside the locale every auth call carries.
 function widgetPayload(fields: Record<string, string | number>, token = BOT_TOKEN) {
   const check = Object.entries(fields)
     .map(([k, v]) => `${k}=${v}`)
@@ -35,7 +36,7 @@ function widgetPayload(fields: Record<string, string | number>, token = BOT_TOKE
     .join('\n');
   const secret = createHash('sha256').update(token).digest();
   const hash = createHmac('sha256', secret).update(check).digest('hex');
-  return { ...fields, hash };
+  return { telegram: { ...fields, hash }, locale: 'en' };
 }
 
 const freshId = () => String(Math.floor(Math.random() * 1e12) + 1e9);
@@ -95,11 +96,12 @@ describe('telegram sign-in', () => {
     const id = freshId();
     const signed = widgetPayload({ id, first_name: 'Cy', auth_date: now() });
 
-    const tampered = { ...signed, id: freshId() };
+    const tampered = { ...signed, telegram: { ...signed.telegram, id: freshId() } };
     const foreign = widgetPayload({ id, first_name: 'Cy', auth_date: now() }, '999:other-bot');
     const stale = widgetPayload({ id, first_name: 'Cy', auth_date: now() - 3600 });
 
-    for (const payload of [tampered, foreign, stale, { id, auth_date: now() }]) {
+    const flat = { ...signed.telegram, locale: 'en' };
+    for (const payload of [tampered, foreign, stale, flat, { telegram: { id, auth_date: now() } }]) {
       const res = await app.inject({ method: 'POST', url: '/api/auth/telegram', payload });
       expect(res.statusCode).toBe(401);
       expect(res.json().error).toBe('invalid_telegram_login');
