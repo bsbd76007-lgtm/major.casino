@@ -6,11 +6,14 @@ const D = Prisma.Decimal;
 
 export const VIP_TIERS = [
   { name: 'Unranked', threshold: '0', rakeback: 0 },
+  { name: 'Iron', threshold: '500', rakeback: 0.005 },
   { name: 'Bronze', threshold: '2500', rakeback: 0.01 },
   { name: 'Silver', threshold: '7500', rakeback: 0.02 },
   { name: 'Gold', threshold: '17500', rakeback: 0.03 },
   { name: 'Platinum', threshold: '32500', rakeback: 0.04 },
   { name: 'Diamond', threshold: '50000', rakeback: 0.05 },
+  { name: 'Elite', threshold: '100000', rakeback: 0.06 },
+  { name: 'Legend', threshold: '250000', rakeback: 0.07 },
 ] as const;
 
 export const RAKEBACK_MIN_CLAIM = '1';
@@ -59,7 +62,7 @@ export async function getVipStatus(input: {
 }): Promise<VipStatus> {
   const currency = input.currency ?? 'USD';
 
-  const [sessions, wallet, claimed] = await Promise.all([
+  const [sessions, wallet, claimed, bonusBets, bonusWins] = await Promise.all([
     prisma.gameSession.aggregate({
       _sum: { betAmount: true, payout: true },
       where: { userId: input.userId },
@@ -72,6 +75,14 @@ export async function getVipStatus(input: {
       _sum: { amount: true },
       where: { userId: input.userId },
     }),
+    prisma.transaction.aggregate({
+      _sum: { bonusAmount: true },
+      where: { type: 'BET', wallet: { userId: input.userId } },
+    }),
+    prisma.transaction.aggregate({
+      _sum: { bonusAmount: true },
+      where: { type: 'WIN', wallet: { userId: input.userId } },
+    }),
   ]);
 
   const wagered = sessions._sum.betAmount ?? new D(0);
@@ -81,7 +92,12 @@ export async function getVipStatus(input: {
   const tier = tierFor(wagered);
   const next = nextTierFor(wagered);
 
-  const edge = wagered.minus(returned);
+  // Rakeback is a share of cash losses: bonus money staked and lost is taken
+  // out, or losing a bonus would pay rakeback in cash.
+  const bonusLost = (bonusBets._sum.bonusAmount ?? new D(0)).minus(
+    bonusWins._sum.bonusAmount ?? new D(0)
+  );
+  const edge = wagered.minus(returned).minus(Prisma.Decimal.max(bonusLost, new D(0)));
   const entitlement = edge.lessThanOrEqualTo(0)
     ? new D(0)
     : edge.mul(tier.rakeback);

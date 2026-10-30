@@ -3,12 +3,23 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { GIVEAWAY } from '@major/shared/constants';
 
+import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { apiJson } from '@/lib/api';
+import { formatDecimalString } from '@/lib/decimal';
+import { API_URL } from '@/lib/token';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
-const DRAW_AT = Date.UTC(2026, 11, 31, 20, 0, 0);
-const WAGER_PER_TICKET = 100;
+const DRAW_AT = GIVEAWAY.drawAt;
+const WAGER_PER_TICKET = GIVEAWAY.wagerPerTicket;
+
+interface GiveawayStatus {
+  tickets: number;
+  wagered: string;
+  toNextTicket: string;
+}
 
 const STYLE_ID = 'mj-free-money-styles';
 
@@ -48,6 +59,17 @@ const CSS = `
 .fm__unit span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--mj-dim); }
 .fm__ended { margin: 0; font-size: 15px; font-weight: 700; color: var(--mj-gold); }
+
+.fm__tickets { display: flex; flex-direction: column; gap: 8px; max-width: 400px; padding: 12px 16px;
+  background: var(--mj-panel); border: 1px solid var(--mj-line); border-radius: 12px; }
+.fm__tickets-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fm__tickets-row span { font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mj-dim); }
+.fm__tickets-row b { font-family: var(--mj-num); font-variant-numeric: tabular-nums;
+  font-size: 24px; font-weight: 700; color: var(--mj-gold); }
+.fm__bar { height: 6px; overflow: hidden; background: var(--mj-sunken); border-radius: var(--mj-r-pill); }
+.fm__bar i { display: block; height: 100%; background: var(--mj-gold); border-radius: inherit; }
+.fm__next { margin: 0; font-size: 12px; color: var(--mj-muted); }
 
 .fm__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .fm__cta { display: inline-flex; align-items: center; justify-content: center; height: 52px;
@@ -126,7 +148,23 @@ function useCountdown(target: number) {
 export default function FreeMoneyPage() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t, locale } = useLanguage();
+  const { token } = useGameSocket();
   const clock = useCountdown(DRAW_AT);
+  const [giveaway, setGiveaway] = useState<GiveawayStatus | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    apiJson<GiveawayStatus>(`${API_URL}/api/giveaway/me`)
+      .then((status) => live && setGiveaway(status))
+      .catch(() => live && setGiveaway(null));
+    return () => {
+      live = false;
+    };
+  }, [token]);
+
+  const toNext = giveaway ? Number(giveaway.toNextTicket) : WAGER_PER_TICKET;
+  const ticketProgress = Math.min(100, Math.max(0, 100 - (toNext / WAGER_PER_TICKET) * 100));
 
   const units = clock
     ? [
@@ -178,6 +216,26 @@ export default function FreeMoneyPage() {
                   <span>{u.label}</span>
                 </div>
               ))}
+            </div>
+          )}
+          {giveaway && (
+            <div className="fm__tickets">
+              <div className="fm__tickets-row">
+                <span>{t('freeMoney.yourTickets')}</span>
+                <b>{giveaway.tickets.toLocaleString(locale)}</b>
+              </div>
+              {!clock?.done && (
+                <>
+                  <div className="fm__bar" aria-hidden="true">
+                    <i style={{ width: `${ticketProgress}%` }} />
+                  </div>
+                  <p className="fm__next">
+                    {t('freeMoney.nextTicket', {
+                      amount: `$${formatDecimalString(giveaway.toNextTicket, 2)}`,
+                    })}
+                  </p>
+                </>
+              )}
             </div>
           )}
           <div className="fm__actions">

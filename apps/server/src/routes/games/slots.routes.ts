@@ -160,7 +160,7 @@ export function registerSlotsRoutes(app: FastifyInstance) {
       select: { id: true },
     });
 
-    pushBalanceToUser(userId, balance);
+    void pushBalanceToUser(userId);
 
     const winningLines = resultData.winningLines.map((line) => ({
       lineIndex: line.lineIndex,

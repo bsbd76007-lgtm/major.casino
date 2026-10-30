@@ -270,6 +270,17 @@ describe('telegram link', () => {
     expect(videos.length).toBeGreaterThan(1);
   });
 
+  it('replies to commands only, never to plain text or unknown commands', async () => {
+    const before = sent.length;
+    await handleTelegramUpdate(startUpdate(700020, 'hello, anyone there?'), app.log);
+    await handleTelegramUpdate(startUpdate(700020, '/whatever'), app.log);
+    await handleTelegramUpdate(startUpdate(700020, 'balance'), app.log);
+    expect(sent.length).toBe(before);
+
+    await handleTelegramUpdate(startUpdate(700020, '/help'), app.log);
+    expect(sent.length).toBe(before + 1);
+  });
+
   it('answers the menu buttons only for the linked account', async () => {
     const u = await makeUser({ balance: '12.5' });
     await handleTelegramUpdate(startUpdate(700004, `/start ${await linkStart(u.token)}`), app.log);

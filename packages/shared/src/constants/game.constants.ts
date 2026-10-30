@@ -304,3 +304,10 @@ export function passwordProblems(password: string): PasswordProblem[] {
 export function isPasswordAcceptable(password: string): boolean {
   return passwordProblems(password).length === 0;
 }
+
+
+export const GIVEAWAY = {
+  startsAt: Date.UTC(2026, 9, 29, 0, 0, 0),
+  drawAt: Date.UTC(2026, 11, 31, 20, 0, 0),
+  wagerPerTicket: 100,
+} as const;

@@ -1,6 +1,7 @@
 'use client';
 
 import { API_URL, writeStoredToken } from '@/lib/token';
+import { sameOriginPath } from '@/lib/safePath';
 import { readStoredLocale } from '@/components/providers/LanguageProvider';
 
 export const DEFAULT_DESTINATION = '/games/crash';
@@ -282,8 +283,5 @@ export async function confirmRegistration(
 }
 
 export function safeDestination(next: string | null): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//')) {
-    return DEFAULT_DESTINATION;
-  }
-  return next;
+  return sameOriginPath(next, DEFAULT_DESTINATION);
 }

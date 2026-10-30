@@ -90,7 +90,18 @@ export function disconnectUser(userId: string, reason = 'Session revoked') {
   }
 }
 
-export function pushBalanceToUser(userId: string, balance: string) {
+/**
+ * Pushes the player's current playable balance (cash plus bonus money) to
+ * every socket they hold. It reads the wallet rather than taking a figure, so
+ * a cash-only result from a payment or claim never hides their bonus.
+ */
+export async function pushBalanceToUser(userId: string): Promise<void> {
+  let balance: string;
+  try {
+    balance = await getBalance(userId);
+  } catch {
+    return;
+  }
   const payload = JSON.stringify({ type: 'BALANCE', data: { balance } });
   for (const [ws, meta] of connectionMeta) {
     if (meta.userId === userId && ws.readyState === ws.OPEN) ws.send(payload);

@@ -5,13 +5,19 @@ import cors from '@fastify/cors';
 import { config } from './config';
 import { prisma } from './config/prisma';
 import { version as SERVER_VERSION } from '../package.json';
-import { registerSocketServer } from './websocket/socket.server';
+import { pushBalanceToUser, registerSocketServer } from './websocket/socket.server';
 import { registerSessionGuard } from './middleware/auth';
 import { registerRoutes } from './routes';
 import { startTelegramBot } from './services/telegram.bot';
+import { startWeeklyBonus } from './services/weeklyBonus.service';
 
 export async function buildApp(options: { logger?: boolean } = {}) {
+  const hops = config.trustProxyHops;
   const app = Fastify({
+    // Without this, req.ip is the load balancer for every request, so login
+    // throttling would lock out every player at once. Fastify ignores a bare
+    // hop count, so trust is a function: the nearest `hops` proxies only.
+    trustProxy: hops > 0 ? (_address: string, hop: number) => hop < hops : false,
     logger: options.logger === false ? false : {
       level: config.env === 'production' ? 'info' : 'debug',
       transport:
@@ -82,11 +88,13 @@ export async function buildApp(options: { logger?: boolean } = {}) {
 async function bootstrap() {
   const app = await buildApp();
   let stopTelegram = () => {};
+  let stopWeeklyBonus = () => {};
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received — shutting down`);
     try {
       stopTelegram();
+      stopWeeklyBonus();
       await app.close();
       await prisma.$disconnect();
       process.exit(0);
@@ -104,6 +112,9 @@ async function bootstrap() {
     app.log.warn('ADMIN_2FA_DISABLED is on: the admin panel opens without an authenticator code');
   }
   stopTelegram = startTelegramBot(app.log);
+  stopWeeklyBonus = startWeeklyBonus(app.log, (userIds) => {
+    for (const userId of userIds) void pushBalanceToUser(userId);
+  });
 }
 
 if (require.main === module) {

@@ -1,4 +1,4 @@
-import { bonusFor, wageringRemaining } from './depositBonus.service';
+import { bonusFor } from './depositBonus.service';
 import { createHash, timingSafeEqual } from 'crypto';
 import { Prisma, TransactionType, type CryptoPaymentStatus } from '@prisma/client';
 
@@ -550,9 +550,11 @@ async function settleDeposit(input: SettleDepositInput): Promise<WebhookResult> 
     });
     const bonus = bonusFor(priorDeposits, creditAmount);
     if (bonus) {
+      // Bonus money is playable but not withdrawable: it sits in
+      // bonusBalance as a PENDING bonus until its wagering is met.
       const withBonus = await tx.wallet.update({
         where: { id: wallet.id },
-        data: { balance: { increment: bonus } },
+        data: { bonusBalance: { increment: bonus } },
         select: { balance: true },
       });
       await tx.transaction.create({
@@ -560,7 +562,7 @@ async function settleDeposit(input: SettleDepositInput): Promise<WebhookResult> 
           walletId: wallet.id,
           type: TransactionType.DEPOSIT_BONUS,
           amount: bonus,
-          status: 'COMPLETED',
+          status: 'PENDING',
           txHash: `deposit-bonus:${payment.id}`,
         },
       });
@@ -780,13 +782,6 @@ export class WithdrawalBelowMinimumError extends Error {
   }
 }
 
-export class BonusWageringError extends Error {
-  constructor(readonly remaining: string) {
-    super(`Wager $${remaining} more before withdrawing — your deposit bonus is still being played through.`);
-    this.name = 'BonusWageringError';
-  }
-}
-
 export async function createWithdrawal(
   input: CreateWithdrawalInput
 ): Promise<CreateWithdrawalResult> {
@@ -795,9 +790,6 @@ export async function createWithdrawal(
     throw new Error('payment: withdrawal amount must be positive');
   }
   if (amount.lessThan(MIN_WITHDRAWAL_USD)) throw new WithdrawalBelowMinimumError();
-
-  const remaining = await wageringRemaining(input.userId);
-  if (remaining.gt(0)) throw new BonusWageringError(remaining.toFixed(2));
 
   let quote: WithdrawalQuote | null = null;
   let conversionUnavailable = false;

@@ -19,9 +19,7 @@ interface ReferralSummary {
 }
 
 const TIERS = [
-  { band: 'Standard', invited: '1 – 9 active', share: '10%' },
-  { band: 'Silver partner', invited: '10 – 49 active', share: 'up to 12%' },
-  { band: 'Gold partner', invited: '50 – 199 active', share: 'up to 15%' },
+  { band: 'Standard', invited: '1 – 199 active', share: '50%' },
   { band: 'VIP partner', invited: '200+ active', share: 'negotiated' },
 ];
 

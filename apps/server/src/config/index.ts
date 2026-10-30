@@ -37,7 +37,12 @@ function parseIconMap(raw: string): Record<string, string> {
   }
 }
 
-const DEPLOYED_WEB_ORIGIN = 'https://frigat-web.onrender.com';
+// The public site, plus the Render address it is also served on.
+const DEPLOYED_WEB_ORIGINS = [
+  'https://major.vin',
+  'https://www.major.vin',
+  'https://frigat-web.onrender.com',
+];
 
 function splitOrigins(raw: string | undefined): string[] {
   if (!raw) return [];
@@ -77,7 +82,7 @@ export const config = {
     port: parseInt(optional('SMTP_PORT', '587'), 10),
     user: optional('SMTP_USER', ''),
     pass: optional('SMTP_PASS', ''),
-    from: optional('SMTP_FROM', 'Major Casino <no-reply@frigat.local>'),
+    from: optional('SMTP_FROM', 'Major Casino <no-reply@major.vin>'),
   },
 
   nowpayments: {
@@ -115,6 +120,18 @@ export const config = {
     buttonIcons: parseIconMap(optional('TELEGRAM_BUTTON_ICONS', '')),
   },
 
+  /**
+   * Reverse proxies in front of the API whose X-Forwarded-For entry is trusted.
+   * The client IP is read that many hops from the right, so a client cannot
+   * spoof it by sending its own header. Render alone: 1. Cloudflare (proxied
+   * DNS) in front of Render: 2. Local development: 0.
+   */
+  trustProxyHops: Number.parseInt(
+    optional('TRUST_PROXY_HOPS', process.env.NODE_ENV === 'production' ? '1' : '0'),
+    10
+  ),
+  /** Friday bonus per depositor, in USD. "0" turns the weekly bonus off. */
+  weeklyBonusAmount: optional('WEEKLY_BONUS_AMOUNT', '5'),
   adminTotpDisabled: ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
 
   turnstile: {
@@ -127,7 +144,7 @@ export const config = {
   },
 
   webOrigins: dedupe([
-    DEPLOYED_WEB_ORIGIN,
+    ...DEPLOYED_WEB_ORIGINS,
     ...splitOrigins(process.env.CORS_ORIGIN),
     ...splitOrigins(process.env.CLIENT_URL),
     ...splitOrigins(process.env.WEB_ORIGINS),

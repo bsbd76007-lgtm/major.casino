@@ -191,7 +191,7 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
             auditWithin: audit,
           });
           await markWithdrawal(resolved.withdrawalId, 'CANCELLED');
-          if (resolved.userId) pushBalanceToUser(resolved.userId, refunded.balance);
+          if (resolved.userId) void pushBalanceToUser(resolved.userId);
           return { ...refunded, success: true, status: 'REJECTED' as const };
         } catch (err) {
           if (err instanceof WithdrawalStateError) {

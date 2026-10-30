@@ -9,7 +9,14 @@ import { CurrencyGrid, paymentEndpoint, type CurrencyCode } from '@/components/m
 
 import { apiJson, ApiError } from '@/lib/api';
 import { showToast } from '@/lib/toast';
-import { compareDecimal, formatDecimalString, isDecimalString } from '@/lib/decimal';
+import {
+  compareDecimal,
+  formatDecimalString,
+  fromUnits,
+  isDecimalString,
+  toUnits,
+} from '@/lib/decimal';
+import { API_URL } from '@/lib/token';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface WithdrawalResult {
@@ -88,7 +95,28 @@ export default function WithdrawModal({
     setTouched({ amount: false, address: false });
   }, [open]);
 
-  const available = balance.balance;
+  // The socket balance is playable money (cash plus bonus); only cash can be
+  // withdrawn, so the bonus share is fetched and taken off.
+  const [bonus, setBonus] = useState('0');
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    apiJson<{ bonusBalance: string }>(`${API_URL}/api/bonuses/me`)
+      .then((status) => live && setBonus(status.bonusBalance))
+      .catch(() => void 0);
+    return () => {
+      live = false;
+    };
+  }, [open, balance.balance]);
+
+  const available = useMemo(() => {
+    const playable = balance.balance;
+    if (playable === null || !isDecimalString(playable) || !isDecimalString(bonus)) {
+      return playable;
+    }
+    const cash = toUnits(playable) - toUnits(bonus);
+    return fromUnits(cash > 0n ? cash : 0n);
+  }, [balance.balance, bonus]);
 
   const amountValid = useMemo(
     () => AMOUNT_PATTERN.test(amount) && compareDecimal(amount, '0') > 0,
@@ -199,6 +227,11 @@ export default function WithdrawModal({
           {balance.currency}
         </b>
       </div>
+      {compareDecimal(bonus, '0') > 0 && (
+        <p className="wal__hint">
+          {t('wallet.wdBonusNote', { amount: `$${formatDecimalString(bonus, 2)}` })}
+        </p>
+      )}
 
       <CurrencyGrid value={currency} onChange={setCurrency} />
 

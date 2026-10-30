@@ -78,6 +78,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: '⚑',
         hint: 'Limits, maintenance mode',
       },
+      {
+        href: '/admin/liquidity',
+        label: 'Liquidity',
+        icon: '◎',
+        hint: 'Cash owed vs reserve',
+      },
     ],
   },
   {

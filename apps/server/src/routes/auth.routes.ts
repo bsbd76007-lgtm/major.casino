@@ -285,7 +285,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
         telegramId: true,
         telegramUsername: true,
         telegramLinkedAt: true,
-        wallets: { select: { balance: true, currency: true } },
+        wallets: { select: { balance: true, bonusBalance: true, currency: true } },
       },
     });
     if (!user) return reply.code(404).send({ error: 'user_not_found' });
@@ -303,7 +303,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
       telegram: user.telegramId
         ? { username: user.telegramUsername, linkedAt: user.telegramLinkedAt }
         : null,
-      balance: wallet?.balance.toString() ?? '0',
+      balance: wallet ? wallet.balance.plus(wallet.bonusBalance).toString() : '0',
       currency: wallet?.currency ?? 'USD',
     });
   });
@@ -506,7 +506,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
         frozen: true,
         createdAt: true,
         totpEnabled: true,
-        wallets: { select: { balance: true, currency: true } },
+        wallets: { select: { balance: true, bonusBalance: true, currency: true } },
       },
     });
 
@@ -534,8 +534,8 @@ export function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
-      const balance =
-        user.wallets.find((w) => w.currency === 'USD')?.balance.toString() ?? '0';
+      const usd = user.wallets.find((w) => w.currency === 'USD');
+      const balance = usd ? usd.balance.plus(usd.bonusBalance).toString() : '0';
 
       req.log.warn(
         { userId: user.id, role: user.role, ip: req.ip },

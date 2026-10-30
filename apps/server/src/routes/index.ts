@@ -9,6 +9,7 @@ import { registerSupportRoutes } from './support.routes';
 import { registerReferralRoutes } from './referral.routes';
 import { registerVipRoutes } from './vip.routes';
 import { registerBonusRoutes } from './bonuses.routes';
+import { registerGiveawayRoutes } from './giveaway.routes';
 import { registerSeedRoutes } from './seed.routes';
 import { registerGameRoutes } from './games';
 import { registerTelegramRoutes } from './telegram.routes';
@@ -30,6 +31,7 @@ export function registerRoutes(app: FastifyInstance) {
   registerReferralRoutes(app);
   registerVipRoutes(app);
   registerBonusRoutes(app);
+  registerGiveawayRoutes(app);
 
   registerSeedRoutes(app);
 

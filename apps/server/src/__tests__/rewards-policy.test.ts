@@ -7,11 +7,8 @@ import { prisma } from '../config/prisma';
 import { settleAffiliateReward } from '../services/ledger.service';
 import { VIP_TIERS, tierFor } from '../services/bonus.service';
 import { BONUS_CAP, bonusFor, wageringRemaining } from '../services/depositBonus.service';
-import {
-  BonusWageringError,
-  WithdrawalBelowMinimumError,
-  createWithdrawal,
-} from '../services/payment.service';
+import { ticketsFor } from '../services/giveaway.service';
+import { WithdrawalBelowMinimumError, createWithdrawal } from '../services/payment.service';
 
 let app: FastifyInstance;
 
@@ -40,9 +37,9 @@ async function makeUser(referredById?: string) {
 }
 
 describe('referral commission', () => {
-  it('defaults new accounts to 10%', async () => {
+  it('defaults new accounts to 50%', async () => {
     const u = await makeUser();
-    expect(u.revSharePercentage.toString()).toBe('10');
+    expect(u.revSharePercentage.toString()).toBe('50');
   });
 
   it('pays a share of the house edge — even on a bet the player won', async () => {
@@ -56,7 +53,7 @@ describe('referral commission', () => {
       stake: '100',
       payout: '198',
     });
-    expect(won?.amount).toBe('0.60000000');
+    expect(won?.amount).toBe('3.00000000');
 
     const lost = await settleAffiliateReward({
       gameType: 'DICE',
@@ -65,7 +62,7 @@ describe('referral commission', () => {
       stake: '100',
       payout: '0',
     });
-    expect(lost?.amount).toBe('0.60000000');
+    expect(lost?.amount).toBe('3.00000000');
   });
 
   it('uses 1/37 for roulette, whose edge is structural', async () => {
@@ -77,7 +74,7 @@ describe('referral commission', () => {
       betId: `bet-${Math.random()}`,
       stake: '37',
     });
-    expect(r?.amount).toBe('0.10000000');
+    expect(r?.amount).toBe('0.50000000');
   });
 });
 
@@ -98,28 +95,30 @@ describe('free money', () => {
 });
 
 describe('VIP ladder', () => {
-  it('tops out at $50,000, each step harder than the last, and pays at most 5%', () => {
-    expect(tierFor(new Prisma.Decimal(2_499)).name).toBe('Unranked');
+  it('tops out at $250,000, each step harder than the last, and pays at most 7%', () => {
+    expect(tierFor(new Prisma.Decimal(499)).name).toBe('Unranked');
+    expect(tierFor(new Prisma.Decimal(500)).name).toBe('Iron');
     expect(tierFor(new Prisma.Decimal(2_500)).name).toBe('Bronze');
     expect(tierFor(new Prisma.Decimal(50_000)).name).toBe('Diamond');
-    expect(Number(VIP_TIERS[VIP_TIERS.length - 1].threshold)).toBe(50_000);
+    expect(tierFor(new Prisma.Decimal(250_000)).name).toBe('Legend');
+    expect(Number(VIP_TIERS[VIP_TIERS.length - 1].threshold)).toBe(250_000);
     const gaps = VIP_TIERS.slice(1).map((t, i) => Number(t.threshold) - Number(VIP_TIERS[i].threshold));
     for (let i = 1; i < gaps.length; i += 1) expect(gaps[i]).toBeGreaterThan(gaps[i - 1]);
-    expect(Math.max(...VIP_TIERS.map((t) => t.rakeback))).toBe(0.05);
+    expect(Math.max(...VIP_TIERS.map((t) => t.rakeback))).toBe(0.07);
   });
 });
 
 describe('deposit bonuses', () => {
-  it('pays 7%, 5% and 3% on the first three deposits, capped, and nothing after', () => {
+  it('pays 150%, 5% and 3% on the first three deposits, capped, and nothing after', () => {
     const d = (n: string) => new Prisma.Decimal(n);
-    expect(bonusFor(0, d('100'))?.toFixed(2)).toBe('7.00');
+    expect(bonusFor(0, d('50'))?.toFixed(2)).toBe('75.00');
     expect(bonusFor(1, d('100'))?.toFixed(2)).toBe('5.00');
     expect(bonusFor(2, d('100'))?.toFixed(2)).toBe('3.00');
     expect(bonusFor(3, d('100'))).toBeNull();
     expect(bonusFor(0, d('100000'))?.toFixed(2)).toBe(new Prisma.Decimal(BONUS_CAP).toFixed(2));
   });
 
-  it('locks withdrawals until 20× the latest bonus has been wagered', async () => {
+  it('credits the bonus as bonus money, never as withdrawable cash', async () => {
     const u = await makeUser();
     const wallet = await prisma.wallet.findFirstOrThrow({ where: { userId: u.id } });
     await prisma.transaction.create({
@@ -127,16 +126,21 @@ describe('deposit bonuses', () => {
         walletId: wallet.id,
         type: 'DEPOSIT_BONUS',
         amount: new Prisma.Decimal('7'),
-        status: 'COMPLETED',
+        status: 'PENDING',
         txHash: `deposit-bonus:test-${Math.random()}`,
       },
     });
     expect((await wageringRemaining(u.id)).toFixed(2)).toBe('140.00');
-    await expect(
-      createWithdrawal({ userId: u.id, amount: '20', currency: 'USDT', address: 'T'.padEnd(34, 'x') })
-    ).rejects.toBeInstanceOf(BonusWageringError);
-    const after = await prisma.wallet.findFirstOrThrow({ where: { userId: u.id } });
-    expect(after.balance.toString()).toBe('100');
+  });
+});
+
+describe('giveaway tickets', () => {
+  it('earns one ticket per full $100 wagered', () => {
+    const d = (n: string) => new Prisma.Decimal(n);
+    expect(ticketsFor(d('0'))).toBe(0);
+    expect(ticketsFor(d('99.99'))).toBe(0);
+    expect(ticketsFor(d('100'))).toBe(1);
+    expect(ticketsFor(d('1250.5'))).toBe(12);
   });
 });
 

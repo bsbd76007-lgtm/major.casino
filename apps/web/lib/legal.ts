@@ -30,7 +30,7 @@ export const OPERATOR: OperatorDetails = {
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ??
     process.env.RENDER_EXTERNAL_URL ??
-    'https://frigat.casino'
+    'https://major.vin'
   ).replace(/\/$/, ''),
   minimumAge: 18,
 };

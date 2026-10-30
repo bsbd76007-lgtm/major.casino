@@ -28,7 +28,7 @@ export function registerVipRoutes(app: FastifyInstance) {
 
     try {
       const result = await claimRakeback({ userId: identity.userId, currency });
-      pushBalanceToUser(identity.userId, result.balance);
+      void pushBalanceToUser(identity.userId);
       return result;
     } catch (err) {
       if (err instanceof NothingToClaimError) {

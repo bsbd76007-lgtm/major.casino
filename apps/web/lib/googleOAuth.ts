@@ -1,3 +1,5 @@
+import { sameOriginPath } from '@/lib/safePath';
+
 export const GOOGLE_START_PATH = '/api/auth/google/start';
 export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
 export const GOOGLE_STATE_COOKIE = 'major_google_oauth';
@@ -10,10 +12,7 @@ export interface GoogleRedirectResult {
 }
 
 export function safeReturnPath(value: string | null | undefined, fallback = '/login'): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
-    return fallback;
-  }
-  return value;
+  return sameOriginPath(value, fallback);
 }
 
 export function startGoogleSignIn(): void {

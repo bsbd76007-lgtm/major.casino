@@ -30,6 +30,7 @@ const ALLOWED: Array<{ pattern: RegExp; upstream?: (suffix: string) => string }>
   { pattern: /^withdrawals\/[A-Za-z0-9_-]+\/(approve|reject)$/ },
   { pattern: /^risk$/ },
   { pattern: /^audit-logs$/ },
+  { pattern: /^liquidity(\/reserve)?$/ },
   { pattern: /^support\/(tickets|message|close)$/, upstream: (suffix) => `/api/${suffix}` },
 ];
 

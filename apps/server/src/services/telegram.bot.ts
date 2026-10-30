@@ -327,6 +327,9 @@ async function handleMessage(message: TelegramMessage, log: FastifyBaseLogger) {
 
   const command = /^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?\s*$/i.exec(message.text.trim());
   const name = command?.[1]?.toLowerCase();
+  // Only known commands get a reply; plain text and unknown /commands are
+  // ignored, so the bot never answers chatter.
+  if (!name || !Object.hasOwn(COMMAND_ACTIONS, name)) return;
 
   if (name === 'start' && command?.[2]) {
     await linkFromStart(message, from, command[2], log);
@@ -338,7 +341,7 @@ async function handleMessage(message: TelegramMessage, log: FastifyBaseLogger) {
     ? name === 'help'
       ? { ...helpView(), keyboard: siteRow() }
       : notLinkedView()
-    : await viewFor(COMMAND_ACTIONS[name ?? ''] ?? 'menu', user, log);
+    : await viewFor(COMMAND_ACTIONS[name], user, log);
 
   if (name === 'start') await sendWelcomeVideo(chatId, `${greeting(from)}\n\n${view.text}`, view.keyboard);
   else await sendTelegram(chatId, view.text, view.keyboard);

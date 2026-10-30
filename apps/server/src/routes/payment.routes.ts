@@ -25,7 +25,6 @@ import {
   WalletNotFoundError,
   MIN_WITHDRAWAL_USD,
   WithdrawalBelowMinimumError,
-  BonusWageringError,
 } from '../services/payment.service';
 
 
@@ -115,7 +114,7 @@ export function registerPaymentRoutes(app: FastifyInstance) {
         network,
       });
 
-      pushBalanceToUser(identity.userId, result.balance);
+      void pushBalanceToUser(identity.userId);
       req.log.info(
         {
           userId: identity.userId,
@@ -175,7 +174,7 @@ export function registerPaymentRoutes(app: FastifyInstance) {
         const result = await handleWebhook(body);
 
         if (result.credited) {
-          pushBalanceToUser(result.credited.userId, result.credited.balance);
+          void pushBalanceToUser(result.credited.userId);
           req.log.info(
             {
               userId: result.credited.userId,
@@ -226,7 +225,7 @@ export function registerPaymentRoutes(app: FastifyInstance) {
         const result = await handleNowPaymentsIpn(body);
 
         if (result.credited) {
-          pushBalanceToUser(result.credited.userId, result.credited.balance);
+          void pushBalanceToUser(result.credited.userId);
           req.log.info(
             { userId: result.credited.userId, amount: result.credited.amount },
             'deposit credited (nowpayments)'
@@ -275,13 +274,6 @@ function replyForPaymentError(
     return reply.code(400).send({
       error: 'below_minimum_withdrawal',
       minimum: MIN_WITHDRAWAL_USD,
-      detail: err.message,
-    });
-  }
-  if (err instanceof BonusWageringError) {
-    return reply.code(409).send({
-      error: 'bonus_wagering_required',
-      remaining: err.remaining,
       detail: err.message,
     });
   }

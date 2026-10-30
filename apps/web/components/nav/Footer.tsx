@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -16,7 +17,9 @@ interface FooterColumn {
   links: readonly FooterLink[];
 }
 
-const TELEGRAM_URL = process.env.NEXT_PUBLIC_TELEGRAM_URL || 'https://t.me/majorcasino';
+const TELEGRAM_URL =
+  process.env.NEXT_PUBLIC_TELEGRAM_URL || 'https://t.me/major_casino_telegram';
+const TIKTOK_URL = process.env.NEXT_PUBLIC_TIKTOK_URL || 'https://www.tiktok.com/@major_casino';
 
 const COLUMNS: readonly FooterColumn[] = [
   {
@@ -75,19 +78,9 @@ const SOCIALS = [
     path: 'M21.9 4.3 2.9 11.6c-1 .4-1 1.8 0 2.2l4.6 1.5 1.8 5.5c.3.8 1.3 1 1.9.4l2.6-2.5 4.6 3.4c.7.5 1.7.1 1.9-.7l3.4-15.6c.2-.9-.7-1.7-1.8-1.5ZM8.6 15.1l9.5-5.9-7.6 6.9-.4 3.3-1.5-4.3Z',
   },
   {
-    name: 'X',
-    href: process.env.NEXT_PUBLIC_X_URL || 'https://x.com/majorcasino',
-    path: 'M17.7 3h3.3l-7.2 8.3L22.3 21h-6.6l-5.2-6.4L4.6 21H1.3l7.7-8.8L1.7 3h6.8l4.7 5.9L17.7 3Zm-1.2 16h1.8L7.6 4.9H5.7L16.5 19Z',
-  },
-  {
-    name: 'Discord',
-    href: process.env.NEXT_PUBLIC_DISCORD_URL || 'https://discord.gg/majorcasino',
-    path: 'M19.3 5.6a16.7 16.7 0 0 0-4.1-1.3l-.3.5a12 12 0 0 1 3.6 1.5 15.7 15.7 0 0 0-4.9-.8h-3.2a15.7 15.7 0 0 0-4.9.8 12 12 0 0 1 3.6-1.5l-.3-.5a16.7 16.7 0 0 0-4.1 1.3C2.5 9 1.8 12.3 2 15.6a16.7 16.7 0 0 0 5 2.6l.9-1.4c-.8-.3-1.6-.7-2.3-1.2l.6-.4a11.9 11.9 0 0 0 10.3 0l.6.4c-.7.5-1.4.9-2.3 1.2l.9 1.4a16.7 16.7 0 0 0 5-2.6c.3-3.8-.5-7.1-2.4-10Zm-9.1 8.1c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm5.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z',
-  },
-  {
-    name: 'Instagram',
-    href: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://instagram.com/majorcasino',
-    path: 'M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1Zm0 5.8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 6.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Zm5.1-6.7a.9.9 0 1 1-1.9 0 .9.9 0 0 1 1.9 0Z',
+    name: 'TikTok',
+    href: TIKTOK_URL,
+    path: 'M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8V10c-1.4 0-2.9-.3-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 4-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.7-5.7v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.1 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0Z',
   },
 ] as const;
 
@@ -108,6 +101,9 @@ function useCurrentYear() {
 export function Footer() {
   const { t } = useLanguage();
   const year = useCurrentYear();
+  // The admin panel is a tool, not a page of the site: no public footer.
+  const inAdmin = usePathname()?.startsWith('/admin') ?? false;
+  if (inAdmin) return null;
 
   return (
     <footer className="foot" aria-label={t('footer.aria')}>

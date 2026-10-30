@@ -3,8 +3,42 @@ import { prisma } from '../config/prisma';
 import { auditWithin } from './audit.service';
 import { assertWagerAllowed } from './riskConfig.service';
 import { HOUSE_EDGE } from '../config/game.config';
+import { BONUS_TYPES, bonusRequirement } from './depositBonus.service';
 
 const D = Prisma.Decimal;
+
+type Tx = Prisma.TransactionClient;
+
+/**
+ * Converts bonus money into cash once the wallet's bonus requirement is met:
+ * everything in `bonusBalance` moves to `balance`, and every pending bonus is
+ * marked COMPLETED. Bets count toward it whether paid with cash or bonus.
+ */
+async function reconcileBonus(tx: Tx, walletId: string): Promise<void> {
+  const req = await bonusRequirement(tx, walletId);
+  if (!req || req.wagered.lessThan(req.required)) return;
+
+  const wallet = await tx.wallet.findUniqueOrThrow({
+    where: { id: walletId },
+    select: { bonusBalance: true },
+  });
+  await tx.wallet.update({
+    where: { id: walletId },
+    data: {
+      balance: { increment: wallet.bonusBalance },
+      bonusBalance: { decrement: wallet.bonusBalance },
+    },
+  });
+  await tx.transaction.updateMany({
+    where: { walletId, type: { in: BONUS_TYPES }, status: 'PENDING' },
+    data: { status: 'COMPLETED' },
+  });
+}
+
+/** What the player can stake: cash plus bonus money. */
+function playable(wallet: { balance: Prisma.Decimal; bonusBalance: Prisma.Decimal }): string {
+  return wallet.balance.plus(wallet.bonusBalance).toString();
+}
 
 export class InsufficientFundsError extends Error {
   constructor() {
@@ -68,15 +102,23 @@ export async function processBet(
     });
     if (account?.frozen) throw new AccountFrozenError();
 
-    const wallet = await tx.wallet.findUnique({
-      where: { userId_currency: { userId: input.userId, currency } },
-      select: { id: true },
-    });
+    const [wallet] = await tx.$queryRaw<
+      Array<{ id: string; balance: Prisma.Decimal; bonusBalance: Prisma.Decimal }>
+    >`SELECT id, balance, "bonusBalance" FROM "Wallet"
+      WHERE "userId" = ${input.userId} AND currency = ${currency} FOR UPDATE`;
     if (!wallet) throw new WalletNotFoundError();
 
+    // Cash first; bonus money covers only what cash cannot.
+    const fromCash = D.min(new D(wallet.balance), amount);
+    const fromBonus = amount.minus(fromCash);
+
     const debited = await tx.wallet.updateMany({
-      where: { id: wallet.id, balance: { gte: amount } },
-      data: { balance: { decrement: amount } },
+      where: {
+        id: wallet.id,
+        balance: { gte: fromCash },
+        bonusBalance: { gte: fromBonus },
+      },
+      data: { balance: { decrement: fromCash }, bonusBalance: { decrement: fromBonus } },
     });
 
     if (debited.count !== 1) {
@@ -88,20 +130,23 @@ export async function processBet(
         walletId: wallet.id,
         type: TransactionType.BET,
         amount,
+        bonusAmount: fromBonus,
         status: 'COMPLETED',
       },
       select: { id: true },
     });
 
+    await reconcileBonus(tx, wallet.id);
+
     const updated = await tx.wallet.findUniqueOrThrow({
       where: { id: wallet.id },
-      select: { balance: true },
+      select: { balance: true, bonusBalance: true },
     });
 
     return {
       transactionId: bet.id,
       walletId: wallet.id,
-      balance: updated.balance.toString(),
+      balance: playable(updated),
     };
   });
 
@@ -130,7 +175,7 @@ export async function processWin(
   return prisma.$transaction(async (tx) => {
     const wallet = await tx.wallet.findUnique({
       where: { userId_currency: { userId: input.userId, currency } },
-      select: { id: true, balance: true },
+      select: { id: true, balance: true, bonusBalance: true },
     });
     if (!wallet) throw new WalletNotFoundError();
 
@@ -141,15 +186,38 @@ export async function processWin(
     if (existing) {
       return {
         transactionId: existing.id,
-        balance: wallet.balance.toString(),
+        balance: playable(wallet),
       };
     }
+
+    // A win returns to the pots the stake came from, in the same proportion,
+    // so bonus money cannot be turned into cash by winning with it. If the
+    // bonus converted while the round was open, its share is cash already.
+    const [bet, active] = await Promise.all([
+      tx.transaction.findUnique({
+        where: { id: input.betId },
+        select: { amount: true, bonusAmount: true },
+      }),
+      tx.transaction.findFirst({
+        where: { walletId: wallet.id, type: { in: BONUS_TYPES }, status: 'PENDING' },
+        select: { id: true },
+      }),
+    ]);
+    const toBonus =
+      bet && active && bet.bonusAmount.gt(0)
+        ? payout
+            .mul(bet.bonusAmount)
+            .dividedBy(bet.amount)
+            .toDecimalPlaces(8, Prisma.Decimal.ROUND_DOWN)
+        : new D(0);
+    const toCash = payout.minus(toBonus);
 
     const win = await tx.transaction.create({
       data: {
         walletId: wallet.id,
         type: TransactionType.WIN,
         amount: payout,
+        bonusAmount: toBonus,
         status: 'COMPLETED',
         txHash: idempotencyKey,
       },
@@ -158,11 +226,11 @@ export async function processWin(
 
     const updated = await tx.wallet.update({
       where: { id: wallet.id },
-      data: { balance: { increment: payout } },
-      select: { balance: true },
+      data: { balance: { increment: toCash }, bonusBalance: { increment: toBonus } },
+      select: { balance: true, bonusBalance: true },
     });
 
-    return { transactionId: win.id, balance: updated.balance.toString() };
+    return { transactionId: win.id, balance: playable(updated) };
   });
 }
 
@@ -332,7 +400,20 @@ export async function settleAffiliateReward(
   input: SettleAffiliateRewardInput
 ): Promise<AffiliateRewardResult | null> {
   const currency = input.currency ?? 'USD';
-  const stake = toAmount(input.stake, 'stake');
+  let stake = toAmount(input.stake, 'stake');
+
+  // Commission is paid on cash stakes only. Paying it on bonus-funded stakes
+  // would let a self-referred account turn bonus money into affiliate cash.
+  const bet = await prisma.transaction.findUnique({
+    where: { id: input.betId },
+    select: { amount: true, bonusAmount: true, type: true },
+  });
+  if (bet?.type === TransactionType.BET && bet.bonusAmount.gt(0)) {
+    stake = stake
+      .mul(bet.amount.minus(bet.bonusAmount))
+      .dividedBy(bet.amount)
+      .toDecimalPlaces(8, Prisma.Decimal.ROUND_DOWN);
+  }
 
   const netLoss = stake.mul(affiliateEdge(input.gameType));
   if (netLoss.lessThanOrEqualTo(0)) return null;
@@ -497,10 +578,10 @@ export async function getBalance(
 ): Promise<string> {
   const wallet = await prisma.wallet.findUnique({
     where: { userId_currency: { userId, currency } },
-    select: { balance: true },
+    select: { balance: true, bonusBalance: true },
   });
   if (!wallet) throw new WalletNotFoundError();
-  return wallet.balance.toString();
+  return playable(wallet);
 }
 
 export interface AdjustBalanceInput {

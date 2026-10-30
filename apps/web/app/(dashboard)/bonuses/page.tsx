@@ -126,6 +126,7 @@ export default function BonusesPage() {
               <li>{t('bonuses.ruleCredit')}</li>
               <li>{t('bonuses.ruleCap', { cap: `$${status.cap}` })}</li>
               <li>{t('bonuses.ruleWager', { times: status.wagerMultiplier })}</li>
+              <li>{t('bonuses.ruleWeekly', { times: status.wagerMultiplier })}</li>
               <li>{t('bonuses.ruleMin', { amount: `$${status.minWithdrawal}` })}</li>
               <li>{t('bonuses.ruleAbuse')}</li>
             </ul>

@@ -24,6 +24,7 @@ const TONE: Record<string, string> = {
   WITHDRAWAL_APPROVED: 'tag--completed',
   WITHDRAWAL_REJECTED: 'tag--failed',
   RISK_CONFIG_UPDATED: 'tag--pending',
+  CASH_RESERVE_UPDATED: 'tag--pending',
   ADMIN_SESSION_OPENED: 'tag--active',
   ADMIN_SESSION_FAILED: 'tag--failed',
   SESSIONS_REVOKED: 'tag--frozen',

@@ -22,12 +22,17 @@ interface VipStatus {
 
 const TIERS = [
   { name: 'Unranked', threshold: 0, rakeback: '—' },
+  { name: 'Iron', threshold: 500, rakeback: '0.5%' },
   { name: 'Bronze', threshold: 2_500, rakeback: '1%' },
   { name: 'Silver', threshold: 7_500, rakeback: '2%' },
   { name: 'Gold', threshold: 17_500, rakeback: '3%' },
   { name: 'Platinum', threshold: 32_500, rakeback: '4%' },
   { name: 'Diamond', threshold: 50_000, rakeback: '5%' },
+  { name: 'Elite', threshold: 100_000, rakeback: '6%' },
+  { name: 'Legend', threshold: 250_000, rakeback: '7%' },
 ];
+
+const TOP_TIER = TIERS[TIERS.length - 1].name;
 
 const money = (value: string, digits = 2) => formatDecimalString(value, digits);
 
@@ -161,7 +166,7 @@ export default function VipPage() {
               </>
             ) : (
               <p className="vip__maxed">
-                {t('vip.maxed', { tier: 'Diamond' })}
+                {t('vip.maxed', { tier: TOP_TIER })}
               </p>
             )}
 
