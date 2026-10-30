@@ -19,9 +19,6 @@ import {
   LAYOUT,
   SEED_GEOMETRY,
   TRAFFIC_MODES,
-  crossingChanceAt,
-  cumulativeChanceAt,
-  formatChance,
   formatMultiplier,
   gateFraction,
   laneDirection,
@@ -101,7 +98,13 @@ export default function ChickenRoad() {
 
   const [phase, setPhase] = useState<Phase>('IDLE');
   const [lane, setLane] = useState(0);
-  const [bet, setBet] = useState(10);
+  // The field keeps the text as typed, so it can be cleared or retyped freely;
+  // binding it to a number turns an empty field back into a stuck "0".
+  const [betText, setBetText] = useState('10');
+  const bet = betText.trim() === '' ? NaN : Number(betText);
+  const setBet = useCallback((value: number) => setBetText(String(value)), []);
+  const betRef = useRef(bet);
+  betRef.current = bet;
   const [mode, setMode] = useState<TrafficMode>(DEFAULT_MODE);
   const [hopping, setHopping] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -434,10 +437,14 @@ export default function ChickenRoad() {
     resetBoard();
     setLastWin(null);
     setServerError(null);
+    // Medium is the only open table; a resumed round on another mode must not
+    // carry its mode into the next bet.
+    modeRef.current = DEFAULT_MODE;
+    setMode(DEFAULT_MODE);
     placeBet('BET', {
       amount: stake,
       currency: balance.currency,
-      params: { mode: modeRef.current.id },
+      params: { mode: DEFAULT_MODE.id },
     });
   }, [betError, busy, resetBoard, placeBet, stake, balance.currency]);
 
@@ -479,7 +486,7 @@ export default function ChickenRoad() {
 
   const viewRef = useRef<ReturnType<typeof makeView> | null>(null);
   const coverLabelsRef = useRef<
-    Array<{ u: number; state: CoverState; multiplier: string; chance: string; locked: boolean }>
+    Array<{ u: number; state: CoverState; multiplier: string; amount: string; locked: boolean }>
   >([]);
   const coverRadiusRef = useRef(0);
 
@@ -543,8 +550,10 @@ export default function ChickenRoad() {
       for (let l = firstLane; l <= lastVisible; l += 1) {
         const state: CoverState =
           l < settled ? 'cleared' : l === settled ? 'stand' : playing && l === settled + 1 ? 'next' : 'ahead';
-        const multiplier = `${formatMultiplier(multiplierAt(l, mode))}x`;
-        const chance = formatChance(cumulativeChanceAt(l, mode));
+        const laneMultiplier = multiplierAt(l, mode);
+        const multiplier = `${formatMultiplier(laneMultiplier)}x`;
+        const stakeNow = Number.isFinite(betRef.current) ? betRef.current : 0;
+        const amount = money(Number((stakeNow * laneMultiplier).toFixed(2)));
         const locked = l < unlockLane(mode);
         drawCover(
           ctx,
@@ -556,7 +565,7 @@ export default function ChickenRoad() {
           reducedMotionRef.current ? 0 : now / 1000,
           locked
         );
-        coverLabelsRef.current.push({ u: laneCentre(l), state, multiplier, chance, locked });
+        coverLabelsRef.current.push({ u: laneCentre(l), state, multiplier, amount, locked });
       }
 
       const closedOf = (l: number) => {
@@ -668,7 +677,7 @@ export default function ChickenRoad() {
         coverRadiusRef.current,
         label.state,
         label.multiplier,
-        label.chance,
+        label.amount,
         label.locked
       );
     }
@@ -722,24 +731,7 @@ export default function ChickenRoad() {
         <div>
           <div className="chr__label">
             <span>{t('gameUi.chickenDifficulty')}</span>
-            <b>{t('gameUi.chickenRiskOf', { name: t(`gameUi.chickenMode_${mode.id}`), percent: mode.label })}</b>
-          </div>
-          <div className="chr__modes" role="radiogroup" aria-label={t('gameUi.chickenDifficulty')}>
-            {TRAFFIC_MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                className={`chr__mode${m.id === mode.id ? ' chr__mode--on' : ''}`}
-                disabled={isPlaying}
-                aria-checked={m.id === mode.id}
-                onClick={() => setMode(m)}
-                title={t('gameUi.chickenRiskOf', { name: t(`gameUi.chickenMode_${m.id}`), percent: m.label })}
-              >
-                <span className="chr__mode-name">{t(`gameUi.chickenMode_${m.id}`)}</span>
-                <span className="chr__mode-max">×{(1 / (1 - m.difficulty)).toFixed(2)}</span>
-              </button>
-            ))}
+            <b>{t(`gameUi.chickenMode_${mode.id}`)}</b>
           </div>
         </div>
 
@@ -759,10 +751,10 @@ export default function ChickenRoad() {
                 min={GAME_CONFIG.minBet}
                 max={GAME_CONFIG.maxBet}
                 step={1}
-                value={Number.isFinite(bet) ? bet : ''}
+                value={betText}
                 disabled={isPlaying}
                 aria-invalid={betError !== null}
-                onChange={(e) => setBet(Number(e.target.value))}
+                onChange={(e) => setBetText(e.target.value)}
               />
             </div>
             <button
@@ -771,7 +763,7 @@ export default function ChickenRoad() {
               disabled={isPlaying}
               aria-label={t('gameUi.halveBet')}
               onClick={() =>
-                setBet((b) => Math.max(GAME_CONFIG.minBet, Number((b / 2).toFixed(2))))
+                setBet(Math.max(GAME_CONFIG.minBet, Number(((Number.isFinite(bet) ? bet : 0) / 2).toFixed(2))))
               }
             >
               ½
@@ -781,7 +773,11 @@ export default function ChickenRoad() {
               className="chr__mod"
               disabled={isPlaying}
               aria-label={t('gameUi.doubleBet')}
-              onClick={() => setBet((b) => Math.min(maxBet, Number((b * 2).toFixed(2))))}
+              onClick={() =>
+                setBet(
+                  Math.min(maxBet, Math.max(GAME_CONFIG.minBet, Number(((Number.isFinite(bet) ? bet : 0) * 2).toFixed(2))))
+                )
+              }
             >
               2×
             </button>
@@ -807,7 +803,7 @@ export default function ChickenRoad() {
             <b>{nextLane > 0 ? `×${formatMultiplier(multiplierAt(nextLane, mode))}` : '—'}</b>
             <small>
               {nextLane > 0
-                ? t('gameUi.chickenSafe', { percent: formatChance(crossingChanceAt(nextLane, mode)) })
+                ? t('gameUi.chickenYouGet', { amount: money(Number((bet * multiplierAt(nextLane, mode)).toFixed(2))) })
                 : t('gameUi.chickenRoadEnd')}
             </small>
           </div>

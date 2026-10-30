@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 
+import { MINES } from '@major/shared';
+
 import { prisma } from '../config/prisma';
 import { getBalance } from '../services/ledger.service';
 import * as mines from '../engines/mines.engine';
@@ -58,13 +60,25 @@ describe('mines over the socket', () => {
     expect(resumed.data.minesCount).toBe(5);
     expect(resumed.data.potentialPayout).toBe(update.data.potentialPayout);
 
+    // Cash-out stays locked until MINES.minCashoutReveals tiles are open.
+    second.send('CASHOUT');
+    const locked = await second.next((f) => f.type === 'ERROR');
+    expect(locked.data.code).toBe('CASHOUT_LOCKED');
+    expect(Number(await getBalance(userId, 'USD'))).toBeCloseTo(90, 6);
+
+    let last = update;
+    for (const tile of safe.slice(1, MINES.minCashoutReveals)) {
+      second.send('REVEAL_TILE', { tile });
+      last = await second.next(isType('STATE_UPDATE'));
+    }
+
     second.send('CASHOUT');
     const result = await second.next(isType('GAME_RESULT'));
     expect(result.data.win).toBe(true);
-    expect(result.data.payout).toBe(update.data.potentialPayout);
+    expect(result.data.payout).toBe(last.data.potentialPayout);
 
     const balance = await getBalance(userId, 'USD');
-    expect(Number(balance)).toBeCloseTo(90 + Number(update.data.potentialPayout), 6);
+    expect(Number(balance)).toBeCloseTo(90 + Number(last.data.potentialPayout), 6);
 
     second.send('BET', { amount: '1.00', currency: 'USD', params: { minesCount: 5 } });
     const again = await second.next(isType('BET_ACCEPTED'));

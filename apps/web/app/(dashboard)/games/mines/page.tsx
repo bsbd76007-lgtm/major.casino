@@ -28,6 +28,7 @@ export default function MinesPage() {
   const [hitTile, setHitTile] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<'bust' | 'cashout' | null>(null);
   const [cashedOut, setCashedOut] = useState<string | null>(null);
+  const cashoutOpen = revealed.length >= MINES.minCashoutReveals;
   const [error, setError] = useState<string | null>(null);
 
   const { busy, begin, settle, bet } = useGameRound('MINES', {
@@ -166,6 +167,14 @@ export default function MinesPage() {
             </div>
           </div>
 
+          {active && !cashoutOpen && (
+            <p className="game__banner">
+              {t('game.minesCashoutAfter', {
+                count: MINES.minCashoutReveals - revealed.length,
+              })}
+            </p>
+          )}
+
           {error && (
             <p className="game__banner" role="alert">
               {error}
@@ -177,7 +186,7 @@ export default function MinesPage() {
             onAmountChange={setAmount}
             balance={balance.balance}
             currency={balance.currency}
-            canCashout={active && revealed.length > 0}
+            canCashout={active}
             cashoutAmount={potentialPayout}
             cashoutMultiplier={multiplier}
             onBet={() => {
@@ -192,7 +201,7 @@ export default function MinesPage() {
               begin();
               send('CASHOUT', 'MINES');
             }}
-            disabled={active && revealed.length === 0}
+            disabled={active && !cashoutOpen}
             busy={busy}
             betLabel={active ? t('game.roundInProgress') : t('game.startRound')}
           />

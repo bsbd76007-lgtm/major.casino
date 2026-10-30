@@ -33,6 +33,7 @@ const LANDED_FLASH_MS = 700;
 const PEG_R = 3;
 const BALL_R = 6;
 const SLOT_H = 36;
+const MIN_SLOT_FONT = 8;
 
 export function bucketOf(drop: PlinkoDrop): number {
   if (typeof drop.bucket === 'number') return drop.bucket;
@@ -127,15 +128,22 @@ export function PlinkoCanvas({
           ctx.stroke();
 
           ctx.fillStyle = flash > 0.35 ? '#141419' : multiplier < 2 ? BOARD.muted : colour;
-          ctx.font = `800 ${Math.max(11, Math.min(17, slotW * 0.42))}px ${FONT.num}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(
-            multiplier >= 100 ? `${Math.round(multiplier)}x` : `${multiplier}x`,
-            x + slotW / 2,
-            y + SLOT_H / 2,
-            slotW - 6
-          );
+          // Shrink the face to fit rather than passing fillText a maxWidth,
+          // which squashes the glyphs horizontally on the narrow 16-row slots.
+          const avail = slotW - 4;
+          let label = `${slotLabel(multiplier)}x`;
+          let size = Math.min(17, slotW * 0.42);
+          ctx.font = `800 ${size}px ${FONT.num}`;
+          let measured = ctx.measureText(label).width;
+          if (measured > avail) {
+            size = Math.max(MIN_SLOT_FONT, (size * avail) / measured);
+            ctx.font = `800 ${size}px ${FONT.num}`;
+            measured = ctx.measureText(label).width;
+            if (measured > avail) label = slotLabel(multiplier);
+          }
+          ctx.fillText(label, x + slotW / 2, y + SLOT_H / 2);
         }
 
         for (const drop of drops) {
@@ -244,6 +252,12 @@ function roundedRect(
   ctx.arcTo(x, y + h, x, y, radius);
   ctx.arcTo(x, y, x + w, y, radius);
   ctx.closePath();
+}
+
+function slotLabel(m: number): string {
+  if (m >= 100) return String(Math.round(m));
+  if (m >= 10) return String(Number(m.toFixed(1)));
+  return String(Number(m.toFixed(2)));
 }
 
 export default PlinkoCanvas;

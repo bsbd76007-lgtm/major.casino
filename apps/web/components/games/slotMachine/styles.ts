@@ -10,31 +10,50 @@ export const CSS = `
 }
 
 .slot__cabinet { position: relative; width: 100%; max-width: 760px; min-width: 0;
-  padding: 12px; box-sizing: border-box; border-radius: var(--mj-r-lg);
-  background: #141e28;
-  border: 1px solid #253243;
-  box-shadow: 0 30px 60px -20px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06); }
+  padding: 14px 16px 16px; box-sizing: border-box; border-radius: 20px;
+  background: #0d1016;
+  border: 1px solid var(--mj-gold-deep);
+  box-shadow:
+    inset 0 0 0 4px #0d1016,
+    inset 0 0 0 5px rgba(224,176,85,.35),
+    0 32px 64px -24px rgba(0,0,0,.85),
+    0 0 0 1px rgba(0,0,0,.6); }
+
+/* Marquee bulbs: flat discs that chase in three phases, and flash together on a win. */
+.slot__bulbs { display: flex; justify-content: space-between; gap: 4px;
+  margin: 0 4px 12px; }
+.slot__bulbs i { width: 6px; height: 6px; border-radius: 50%; background: #4a3a1c;
+  animation: slot-bulb 0.6s steps(1, end) infinite; }
+@keyframes slot-bulb { 0%, 66% { background: #4a3a1c; box-shadow: none; }
+  33% { background: var(--mj-gold-soft); box-shadow: 0 0 8px rgba(240,203,133,.8); } }
+.slot__cabinet--win .slot__bulbs i { animation: slot-bulb-win 0.32s steps(1, end) infinite;
+  animation-delay: 0s !important; }
+@keyframes slot-bulb-win { 0% { background: var(--mj-gold-soft); box-shadow: 0 0 10px rgba(240,203,133,.9); }
+  50% { background: #4a3a1c; box-shadow: none; } }
 
 .slot__marquee { display: flex; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 14px; padding: 0 4px; }
-.slot__title { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--mj-gold); }
+.slot__title { margin: 0; font-family: var(--mj-display); font-size: 17px; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--mj-gold);
+  text-shadow: 0 0 18px rgba(224,176,85,.35); }
 .slot__meta { display: flex; gap: 8px; }
-.slot__chip { padding: 4px 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--mj-muted); background: rgba(148,163,184,.12);
-  border: 1px solid rgba(148,163,184,.2); border-radius: var(--mj-r);
+.slot__chip { padding: 4px 10px; font-family: var(--mj-num); font-size: 11px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--mj-muted);
+  background: #151a22; border: 1px solid rgba(224,176,85,.22); border-radius: 999px;
   font-variant-numeric: tabular-nums; }
-.slot__chip--win { color: var(--mj-bg); background: var(--mj-accent); border-color: var(--mj-accent); }
+.slot__chip--win { color: #141419; background: var(--mj-gold); border-color: var(--mj-gold); }
 
 .slot__screen { position: relative; width: 100%; aspect-ratio: 5 / 3;
-  border-radius: var(--mj-r-lg); overflow: hidden; background: #070b11;
-  border: 3px solid #2c3a4c;
-  box-shadow: inset 0 0 44px rgba(0,0,0,.85); }
+  border-radius: 14px; overflow: hidden; background: #06080c;
+  border: 2px solid var(--mj-gold-deep);
+  box-shadow: 0 0 0 4px #07090d, 0 0 0 5px rgba(224,176,85,.28),
+    inset 0 0 40px rgba(0,0,0,.9); }
 .slot__canvas { display: block; width: 100%; height: 100%; }
 
 .slot__flash { position: absolute; inset: auto 0 0 0; padding: 10px;
-  text-align: center; font-size: 15px; font-weight: 900; letter-spacing: .04em;
-  color: var(--mj-bg); background: rgba(250,204,21,.94);
+  text-align: center; font-family: var(--mj-display); font-size: 15px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: #141419; background: var(--mj-gold); border-top: 1px solid var(--mj-gold-soft);
   pointer-events: none; animation: slot-flash-in .35s ease both; }
 @keyframes slot-flash-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -69,14 +88,14 @@ export const CSS = `
 .slot__mod:disabled { opacity: .45; cursor: not-allowed; }
 
 .slot__spin { position: relative; width: 100%; padding: 12px; overflow: hidden;
-  font-family: inherit; font-size: 18px; font-weight: 900; letter-spacing: .12em;
+  font-family: var(--mj-display); font-size: 17px; font-weight: 800; letter-spacing: .16em;
   text-transform: uppercase; color: var(--mj-on-accent);
   background: var(--mj-accent-deep); border: none;
   border-radius: var(--mj-r-lg); cursor: pointer;
-  box-shadow: 0 12px 24px -6px rgba(34,197,94,.5);
+  box-shadow: 0 12px 24px -8px rgba(31,87,214,.6), inset 0 1px 0 rgba(255,255,255,.16);
   transition: background var(--mj-t), box-shadow var(--mj-t), transform var(--mj-t); }
 .slot__spin:hover:not(:disabled) { background: var(--mj-accent-mid);
-  box-shadow: 0 16px 30px -6px rgba(34,197,94,.7); }
+  box-shadow: 0 16px 30px -8px rgba(31,87,214,.75), inset 0 1px 0 rgba(255,255,255,.16); }
 .slot__spin:active:not(:disabled) { transform: translateY(2px); }
 .slot__spin:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .slot__spin:disabled { color: var(--mj-muted);
@@ -90,37 +109,43 @@ export const CSS = `
   cursor: pointer; }
 .slot__toggle:hover { color: #fff; background: var(--mj-line); }
 .slot__toggle:focus-visible { outline: none; box-shadow: var(--mj-ring); }
-.slot__toggle[aria-pressed="true"] { color: var(--mj-bg); background: var(--mj-accent); border-color: var(--mj-accent); }
+.slot__toggle[aria-pressed="true"] { color: var(--mj-on-accent); background: var(--mj-accent-deep); border-color: var(--mj-accent-deep); }
 
 .slot__error { display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: 0; padding: 10px; font-size: 12px; font-weight: 700; text-align: left;
   color: #d69199; background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.4);
   border-radius: var(--mj-r-lg); }
 .slot__deposit { flex: 0 0 auto; padding: 6px 8px; font-family: inherit; font-size: 11px;
-  font-weight: 800; letter-spacing: .04em; color: var(--mj-bg); background: var(--mj-accent); border: 0;
+  font-weight: 800; letter-spacing: .04em; color: var(--mj-on-accent); background: var(--mj-accent-deep); border: 0;
   border-radius: var(--mj-r); cursor: pointer; }
-.slot__deposit:hover { filter: brightness(1.08); }
+.slot__deposit:hover { background: var(--mj-accent-mid); }
 .slot__deposit:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 
 .slot__lines { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0;
   list-style: none; }
 .slot__line { display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 8px 10px; font-size: 12px; font-weight: 700; border-radius: var(--mj-r);
-  background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.28); }
-.slot__line-name { display: flex; align-items: center; gap: 8px; color: #fde68a; }
+  background: rgba(224,176,85,.08); border: 1px solid rgba(224,176,85,.3); }
+.slot__line-name { display: flex; align-items: center; gap: 8px; color: var(--mj-gold-soft); }
 .slot__swatch { width: 10px; height: 10px; border-radius: var(--mj-r-sm); }
-.slot__line-pay { color: var(--mj-accent); font-variant-numeric: tabular-nums; }
+.slot__line-pay { color: var(--mj-gold); font-family: var(--mj-num); font-variant-numeric: tabular-nums; }
 
-.slot__paytable { border-top: 1px solid #1e293b; padding-top: 14px; }
+.slot__paytable { border-top: 1px solid rgba(224,176,85,.18); padding-top: 14px; }
 .slot__paytable-grid { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 10px;
   font-size: 11px; font-variant-numeric: tabular-nums; }
 .slot__paytable-head { font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
   color: var(--mj-dim); }
 .slot__paytable-sym { display: flex; align-items: center; gap: 6px; color: var(--mj-muted);
   font-weight: 700; }
-.slot__paytable-val { text-align: right; color: var(--mj-muted); }
+.slot__paytable-val { text-align: right; color: var(--mj-muted); font-family: var(--mj-num); }
 .slot__foot { margin: 0; font-size: 10px; line-height: 1.5; color: var(--mj-line-2); }
+@media (prefers-reduced-motion: reduce) {
+  .slot__bulbs i, .slot__cabinet--win .slot__bulbs i { animation: none; background: #6b5427; }
+}
 @media (max-width: 1023px) {
+  .slot__cabinet { padding: 12px; }
+  .slot__bulbs { margin-bottom: 8px; }
+  .slot__bulbs i:nth-child(even) { display: none; }
   .slot { gap: 10px; padding: 0; }
   .slot__panel { gap: 12px; padding: 12px; }
   .slot__spin { order: -2; min-height: 56px; }

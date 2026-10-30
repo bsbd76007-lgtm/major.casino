@@ -56,6 +56,8 @@ const FALLBACK_COPY: Record<string, string> = {
   invalid_google_token: 'Google sign-in could not be verified. Please try again.',
   google_account_mismatch: 'This email is linked to a different Google account.',
   google_unavailable: 'Google sign-in is not available right now.',
+  invalid_telegram_login: 'Telegram sign-in could not be verified. Please try again.',
+  telegram_unavailable: 'Telegram sign-in is not available right now.',
   account_deleted: 'This account has been deleted.',
 };
 
@@ -126,6 +128,24 @@ export async function signInWithGoogle(
     token: typeof body.token === 'string' ? '(session token received)' : undefined,
     challenge: typeof body.challenge === 'string' ? '(2fa challenge received)' : undefined,
   });
+
+  const totp = response.ok ? totpChallengeOf(body) : null;
+  if (totp) throw new TotpRequiredError(totp);
+
+  const parsed = body as AuthResponse;
+  if (!response.ok || !parsed.token || !parsed.user) {
+    throw new AuthError(messageFor(body, response.status));
+  }
+
+  await establishSession(parsed.token);
+  return parsed.user;
+}
+
+export async function signInWithTelegram(
+  data: Record<string, string | number>,
+  ref?: string | null
+): Promise<AuthedUser> {
+  const { response, body } = await postJson('/api/auth/telegram', data, ref);
 
   const totp = response.ok ? totpChallengeOf(body) : null;
   if (totp) throw new TotpRequiredError(totp);

@@ -119,40 +119,9 @@ html[data-theme='dim'] {
   --mj-dim: #767681;
 }
 
-html[data-theme='light'] {
-  --mj-bg: #f4f6f9;
-  --mj-panel: #ffffff;
-  --mj-panel-2: #eef1f5;
-  --mj-sunken: #e9edf3;
-  --mj-line: #d8dee7;
-  --mj-line-2: #b6c0cd;
-  --mj-hover: #e7ebf1;
-  --mj-hover-2: #dbe1ea;
-  --mj-header: rgba(255, 255, 255, .92);
-  --mj-text: #10161d;
-  --mj-muted: #55616f;
-  --mj-dim: #76828f;
-  --mj-accent: #1d4ed8;
-  --mj-accent-mid: #1d4ed8;
-  --mj-accent-deep: #1a3fa8;
-  --mj-gold: #b47a06;
-  --mj-gold-soft: #d59a1e;
-  --mj-gold-deep: #8f5f05;
-  --mj-red: #b3444f;
-  --mj-pos: #2f6b52;
-  --mj-pos-soft: #2a5f49;
-
-  --mj-bevel: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(0, 0, 0, .09);
-  --mj-glow-accent: 0 0 14px rgba(29, 78, 216, .18);
-  --mj-glow-gold: 0 0 14px rgba(180, 122, 6, .22);
-  --mj-hairline: rgba(0, 0, 0, .12);
-  --mj-input-inset: inset 0 2px 4px rgba(0, 0, 0, .08);
-}
-
 * { box-sizing: border-box; }
 
 :root, html[data-theme='dark'], html[data-theme='dim'] { color-scheme: dark; }
-html[data-theme='light'] { color-scheme: light; }
 
 html, body {
   margin: 0;
@@ -1348,11 +1317,6 @@ h1, h2, h3, h4 {
   outline: none;
   animation: wal-rise .14s ease-out;
 }
-html[data-theme='light'] .wal__panel {
-  background: var(--mj-panel);
-  border-color: var(--mj-line);
-  color: var(--mj-text);
-}
 @keyframes wal-fade { from { opacity: 0; } }
 @keyframes wal-rise { from { opacity: 0; transform: translateY(8px); } }
 
@@ -1392,10 +1356,6 @@ html[data-theme='light'] .wal__panel {
   border: 1px solid var(--mj-line);
   border-radius: var(--mj-r-lg);
 }
-html[data-theme='light'] .wal__tabs {
-  background: var(--mj-panel-2);
-  border-color: var(--mj-line);
-}
 .wal__tab {
   padding: 4px 6px;
   font-size: 13px;
@@ -1413,7 +1373,6 @@ html[data-theme='light'] .wal__tabs {
   background: var(--mj-accent-deep);
   box-shadow: var(--mj-glow-accent);
 }
-html[data-theme='light'] .wal__tab--on { color: #fff; background: var(--mj-accent-deep); }
 .wal__tab:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(59, 124, 255, .25);
@@ -1435,7 +1394,6 @@ html[data-theme='light'] .wal__tab--on { color: #fff; background: var(--mj-accen
   text-transform: uppercase;
   color: var(--mj-muted);
 }
-html[data-theme='light'] .wal__label { color: var(--mj-dim); }
 
 .wal__input {
   width: 100%;
@@ -1453,10 +1411,6 @@ html[data-theme='light'] .wal__label { color: var(--mj-dim); }
   outline: none;
   border-color: var(--mj-accent);
   box-shadow: 0 0 0 3px rgba(59, 124, 255, .22);
-}
-html[data-theme='light'] .wal__input {
-  background: var(--mj-panel-2);
-  border-color: var(--mj-line);
 }
 .wal__input:focus-visible {
   outline: none;
@@ -2040,6 +1994,9 @@ html[data-theme='light'] .wal__input {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+@media (hover: none), (max-width: 640px) {
+  .tile__demo { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tile:hover { transform: none; }
@@ -2811,10 +2768,6 @@ html[data-theme='light'] .wal__input {
   filter: invert(1) grayscale(1) contrast(1.6);
   mix-blend-mode: screen;
 }
-html[data-theme='light'] .brandmark {
-  filter: none;
-  mix-blend-mode: normal;
-}
 
 .rail__brand {
   display: flex;
@@ -3536,11 +3489,6 @@ html[data-theme='dim'] {
   --neu-dark: rgba(6, 8, 12, .5);
   --neu-light: rgba(255, 255, 255, .07);
 }
-html[data-theme='light'] {
-  --neu-surface: #e4e8ef;
-  --neu-dark: rgba(150, 163, 186, .6);
-  --neu-light: rgba(255, 255, 255, .95);
-}
 :root {
   --neu-raised: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
   --neu-raised-sm: 3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light);
@@ -3724,12 +3672,6 @@ html[data-theme='dim'] .auth {
   --nm-lo: rgba(0, 0, 0, .5);
   --nm-press: rgba(0, 0, 0, .32);
 }
-html[data-theme='light'] .auth {
-  --nm-base: #e5e9f0;
-  --nm-hi: rgba(255, 255, 255, .95);
-  --nm-lo: rgba(158, 172, 194, .62);
-  --nm-press: rgba(17, 37, 92, .28);
-}
 .auth {
   --nm-raised: 14px 14px 32px var(--nm-lo), -14px -14px 32px var(--nm-hi);
   --nm-raised-sm: 5px 5px 12px var(--nm-lo), -5px -5px 12px var(--nm-hi);
@@ -3851,6 +3793,7 @@ html[data-theme='light'] .auth {
   box-shadow: var(--nm-engrave);
 }
 .auth .auth__google { margin-top: 24px; }
+.auth .auth__telegram { margin-top: 10px; }
 
 .auth__gbtn {
   display: flex;

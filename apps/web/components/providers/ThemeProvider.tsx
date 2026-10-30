@@ -11,9 +11,9 @@ import {
   type ReactNode,
 } from 'react';
 
-export type Theme = 'dark' | 'dim' | 'light';
+export type Theme = 'dark' | 'dim';
 
-export const THEMES: readonly Theme[] = ['dark', 'dim', 'light'] as const;
+export const THEMES: readonly Theme[] = ['dark', 'dim'] as const;
 
 export const DEFAULT_THEME: Theme = 'dark';
 
@@ -23,7 +23,7 @@ function isTheme(value: unknown): value is Theme {
   return THEMES.includes(value as Theme);
 }
 
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='dark'&&t!=='dim'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'${DEFAULT_THEME}';}var e=document.documentElement;e.dataset.theme=t;e.classList.remove('dark','dim','light');e.classList.add(t);}catch(_){}})();`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='dark'&&t!=='dim'){t='${DEFAULT_THEME}';}var e=document.documentElement;e.dataset.theme=t;e.classList.remove('dark','dim','light');e.classList.add(t);}catch(_){}})();`;
 
 export interface ThemeContextValue {
   theme: Theme;

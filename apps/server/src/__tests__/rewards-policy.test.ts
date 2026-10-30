@@ -95,13 +95,14 @@ describe('free money', () => {
 });
 
 describe('VIP ladder', () => {
-  it('tops out at $250,000, each step harder than the last, and pays at most 7%', () => {
-    expect(tierFor(new Prisma.Decimal(499)).name).toBe('Unranked');
-    expect(tierFor(new Prisma.Decimal(500)).name).toBe('Iron');
-    expect(tierFor(new Prisma.Decimal(2_500)).name).toBe('Bronze');
-    expect(tierFor(new Prisma.Decimal(50_000)).name).toBe('Diamond');
-    expect(tierFor(new Prisma.Decimal(250_000)).name).toBe('Legend');
-    expect(Number(VIP_TIERS[VIP_TIERS.length - 1].threshold)).toBe(250_000);
+  it('tops out at $375,000, each step harder than the last, and pays at most 7%', () => {
+    expect(tierFor(new Prisma.Decimal(749)).name).toBe('Unranked');
+    expect(tierFor(new Prisma.Decimal(750)).name).toBe('Iron');
+    expect(tierFor(new Prisma.Decimal(3_750)).name).toBe('Bronze');
+    expect(tierFor(new Prisma.Decimal(75_000)).name).toBe('Diamond');
+    expect(tierFor(new Prisma.Decimal(374_999)).name).toBe('Elite');
+    expect(tierFor(new Prisma.Decimal(375_000)).name).toBe('Legend');
+    expect(Number(VIP_TIERS[VIP_TIERS.length - 1].threshold)).toBe(375_000);
     const gaps = VIP_TIERS.slice(1).map((t, i) => Number(t.threshold) - Number(VIP_TIERS[i].threshold));
     for (let i = 1; i < gaps.length; i += 1) expect(gaps[i]).toBeGreaterThan(gaps[i - 1]);
     expect(Math.max(...VIP_TIERS.map((t) => t.rakeback))).toBe(0.07);

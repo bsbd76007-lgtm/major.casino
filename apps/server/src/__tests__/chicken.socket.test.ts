@@ -65,6 +65,18 @@ describe('chicken over the socket', () => {
     p.ws.close();
   });
 
+  it('refuses every mode but medium without taking the stake', async () => {
+    const userId = await seedPlayer();
+    const p = await connect(userId);
+    for (const mode of ['low', 'high', 'extreme', 'hardcore']) {
+      p.send('BET', { amount: '10.00', currency: 'USD', params: { mode } });
+      const err = await p.next(isError);
+      expect(err.data.code, mode).toBe('BAD_PARAMS');
+    }
+    expect(await getBalance(userId)).toBe('100');
+    p.ws.close();
+  });
+
   it('plays rounds to the seed: busts pay nothing, cashouts pay the ladder', async () => {
     const userId = await seedPlayer('1000');
     const p = await connect(userId);

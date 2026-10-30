@@ -19,6 +19,7 @@ import {
   DEFAULT_DESTINATION,
   requestRegistrationCode,
   signInWithGoogle,
+  signInWithTelegram,
   TotpRequiredError,
   type CodeChallenge,
 } from '@/app/(auth)/authClient';
@@ -40,7 +41,8 @@ const MIN_PASSWORD = PASSWORD_POLICY.minLength;
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { PasswordInput } from '@/components/auth/PasswordInput';
-import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { GOOGLE_CLIENT_ID, GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { TelegramSignInButton } from '@/components/auth/TelegramSignInButton';
 import { showToast } from '@/lib/toast';
 
 function RegisterForm() {
@@ -170,6 +172,21 @@ function RegisterForm() {
     } catch (err) {
       if (err instanceof TotpRequiredError) reportGoogleError(t('auth.googleUseSignIn'));
       else reportGoogleError(err instanceof AuthError ? err.message : t('auth.googleFailed'));
+      setBusy(false);
+    }
+  };
+
+  const submitTelegram = async (data: Record<string, string | number>) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithTelegram(data, ref);
+      router.replace(DEFAULT_DESTINATION);
+      router.refresh();
+    } catch (err) {
+      if (err instanceof TotpRequiredError) reportGoogleError(t('auth.telegramUseSignIn'));
+      else reportGoogleError(err instanceof AuthError ? err.message : t('auth.telegramFailed'));
       setBusy(false);
     }
   };
@@ -346,6 +363,14 @@ function RegisterForm() {
         disabled={busy}
         onCode={(code, redirectUri) => void submitGoogle(code, redirectUri)}
         onError={(message) => reportGoogleError(message ?? t('auth.googleFailed'))}
+      />
+
+      <TelegramSignInButton
+        text="signup_with"
+        disabled={busy}
+        withDivider={!GOOGLE_CLIENT_ID}
+        onAuth={(data) => void submitTelegram(data)}
+        onError={(message) => reportGoogleError(message ?? t('auth.telegramFailed'))}
       />
 
       <p className="auth__alt">

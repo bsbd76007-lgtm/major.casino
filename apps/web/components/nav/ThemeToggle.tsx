@@ -27,23 +27,6 @@ function EclipseIcon() {
   );
 }
 
-function SunIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4.4" fill="currentColor" />
-      <g
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        fill="none"
-      >
-        <path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3" />
-        <path d="M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" />
-      </g>
-    </svg>
-  );
-}
-
 const OPTIONS: readonly {
   theme: Theme;
   key: string;
@@ -51,7 +34,6 @@ const OPTIONS: readonly {
 }[] = [
   { theme: 'dark', key: 'header.themeDark', Icon: MoonIcon },
   { theme: 'dim', key: 'header.themeDim', Icon: EclipseIcon },
-  { theme: 'light', key: 'header.themeLight', Icon: SunIcon },
 ] as const;
 
 export function ThemeToggle() {

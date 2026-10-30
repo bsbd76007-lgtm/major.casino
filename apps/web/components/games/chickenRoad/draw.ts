@@ -374,7 +374,7 @@ export function drawCoverLabels(
   radius: number,
   state: CoverState,
   multiplier: string,
-  chance: string,
+  amount: string,
   locked = false
 ) {
   if (state === 'stand') return;
@@ -403,9 +403,9 @@ export function drawCoverLabels(
   const small = big * 0.62;
   ctx.font = `800 ${small}px ui-sans-serif, system-ui, sans-serif`;
   ctx.lineWidth = Math.max(2, small * 0.24);
-  ctx.strokeText(chance, c.x, c.y + big * 0.62);
+  ctx.strokeText(amount, c.x, c.y + big * 0.62);
   ctx.fillStyle = 'rgba(226,232,240,.9)';
-  ctx.fillText(chance, c.x, c.y + big * 0.62);
+  ctx.fillText(amount, c.x, c.y + big * 0.62);
   ctx.restore();
 }
 

@@ -38,6 +38,12 @@ import {
   verifyGoogleAccessToken,
   verifyGoogleIdToken,
 } from '../services/googleAuth.service';
+import {
+  placeholderEmailFor,
+  telegramBotId,
+  telegramSignInEnabled,
+  verifyTelegramLogin,
+} from '../services/telegramAuth.service';
 
 const ARGON2_OPTS: argon2.Options = {
   type: argon2.argon2id,
@@ -723,6 +729,126 @@ export function registerAuthRoutes(app: FastifyInstance) {
       }
 
       req.log.info({ userId: account.id, created }, 'sign-in via google');
+
+      return reply.code(created ? 201 : 200).send({
+        token: signToken(account.id, account.role, account.tokenVersion),
+        created,
+        user: {
+          id: account.id,
+          email: account.email,
+          role: account.role,
+          frozen: account.frozen,
+          createdAt: account.createdAt,
+        },
+      });
+    }
+  );
+
+  app.get('/api/auth/telegram/config', async (_req, reply) => {
+    const botId = telegramBotId();
+    return reply.send({ enabled: botId !== null, botId });
+  });
+
+  app.post<{ Body: Record<string, unknown>; Querystring: RegisterQuery }>(
+    '/api/auth/telegram',
+    async (req, reply) => {
+      if (!telegramSignInEnabled()) {
+        return reply.code(503).send({
+          error: 'telegram_unavailable',
+          message: 'Telegram sign-in is not configured on this server.',
+        });
+      }
+
+      if (throttled(req.ip, 'telegram')) {
+        return reply.code(429).send({
+          error: 'too_many_requests',
+          message: 'Too many sign-in attempts. Please wait a few minutes and try again.',
+        });
+      }
+
+      const identity = verifyTelegramLogin(
+        typeof req.body === 'object' && req.body !== null ? req.body : {}
+      );
+      if (!identity) {
+        req.log.warn({ ip: req.ip }, 'telegram sign-in rejected — bad signature or stale payload');
+        return reply.code(401).send({
+          error: 'invalid_telegram_login',
+          message: 'Telegram sign-in could not be verified. Please try again.',
+        });
+      }
+
+      const select = {
+        id: true,
+        email: true,
+        role: true,
+        frozen: true,
+        createdAt: true,
+        tokenVersion: true,
+        totpEnabled: true,
+        deletedAt: true,
+      } as const;
+
+      let created = false;
+      let account = await prisma.user.findUnique({
+        where: { telegramId: identity.telegramId },
+        select,
+      });
+
+      if (!account) {
+        const referredById = await resolveReferrer(req, req.query?.ref);
+        try {
+          account = await prisma.$transaction(async (tx) => {
+            const user = await tx.user.create({
+              data: {
+                email: placeholderEmailFor(identity.telegramId),
+                telegramId: identity.telegramId,
+                telegramUsername: identity.username,
+                telegramLinkedAt: new Date(),
+                role: Role.USER,
+                referredById,
+              },
+              select,
+            });
+            await tx.wallet.create({ data: { userId: user.id, currency: 'USD' } });
+            return user;
+          });
+          created = true;
+          req.log.info({ userId: account.id, referredById }, 'account registered with telegram');
+        } catch (err) {
+          if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) {
+            throw err;
+          }
+          account = await prisma.user.findUnique({
+            where: { telegramId: identity.telegramId },
+            select,
+          });
+          if (!account) throw err;
+        }
+      } else if (identity.username) {
+        await prisma.user.update({
+          where: { id: account.id },
+          data: { telegramUsername: identity.username },
+        });
+      }
+
+      if (account.deletedAt) {
+        return reply.code(403).send({
+          error: 'account_deleted',
+          message: 'This account has been deleted.',
+        });
+      }
+
+      clearThrottle(req.ip, 'telegram');
+
+      if (needsAuthenticator(account)) {
+        req.log.info({ userId: account.id }, 'telegram accepted — authenticator code required');
+        return reply.send({
+          requiresTotp: true,
+          challenge: signChallenge(account.id, account.tokenVersion),
+        });
+      }
+
+      req.log.info({ userId: account.id, created }, 'sign-in via telegram');
 
       return reply.code(created ? 201 : 200).send({
         token: signToken(account.id, account.role, account.tokenVersion),

@@ -44,6 +44,7 @@ import {
 } from './slotMachine/choreography';
 import {
   NEON,
+  SLOT_FONT,
   SYMBOL_COLOURS,
   drawSymbol,
   easeOutBack,
@@ -58,6 +59,8 @@ export type { SlotSounds, SlotSpinResponse } from './slotMachine/choreography';
 type Phase = 'IDLE' | 'SPINNING' | 'RESULT';
 
 const INSUFFICIENT = 'Not enough balance for this bet';
+
+const MARQUEE_BULBS = 24;
 
 export interface SlotMachineProps {
   sounds?: Partial<SlotSounds>;
@@ -268,7 +271,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       }
     }
 
-    ctx.fillStyle = '#070b11';
+    ctx.fillStyle = '#06080c';
     ctx.fillRect(0, 0, width, height);
 
     const winning = new Set(
@@ -279,8 +282,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       const reel = reelsRef.current[reelIndex];
       const x = reelIndex * cellW;
 
-      ctx.fillStyle = reelIndex % 2 === 0 ? '#0d141c' : '#101922';
-      ctx.fillRect(x, 0, cellW, height);
+      const inset = Math.max(2, cellW * 0.02);
+      ctx.fillStyle = '#0f131b';
+      ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
 
       const fractional = reel.offset - Math.floor(reel.offset);
       const base = Math.floor(reel.offset);
@@ -319,8 +323,23 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       }
       ctx.restore();
 
-      ctx.fillStyle = 'rgba(148,163,184,.14)';
-      ctx.fillRect(x + cellW - 1, 0, 1, height);
+      // Curved-glass read without a gradient: stepped flat bands darken the
+      // top and bottom of each reel, as if the drum turns away from the eye.
+      for (const [depth, shade] of [
+        [0.16, 'rgba(0,0,0,.28)'],
+        [0.08, 'rgba(0,0,0,.3)'],
+      ] as const) {
+        ctx.fillStyle = shade;
+        ctx.fillRect(x + inset, 0, cellW - inset * 2, height * depth);
+        ctx.fillRect(x + inset, height * (1 - depth), cellW - inset * 2, height * depth);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.035)';
+      ctx.fillRect(x + inset, height * 0.16, cellW - inset * 2, height * 0.04);
+
+      if (reelIndex > 0) {
+        ctx.fillStyle = 'rgba(224,176,85,.32)';
+        ctx.fillRect(x - 0.5, 0, 1, height);
+      }
     }
 
     if (winCellsRef.current.length && resolvedAtRef.current !== null) {
@@ -367,7 +386,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         ctx.globalAlpha = 0.9;
         ctx.shadowBlur = 0;
         ctx.fillStyle = colour;
-        ctx.font = `900 ${Math.max(10, cellH * 0.14)}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.font = `800 ${Math.max(10, cellH * 0.14)}px ${SLOT_FONT.num}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(`${line.lineIndex + 1}`, cellW * 0.03, (rows[0] + 0.5) * cellH - i * 2);
@@ -375,7 +394,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       });
     }
 
-    ctx.strokeStyle = 'rgba(148,163,184,.1)';
+    ctx.strokeStyle = 'rgba(224,176,85,.08)';
     ctx.lineWidth = 1;
     for (let row = 1; row < SLOTS_ROWS; row += 1) {
       ctx.beginPath();
@@ -392,7 +411,12 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
   return (
     <div className="slot neu">
-      <div className="slot__cabinet">
+      <div className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}`}>
+        <div className="slot__bulbs" aria-hidden="true">
+          {Array.from({ length: MARQUEE_BULBS }, (_, i) => (
+            <i key={i} style={{ animationDelay: `${(i % 3) * 0.2}s` }} />
+          ))}
+        </div>
         <div className="slot__marquee">
           <h2 className="slot__title">{t('gameUi.slotsTitle')}</h2>
           <div className="slot__meta">
@@ -554,7 +578,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
                 <span className="slot__paytable-sym">
                   <span
                     className="slot__swatch"
-                    style={{ background: SYMBOL_COLOURS[symbol].body }}
+                    style={{ background: symbol === 'BAR' ? SYMBOL_COLOURS.BAR.edge : SYMBOL_COLOURS[symbol].body }}
                   />
                   {symbol}
                 </span>

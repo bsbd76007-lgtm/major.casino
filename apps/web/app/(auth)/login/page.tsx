@@ -9,6 +9,7 @@ import {
   AuthError,
   safeDestination,
   signInWithGoogle,
+  signInWithTelegram,
   submitPassword,
   TotpRequiredError,
   verifyLoginCode,
@@ -39,7 +40,8 @@ const REDIRECT_COPY: Record<string, string> = {
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { PasswordInput } from '@/components/auth/PasswordInput';
-import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { GOOGLE_CLIENT_ID, GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { TelegramSignInButton } from '@/components/auth/TelegramSignInButton';
 import { showToast } from '@/lib/toast';
 
 function LoginForm() {
@@ -189,6 +191,20 @@ function LoginForm() {
     } catch (err) {
       if (err instanceof TotpRequiredError) setTotpChallenge(err.challenge);
       else reportGoogleError(err instanceof AuthError ? err.message : t('auth.googleFailed'));
+      setBusy(false);
+    }
+  };
+
+  const submitTelegram = async (data: Record<string, string | number>) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const user = await signInWithTelegram(data);
+      window.location.replace(destinationFor(user));
+    } catch (err) {
+      if (err instanceof TotpRequiredError) setTotpChallenge(err.challenge);
+      else reportGoogleError(err instanceof AuthError ? err.message : t('auth.telegramFailed'));
       setBusy(false);
     }
   };
@@ -403,6 +419,14 @@ function LoginForm() {
         disabled={busy}
         onCode={(code, redirectUri) => void submitGoogle(code, redirectUri)}
         onError={(message) => reportGoogleError(message ?? t('auth.googleFailed'))}
+      />
+
+      <TelegramSignInButton
+        text="signin_with"
+        disabled={busy}
+        withDivider={!GOOGLE_CLIENT_ID}
+        onAuth={(data) => void submitTelegram(data)}
+        onError={(message) => reportGoogleError(message ?? t('auth.telegramFailed'))}
       />
 
       <p className="auth__alt">

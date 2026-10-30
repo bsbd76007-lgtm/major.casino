@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   CrashCanvas,
@@ -12,9 +12,11 @@ import { BetControls } from '@/components/games/BetControls';
 import { GameShell } from '@/components/games/GameShell';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { useGameRound } from '@/hooks/useGameRound';
+import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
 
-const AFTER_FLIGHT_MAX_SECONDS = 6;
+// How far the local clock may run past the last server tick before it waits
+// for the next one — a stalled socket must not fly the rocket past a bust.
+const MAX_LEAD_SECONDS = 0.25;
 
 export default function CrashPage() {
   const { socket, balance, send, crashRounds } = useGameSocket();
@@ -27,7 +29,15 @@ export default function CrashPage() {
   const [crashPoint, setCrashPoint] = useState<number | null>(null);
   const [cashedOutAt, setCashedOutAt] = useState<number | null>(null);
   const [hasBet, setHasBet] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [afterFlight, setAfterFlight] = useState<{ from: number; to: number } | null>(null);
+
+  // One clock drives both the live flight and the post-cashout flight, so the
+  // rocket keeps the same speed and frame rate either side of a cashout.
+  // `anchorRef` is the local performance.now() at which the round hit 1.00×,
+  // taken from the least-delayed tick so the display never steps backwards.
+  const anchorRef = useRef<number | null>(null);
+  const lastTickRef = useRef<{ at: number; seconds: number } | null>(null);
 
   const { busy, begin, settle, bet } = useGameRound('CRASH', {
     on: {
@@ -37,10 +47,18 @@ export default function CrashPage() {
         setCrashPoint(null);
         setCashedOutAt(null);
         setAfterFlight(null);
+        anchorRef.current = performance.now();
+        lastTickRef.current = { at: performance.now(), seconds: 0 };
         settle();
       },
       CRASH_TICK: (data) => {
-        if (typeof data.multiplier === 'number') setMultiplier(data.multiplier);
+        if (typeof data.multiplier !== 'number') return;
+        const now = performance.now();
+        const seconds = elapsedSecondsFor(data.multiplier);
+        const anchor = now - seconds * 1000;
+        anchorRef.current =
+          anchorRef.current === null ? anchor : Math.min(anchorRef.current, anchor);
+        lastTickRef.current = { at: now, seconds };
       },
       CRASH_ROUND_END: (data) => {
         setHasBet(false);
@@ -50,10 +68,14 @@ export default function CrashPage() {
           setPhase('CASHED_OUT');
           if (typeof data.multiplier === 'number') {
             setCashedOutAt(data.multiplier);
-            setMultiplier(data.multiplier);
+            const flyingOn =
+              typeof data.crashPoint === 'number' && data.crashPoint > data.multiplier;
+            // While the rocket flies on, the shared clock keeps the display;
+            // snapping to the server's cashout value would step it backwards.
+            if (!flyingOn) setMultiplier(data.multiplier);
             if (typeof data.crashPoint === 'number') {
               setCrashPoint(data.crashPoint);
-              if (data.crashPoint > data.multiplier) {
+              if (flyingOn) {
                 setAfterFlight({ from: data.multiplier, to: data.crashPoint });
               }
             }
@@ -69,11 +91,15 @@ export default function CrashPage() {
       },
       BET_ACCEPTED: (data) => {
         setHasBet(true);
+        setError(null);
         settle();
         if (typeof data.amount === 'string') setAmount(data.amount);
       },
       RESUME_NONE: () => {
       },
+    },
+    onError: ({ code }) => {
+      setError(t(gameErrorKey(code)));
     },
     onResult: ({ win, raw }) => {
       if (win && typeof raw.multiplier === 'number') {
@@ -83,21 +109,28 @@ export default function CrashPage() {
   });
 
   useEffect(() => {
-    if (!afterFlight || phase !== 'CASHED_OUT') return;
-    const t0 = elapsedSecondsFor(afterFlight.from);
-    const t1 = elapsedSecondsFor(afterFlight.to);
-    const durationMs = Math.min(t1 - t0, AFTER_FLIGHT_MAX_SECONDS) * 1000;
-    const started = performance.now();
+    const flying = phase === 'RUNNING' || (phase === 'CASHED_OUT' && afterFlight !== null);
+    if (!flying) return;
     let frame = 0;
     const step = (now: number) => {
-      const k = durationMs <= 0 ? 1 : Math.min(1, (now - started) / durationMs);
-      if (k >= 1) {
-        setMultiplier(afterFlight.to);
-        setPhase('CRASHED');
-        setAfterFlight(null);
-        return;
+      const anchor = anchorRef.current;
+      if (anchor !== null) {
+        let seconds = (now - anchor) / 1000;
+        if (phase === 'RUNNING') {
+          const tick = lastTickRef.current;
+          if (tick) seconds = Math.min(seconds, tick.seconds + MAX_LEAD_SECONDS);
+          setMultiplier(multiplierAtSeconds(seconds));
+        } else if (afterFlight) {
+          const m = Math.max(afterFlight.from, multiplierAtSeconds(seconds));
+          if (m >= afterFlight.to) {
+            setMultiplier(afterFlight.to);
+            setPhase('CRASHED');
+            setAfterFlight(null);
+            return;
+          }
+          setMultiplier(m);
+        }
       }
-      setMultiplier(multiplierAtSeconds(t0 + (t1 - t0) * k));
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -167,6 +200,12 @@ export default function CrashPage() {
             )}
           </div>
 
+          {error && (
+            <p className="game__banner" role="alert">
+              {error}
+            </p>
+          )}
+
           <BetControls
             amount={amount}
             onAmountChange={setAmount}
@@ -178,7 +217,10 @@ export default function CrashPage() {
             cashoutAmount={
               canCashout ? (Number(amount) * multiplier).toFixed(2) : null
             }
-            onBet={() => bet('BET', { amount, currency: balance.currency })}
+            onBet={() => {
+              setError(null);
+              bet('BET', { amount, currency: balance.currency });
+            }}
             onCashout={() => {
               begin();
               send('CASHOUT', 'CRASH');

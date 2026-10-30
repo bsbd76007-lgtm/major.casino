@@ -85,7 +85,7 @@ export interface TurnstileProps {
 }
 
 export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
-  { onToken, action, theme = 'auto' },
+  { onToken, action, theme = 'dark' },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);

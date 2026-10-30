@@ -103,11 +103,15 @@ export async function verifyCommitment(
 }
 
 const EDGE = {
-  CRASH: 0.025,
+  CRASH: 0.06,
   LIMBO: 0.06,
   CHICKEN: 0.06,
   AVIA: 0.1,
 } as const;
+
+// Crash rounds settled before the edge moved from 2.5% to 6%
+// were priced off this; the verifier shows both so an old round still checks.
+export const LEGACY_CRASH_EDGE = 0.025;
 
 const CRASH_MAX_MULTIPLIER = 1_000_000;
 const LIMBO_MAX_MULTIPLIER = 1_000_000;
@@ -115,10 +119,11 @@ const LIMBO_MAX_MULTIPLIER = 1_000_000;
 export async function verifyCrash(
   serverSeed: string,
   clientSeed: string,
-  nonce: number
+  nonce: number,
+  edge: number = EDGE.CRASH
 ): Promise<number> {
   const u = await calculateOutcome(serverSeed, clientSeed, nonce);
-  const raw = (1 - EDGE.CRASH) / (1 - u);
+  const raw = (1 - edge) / (1 - u);
   const clamped = Math.min(raw, CRASH_MAX_MULTIPLIER);
   return Math.max(1, Math.floor(clamped * 100) / 100);
 }

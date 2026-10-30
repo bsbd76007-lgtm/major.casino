@@ -22,14 +22,14 @@ interface VipStatus {
 
 const TIERS = [
   { name: 'Unranked', threshold: 0, rakeback: '—' },
-  { name: 'Iron', threshold: 500, rakeback: '0.5%' },
-  { name: 'Bronze', threshold: 2_500, rakeback: '1%' },
-  { name: 'Silver', threshold: 7_500, rakeback: '2%' },
-  { name: 'Gold', threshold: 17_500, rakeback: '3%' },
-  { name: 'Platinum', threshold: 32_500, rakeback: '4%' },
-  { name: 'Diamond', threshold: 50_000, rakeback: '5%' },
-  { name: 'Elite', threshold: 100_000, rakeback: '6%' },
-  { name: 'Legend', threshold: 250_000, rakeback: '7%' },
+  { name: 'Iron', threshold: 750, rakeback: '0.5%' },
+  { name: 'Bronze', threshold: 3_750, rakeback: '1%' },
+  { name: 'Silver', threshold: 11_250, rakeback: '2%' },
+  { name: 'Gold', threshold: 26_250, rakeback: '3%' },
+  { name: 'Platinum', threshold: 48_750, rakeback: '4%' },
+  { name: 'Diamond', threshold: 75_000, rakeback: '5%' },
+  { name: 'Elite', threshold: 150_000, rakeback: '6%' },
+  { name: 'Legend', threshold: 375_000, rakeback: '7%' },
 ];
 
 const TOP_TIER = TIERS[TIERS.length - 1].name;

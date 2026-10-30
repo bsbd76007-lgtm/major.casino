@@ -59,6 +59,15 @@ const FLIGHT_Y = 0.52;
 const FLOOR_NEAR = 0.98;
 const FLOOR_FAR = 0.06;
 
+// The camera holds still until the rocket is CAMERA_LEAD of the way across a
+// CAMERA_WINDOW_S-wide view, then tracks it: the rocket keeps its screen spot
+// and the grid scrolls past. The multiplier window is proportional to the
+// camera's own multiplier, so an exponential curve looks the same in frame at
+// every height and the hand-over from still to tracking has no jump.
+const CAMERA_WINDOW_S = 6;
+const CAMERA_LEAD = 0.75;
+const CAMERA_HEIGHT = 0.62;
+
 export function elapsedSecondsFor(multiplier: number): number {
   if (multiplier <= 1) return 0;
   return Math.log(multiplier) / CRASH_GROWTH_RATE_PER_SEC;
@@ -66,6 +75,16 @@ export function elapsedSecondsFor(multiplier: number): number {
 
 export function multiplierAtSeconds(seconds: number): number {
   return Math.exp(CRASH_GROWTH_RATE_PER_SEC * Math.max(0, seconds));
+}
+
+function niceStep(raw: number): number {
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / pow;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * pow;
+}
+
+function formatMultiplier(m: number): string {
+  return m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(1) : m.toFixed(2);
 }
 
 function makeParticles(count: number): Particle[] {
@@ -138,11 +157,15 @@ export function CrashCanvas({
 
         const live = Math.max(1, displayMultiplier || 1);
         const elapsed = elapsedSecondsFor(live);
-        const spanSeconds = Math.max(6, elapsed * 1.12);
-        const spanMultiplier = Math.max(2, live * 1.18);
 
-        const xOf = (seconds: number) => padLeft + (seconds / spanSeconds) * plotW;
-        const zOf = (m: number) => ((m - 1) / (spanMultiplier - 1)) * zSpan;
+        const camSeconds = Math.max(0, elapsed - CAMERA_WINDOW_S * CAMERA_LEAD);
+        const mLo = multiplierAtSeconds(camSeconds);
+        const leadRatio = multiplierAtSeconds(CAMERA_WINDOW_S * CAMERA_LEAD);
+        const mHi = mLo * (1 + (leadRatio - 1) / CAMERA_HEIGHT);
+
+        const xOf = (seconds: number) =>
+          padLeft + ((seconds - camSeconds) / CAMERA_WINDOW_S) * plotW;
+        const zOf = (m: number) => ((m - mLo) / (mHi - mLo)) * zSpan;
 
         const busted = phase === 'CRASHED';
         const cashed = phase === 'CASHED_OUT';
@@ -165,28 +188,42 @@ export function CrashCanvas({
         ctx.font = `600 11px ${FONT.num}`;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        const steps = 4;
-        for (let i = 0; i <= steps; i += 1) {
-          const m = 1 + ((spanMultiplier - 1) * i) / steps;
+        const base0 = scene.project(padLeft, FLIGHT_Y, 0);
+        const base1 = scene.project(width - padRight, FLIGHT_Y, 0);
+        ctx.strokeStyle = shade(THEME.line, 0.15);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(base0.x, base0.y);
+        ctx.lineTo(base1.x, base1.y);
+        ctx.stroke();
+
+        const mStep = niceStep((mHi - mLo) / 4);
+        for (let m = Math.ceil(mLo / mStep) * mStep; m <= mHi; m += mStep) {
           const z = zOf(m);
+          if (z < 6) continue;
           const a = scene.project(padLeft, FLIGHT_Y, z);
           const b = scene.project(width - padRight, FLIGHT_Y, z);
-          ctx.strokeStyle = i === 0 ? shade(THEME.line, 0.15) : THEME.line;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = THEME.line;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
           ctx.fillStyle = BOARD.dim;
-          ctx.fillText(`${m.toFixed(2)}×`, a.x - 8, a.y);
+          ctx.fillText(`${formatMultiplier(m)}×`, a.x - 8, a.y);
         }
 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.font = `600 10px ${FONT.num}`;
-        for (let i = 1; i <= 4; i += 1) {
-          const seconds = (spanSeconds * i) / 4;
-          const at = scene.project(xOf(seconds), FLOOR_NEAR, 0);
+        const tStep = niceStep(CAMERA_WINDOW_S / 4);
+        for (
+          let seconds = Math.ceil(camSeconds / tStep) * tStep;
+          seconds <= camSeconds + CAMERA_WINDOW_S;
+          seconds += tStep
+        ) {
+          const x = xOf(seconds);
+          if (x < padLeft + 12) continue;
+          const at = scene.project(x, FLOOR_NEAR, 0);
           ctx.fillStyle = BOARD.dim;
           ctx.fillText(`${seconds.toFixed(0)}s`, at.x, at.y - 14);
         }
@@ -198,7 +235,7 @@ export function CrashCanvas({
           const top: Array<{ x: number; y: number }> = [];
           const base: Array<{ x: number; y: number }> = [];
           for (let i = 0; i <= samples; i += 1) {
-            const seconds = (elapsed * i) / samples;
+            const seconds = camSeconds + ((elapsed - camSeconds) * i) / samples;
             const x = xOf(seconds);
             top.push(scene.project(x, FLIGHT_Y, zOf(multiplierAtSeconds(seconds))));
             base.push(scene.project(x, FLIGHT_Y, 0));
@@ -221,7 +258,7 @@ export function CrashCanvas({
           ctx.stroke();
           ctx.shadowBlur = 0;
 
-          if (cashedOutAt && cashedOutAt > 1) {
+          if (cashedOutAt && cashedOutAt > mLo && cashedOutAt <= mHi) {
             const z = zOf(cashedOutAt);
             const a = scene.project(padLeft, FLIGHT_Y, z);
             const b = scene.project(width - padRight, FLIGHT_Y, z);

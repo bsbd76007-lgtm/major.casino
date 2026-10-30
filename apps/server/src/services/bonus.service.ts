@@ -6,14 +6,14 @@ const D = Prisma.Decimal;
 
 export const VIP_TIERS = [
   { name: 'Unranked', threshold: '0', rakeback: 0 },
-  { name: 'Iron', threshold: '500', rakeback: 0.005 },
-  { name: 'Bronze', threshold: '2500', rakeback: 0.01 },
-  { name: 'Silver', threshold: '7500', rakeback: 0.02 },
-  { name: 'Gold', threshold: '17500', rakeback: 0.03 },
-  { name: 'Platinum', threshold: '32500', rakeback: 0.04 },
-  { name: 'Diamond', threshold: '50000', rakeback: 0.05 },
-  { name: 'Elite', threshold: '100000', rakeback: 0.06 },
-  { name: 'Legend', threshold: '250000', rakeback: 0.07 },
+  { name: 'Iron', threshold: '750', rakeback: 0.005 },
+  { name: 'Bronze', threshold: '3750', rakeback: 0.01 },
+  { name: 'Silver', threshold: '11250', rakeback: 0.02 },
+  { name: 'Gold', threshold: '26250', rakeback: 0.03 },
+  { name: 'Platinum', threshold: '48750', rakeback: 0.04 },
+  { name: 'Diamond', threshold: '75000', rakeback: 0.05 },
+  { name: 'Elite', threshold: '150000', rakeback: 0.06 },
+  { name: 'Legend', threshold: '375000', rakeback: 0.07 },
 ] as const;
 
 export const RAKEBACK_MIN_CLAIM = '1';

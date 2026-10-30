@@ -11,7 +11,7 @@ import {
   chicken,
   avia,
 } from '../engines';
-import { AVIA } from '@major/shared';
+import { AVIA, MINES } from '@major/shared';
 import {
   processBet,
   processWin,
@@ -557,8 +557,12 @@ async function handleMinesCashout(
   if (!state || !state.active) {
     return fail(ws, 'No active mines game', 'NO_ACTIVE_GAME');
   }
-  if (state.revealed.length === 0) {
-    return fail(ws, 'Reveal at least one tile before cashing out', 'NOTHING_REVEALED');
+  if (state.revealed.length < MINES.minCashoutReveals) {
+    return fail(
+      ws,
+      `Reveal at least ${MINES.minCashoutReveals} tiles before cashing out`,
+      'CASHOUT_LOCKED'
+    );
   }
 
   const multiplier = mines.multiplierAfter(
@@ -672,6 +676,11 @@ async function handleChickenStart(
 
   if (!chicken.isChickenMode(mode)) {
     return fail(ws, 'Unknown traffic mode', 'BAD_PARAMS');
+  }
+  // Only medium is offered. The other modes stay in the engine so a round
+  // already running on one can still be resumed and settled.
+  if (!CHICKEN_OPEN_MODES.has(mode)) {
+    return fail(ws, 'That traffic mode is closed', 'BAD_PARAMS');
   }
 
   chickenStartsInFlight.add(userId);
@@ -891,6 +900,8 @@ async function settleChickenCashout(ws: WebSocket, state: ChickenState, auto: bo
     payout,
   });
 }
+
+const CHICKEN_OPEN_MODES: ReadonlySet<string> = new Set(['medium']);
 
 const crashBetsInFlight = new Set<string>();
 
