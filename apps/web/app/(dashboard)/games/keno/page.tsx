@@ -16,6 +16,7 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
+import { sfx } from '@/lib/sound';
 
 const REVEAL_STEP_MS = 130;
 
@@ -24,7 +25,12 @@ export default function KenoPage() {
   const { t } = useLanguage();
 
   const [amount, setAmount] = useState('1.00');
+  // The stake of the round on screen, fixed when it was placed — the field
+  // can be edited for the next bet while this result is still showing.
+  const [roundStake, setRoundStake] = useState('1.00');
   const [picks, setPicks] = useState<number[]>([]);
+  const picksRef = useRef(picks);
+  picksRef.current = picks;
   const [drawn, setDrawn] = useState<number[] | null>(null);
   const [revealedCount, setRevealedCount] = useState(0);
   const [hitCount, setHitCount] = useState<number | null>(null);
@@ -64,6 +70,7 @@ export default function KenoPage() {
       drawnNumbers.forEach((_, i) => {
         const timer = setTimeout(() => {
           setRevealedCount(i + 1);
+          sfx(picksRef.current.includes(drawnNumbers[i]) ? 'gem' : 'reveal');
           if (i === drawnNumbers.length - 1) {
             setHitCount(typeof result?.hitCount === 'number' ? result.hitCount : 0);
             setWon(win);
@@ -85,6 +92,7 @@ export default function KenoPage() {
 
   const togglePick = (tile: number) => {
     if (busy) return;
+    sfx('click');
     setPicks((prev) => {
       if (prev.includes(tile)) return prev.filter((t) => t !== tile);
       if (prev.length >= KENO_MAX_PICKS) return prev;
@@ -124,6 +132,7 @@ export default function KenoPage() {
     setHitCount(null);
     setWon(null);
     setPayout(null);
+    setRoundStake(amount);
     bet('BET', {
       amount,
       currency: balance.currency,
@@ -151,7 +160,7 @@ export default function KenoPage() {
             <RoundResult
               win={won}
               payout={payout}
-              stake={amount}
+              stake={roundStake}
               currency={balance.currency}
               multiplier={won && hitCount !== null ? settledPaytable?.[hitCount] ?? null : null}
               detail={t('result.keno', { hits: hitCount ?? 0, picks: settledPickCount ?? 0 })}

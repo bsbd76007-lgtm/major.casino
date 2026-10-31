@@ -1,7 +1,7 @@
 'use client';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { LEGAL_DETAILS_INCOMPLETE, LEGAL_LAST_UPDATED } from '@/lib/legal';
+import { LEGAL_LAST_UPDATED } from '@/lib/legal';
 import type { LocalisedDocument } from '@/lib/legalContent';
 
 export function LegalDocumentView({ document }: { document: LocalisedDocument }) {
@@ -17,13 +17,6 @@ export function LegalDocumentView({ document }: { document: LocalisedDocument })
         <b>{t('legal.updatedLabel')}</b>
         <span>{LEGAL_LAST_UPDATED}</span>
       </p>
-
-      {LEGAL_DETAILS_INCOMPLETE && (
-        <p className="info__note info__note--age">
-          <b>{t('legal.draftLabel')}</b>
-          <span>{t('legal.draftBody')}</span>
-        </p>
-      )}
 
       {doc.sections.map((section) => (
         <section className="info__section" id={section.id} key={section.id}>

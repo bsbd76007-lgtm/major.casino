@@ -33,20 +33,6 @@ export const OPERATOR: OperatorDetails = {
   minimumAge: 18,
 };
 
-const REQUIRED_FIELDS: readonly (keyof OperatorDetails)[] = [
-  'legalName',
-  'registrationNumber',
-  'jurisdiction',
-  'supportEmail',
-  'privacyEmail',
-];
-
-export const LEGAL_DETAILS_INCOMPLETE: boolean =
-  REQUIRED_FIELDS.some((field) => {
-    const value = OPERATOR[field];
-    return typeof value === 'string' && (value === PLACEHOLDER || value.trim() === '');
-  }) || OPERATOR.address.some((line) => line === PLACEHOLDER);
-
 export const IS_LICENSED: boolean =
   OPERATOR.licenceAuthority.trim() !== '' && OPERATOR.licenceNumber.trim() !== '';
 

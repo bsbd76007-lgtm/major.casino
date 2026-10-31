@@ -14,6 +14,7 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
+import { sfx } from '@/lib/sound';
 
 // How far the local clock may run past the last server tick before it waits
 // for the next one — a stalled socket must not fly the rocket past a bust.
@@ -96,6 +97,7 @@ export default function CrashPage() {
         }
 
         setPhase('CRASHED');
+        if (hasBet) sfx('explode');
         if (typeof data.crashPoint === 'number') {
           setCrashPoint(data.crashPoint);
           setMultiplier(data.crashPoint);

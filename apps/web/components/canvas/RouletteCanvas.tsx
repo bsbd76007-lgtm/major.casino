@@ -14,15 +14,9 @@ import {
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
 
-import {
-  BOARD,
-  FONT,
-  GOLD,
-  GOLD_SOFT,
-  NEG,
-  POS,
-  alpha,
-} from './three';
+import { sfx } from '@/lib/sound';
+
+import { FONT, alpha } from './three';
 
 export const WHEEL_ORDER = ROULETTE_WHEEL_ORDER;
 export { pocketColor };
@@ -33,26 +27,70 @@ export type RoulettePhase = 'IDLE' | 'SPINNING' | 'RESULT';
 export interface RouletteCanvasProps {
   phase: RoulettePhase;
   pocket: number | null;
+  // How the settled round went for the player, once the ball has landed.
+  win?: boolean | null;
   spinDurationMs?: number;
   onSpinComplete?: (pocket: number) => void;
   size?: number;
   className?: string;
 }
 
+// A turned-wood bowl with brass fittings, set on a gift-card backdrop: one
+// flat colour with rings of small suit marks around the wheel, the way
+// Telegram frames a collectible. Flat fills only — depth is built from
+// stacked rings of darker and lighter wood, never a gradient.
 const WHEEL = {
-  red: '#c8384a',
-  black: '#1c1f26',
-  green: POS,
-  frame: '#3a2a20',
-  frameLit: '#5a4232',
-  track: '#2b3a34',
-  cone: '#24302b',
-  coneLit: '#30403a',
-  gold: '#c9a24a',
-  number: '#f4f4f7',
-  ball: '#f4f4f7',
-  separator: '#c9a24a',
+  backdrop: '#123a2c',
+  backdropMark: '#2d6b52',
+  bowl: '#3a2014',
+  bowlLight: '#5c3420',
+  bowlEdge: '#24130b',
+  track: '#1a1012',
+  red: '#b3202f',
+  redCup: '#8a1622',
+  black: '#17171c',
+  blackCup: '#0c0c10',
+  green: '#0f8a4f',
+  greenCup: '#0a6239',
+  cone: '#4a2c1a',
+  coneRing: '#5e3a23',
+  coneDark: '#2e1a0f',
+  brass: '#d4a94a',
+  brassLight: '#f0d58c',
+  brassDark: '#8c6a24',
+  number: '#f7f3ea',
+  ball: '#f7f7f9',
+  ballShade: '#c9cbd2',
 } as const;
+
+// Backdrop marks are drawn, not typed: suit characters fall back to colour
+// emoji on some phones.
+function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, kind: number) {
+  const r = size / 2;
+  ctx.beginPath();
+  if (kind === 0) {
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r * 0.7, y);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r * 0.7, y);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 1) {
+    ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.42, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+  } else {
+    for (let i = 0; i < 5; i += 1) {
+      const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+      const px = x + Math.cos(a) * r;
+      const py = y + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+}
 
 export const SEGMENT = (Math.PI * 2) / WHEEL_ORDER.length;
 export const MARKER_ANGLE = -Math.PI / 2;
@@ -92,6 +130,7 @@ interface Landing {
 export function RouletteCanvas({
   phase,
   pocket,
+  win = null,
   spinDurationMs = 4200,
   onSpinComplete,
   size = 340,
@@ -104,6 +143,8 @@ export function RouletteCanvas({
   const landingRef = useRef<Landing | null>(null);
   const onCompleteRef = useRef(onSpinComplete);
   onCompleteRef.current = onSpinComplete;
+  const fretRef = useRef<number | null>(null);
+  const tickAtRef = useRef(0);
 
   const duration = reducedMotion ? 1 : Math.max(1, spinDurationMs);
 
@@ -131,6 +172,8 @@ export function RouletteCanvas({
       ballTo,
       notified: false,
     };
+    fretRef.current = null;
+    sfx('spin');
   }, [pocket, phase]);
 
   const draw = useMemo(
@@ -142,7 +185,6 @@ export function RouletteCanvas({
         const cx = width / 2;
         const cy = height * 0.55;
 
-        const rimInner = outer * 0.9;
         const trackRadius = outer * 0.84;
         const pocketOuter = outer * 0.76;
         const pocketInner = outer * 0.5;
@@ -174,24 +216,91 @@ export function RouletteCanvas({
         }
 
         const winning = landing && progress >= 1 ? landing.pocket : null;
+        const bowlRim = outer;
+        const bowlInner = outer * 0.93;
+        const numberOuter = pocketOuter;
+        const numberInner = outer * 0.66;
+        const cupInner = pocketInner;
 
-        ctx.clearRect(0, 0, width, height);
+        // --- Backdrop: flat colour, rings of suit marks drifting round. ---
+        ctx.fillStyle = WHEEL.backdrop;
+        ctx.fillRect(0, 0, width, height);
+        const drift = reducedMotion ? 0 : time / 26000;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let r = 1; r <= 5; r += 1) {
+          const radius = outer * (1.02 + r * 0.24);
+          const count = 10 + r * 5;
+          const markSize = Math.max(9, outer * (0.075 - r * 0.006));
+          ctx.globalAlpha = Math.max(0.12, 0.62 - r * 0.1);
+          ctx.fillStyle = WHEEL.backdropMark;
+          for (let i = 0; i < count; i += 1) {
+            const a = (i / count) * Math.PI * 2 + (r % 2 ? drift : -drift) + r * 0.3;
+            const x = cx + Math.cos(a) * radius;
+            const y = cy + Math.sin(a) * radius;
+            if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
+            drawMark(ctx, x, y, markSize, (i + r) % 3);
+          }
+        }
+        ctx.globalAlpha = 1;
 
-        disc(ctx, cx, cy, outer, WHEEL.frame);
-        disc(ctx, cx, cy, rimInner, WHEEL.track);
-        ring(ctx, cx, cy, rimInner, WHEEL.frameLit, Math.max(1, outer * 0.012));
+        // Result halo behind the bowl.
+        if (winning !== null && win !== null) {
+          const pulse = reducedMotion ? 0.6 : 0.45 + Math.sin(time / 220) * 0.2;
+          ring(ctx, cx, cy, bowlRim + outer * 0.06, alpha(win ? '#22c55e' : '#ef4444', pulse), outer * 0.05);
+        }
 
-        const numberSize = Math.max(8, outer * 0.075);
+        // --- Bowl: stacked wood rings and brass inlay. ---
+        disc(ctx, cx, cy + outer * 0.035, bowlRim, 'rgba(0,0,0,.35)');
+        disc(ctx, cx, cy, bowlRim, WHEEL.bowlEdge);
+        disc(ctx, cx, cy, bowlRim * 0.985, WHEEL.bowl);
+        ring(ctx, cx, cy, bowlRim * 0.965, WHEEL.bowlLight, Math.max(1, outer * 0.02));
+        ring(ctx, cx, cy, bowlInner + outer * 0.012, WHEEL.brassDark, Math.max(1, outer * 0.008));
+        disc(ctx, cx, cy, bowlInner, WHEEL.track);
+        ring(ctx, cx, cy, trackRadius + outer * 0.035, alpha('#ffffff', 0.05), outer * 0.02);
+
+        // Eight brass deflectors on the ball track, alternating upright and
+        // flat like a real bowl.
+        for (let k = 0; k < 8; k += 1) {
+          const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+          const r = trackRadius - outer * 0.01;
+          const along = outer * (k % 2 ? 0.045 : 0.03);
+          const across = outer * (k % 2 ? 0.018 : 0.026);
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, -along);
+          ctx.lineTo(across, 0);
+          ctx.lineTo(0, along);
+          ctx.lineTo(-across, 0);
+          ctx.closePath();
+          ctx.fillStyle = WHEEL.brass;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, -along);
+          ctx.lineTo(across, 0);
+          ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fillStyle = WHEEL.brassLight;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // --- Rotor: number band, pocket cups, frets. ---
+        disc(ctx, cx, cy, numberOuter + outer * 0.012, WHEEL.brassDark);
+        const numberSize = Math.max(8, outer * 0.068);
         WHEEL_ORDER.forEach((value, index) => {
           const start = wheelAngle + index * SEGMENT;
           const colour = pocketColor(value);
-          const fill =
-            colour === 'GREEN' ? WHEEL.green : colour === 'RED' ? WHEEL.red : WHEEL.black;
-          wedge(ctx, cx, cy, pocketInner, pocketOuter, start, SEGMENT, fill);
+          const band = colour === 'GREEN' ? WHEEL.green : colour === 'RED' ? WHEEL.red : WHEEL.black;
+          const cup = colour === 'GREEN' ? WHEEL.greenCup : colour === 'RED' ? WHEEL.redCup : WHEEL.blackCup;
+          wedge(ctx, cx, cy, numberInner, numberOuter, start, SEGMENT, band);
+          wedge(ctx, cx, cy, cupInner, numberInner, start, SEGMENT, cup);
           if (winning === value) {
             const pulse = reducedMotion ? 0.7 : 0.55 + Math.sin(time / 160) * 0.35;
-            wedge(ctx, cx, cy, pocketInner, pocketOuter, start, SEGMENT, alpha(GOLD, 0.45 * pulse));
-            ctx.strokeStyle = GOLD;
+            wedge(ctx, cx, cy, cupInner, numberOuter, start, SEGMENT, alpha(WHEEL.brassLight, 0.5 * pulse));
+            ctx.strokeStyle = WHEEL.brassLight;
             ctx.lineWidth = 2.5;
             ctx.stroke();
           }
@@ -202,36 +311,60 @@ export function RouletteCanvas({
           ctx.font = `800 ${numberSize}px ${FONT.num}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(String(value), 0, -(pocketOuter - numberSize * 0.95));
+          ctx.fillText(String(value), 0, -((numberOuter + numberInner) / 2));
           ctx.restore();
         });
 
-        ctx.strokeStyle = WHEEL.separator;
-        ctx.lineWidth = Math.max(1, outer * 0.008);
+        // Frets: brass dividers between cups, with a lit edge on one side.
         for (let index = 0; index < WHEEL_ORDER.length; index += 1) {
           const a = wheelAngle + index * SEGMENT;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = WHEEL.brassDark;
+          ctx.lineWidth = Math.max(1.5, outer * 0.013);
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * pocketInner, cy + Math.sin(a) * pocketInner);
-          ctx.lineTo(cx + Math.cos(a) * pocketOuter, cy + Math.sin(a) * pocketOuter);
+          ctx.moveTo(cx + Math.cos(a) * cupInner, cy + Math.sin(a) * cupInner);
+          ctx.lineTo(cx + Math.cos(a) * numberInner, cy + Math.sin(a) * numberInner);
+          ctx.stroke();
+          ctx.strokeStyle = WHEEL.brassLight;
+          ctx.lineWidth = Math.max(0.75, outer * 0.005);
+          ctx.stroke();
+          ctx.strokeStyle = alpha(WHEEL.brass, 0.7);
+          ctx.lineWidth = Math.max(0.75, outer * 0.004);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * numberInner, cy + Math.sin(a) * numberInner);
+          ctx.lineTo(cx + Math.cos(a) * numberOuter, cy + Math.sin(a) * numberOuter);
           ctx.stroke();
         }
-        ring(ctx, cx, cy, pocketOuter, WHEEL.gold, Math.max(1.5, outer * 0.014));
-        ring(ctx, cx, cy, pocketInner, WHEEL.gold, Math.max(1.5, outer * 0.014));
+        ring(ctx, cx, cy, numberOuter, WHEEL.brass, Math.max(1.5, outer * 0.012));
+        ring(ctx, cx, cy, numberInner, WHEEL.brass, Math.max(1, outer * 0.008));
+        ring(ctx, cx, cy, cupInner, WHEEL.brass, Math.max(1.5, outer * 0.014));
 
-        disc(ctx, cx, cy, pocketInner - outer * 0.01, WHEEL.cone);
-        disc(ctx, cx, cy, hub, WHEEL.coneLit);
-        ctx.strokeStyle = WHEEL.gold;
-        ctx.lineWidth = Math.max(2, outer * 0.03);
+        // --- Cone and turret. ---
+        disc(ctx, cx, cy, cupInner - outer * 0.008, WHEEL.coneDark);
+        disc(ctx, cx, cy, cupInner * 0.93, WHEEL.cone);
+        for (const f of [0.82, 0.66, 0.5]) ring(ctx, cx, cy, cupInner * f, WHEEL.coneRing, Math.max(1, outer * 0.01));
         ctx.lineCap = 'round';
         for (let k = 0; k < 4; k += 1) {
           const a = wheelAngle + (k * Math.PI) / 2;
+          const tip = hub * 1.15;
+          ctx.strokeStyle = WHEEL.brassDark;
+          ctx.lineWidth = Math.max(3, outer * 0.042);
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * hub * 0.25, cy + Math.sin(a) * hub * 0.25);
-          ctx.lineTo(cx + Math.cos(a) * hub * 0.9, cy + Math.sin(a) * hub * 0.9);
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * tip, cy + Math.sin(a) * tip);
           ctx.stroke();
+          ctx.strokeStyle = WHEEL.brass;
+          ctx.lineWidth = Math.max(2, outer * 0.028);
+          ctx.stroke();
+          disc(ctx, cx + Math.cos(a) * tip, cy + Math.sin(a) * tip, outer * 0.04, WHEEL.brassDark);
+          disc(ctx, cx + Math.cos(a) * tip, cy + Math.sin(a) * tip, outer * 0.032, WHEEL.brass);
+          disc(ctx, cx + Math.cos(a) * tip - outer * 0.01, cy + Math.sin(a) * tip - outer * 0.01, outer * 0.011, WHEEL.brassLight);
         }
-        disc(ctx, cx, cy, hub * 0.24, WHEEL.gold);
+        disc(ctx, cx, cy, hub * 0.34, WHEEL.brassDark);
+        disc(ctx, cx, cy, hub * 0.28, WHEEL.brass);
+        disc(ctx, cx - hub * 0.07, cy - hub * 0.07, hub * 0.1, WHEEL.brassLight);
 
+        // --- Ball. ---
         if (landing) {
           const eased = easeOutQuart(progress);
           const ballAngle = landing.ballFrom + (landing.ballTo - landing.ballFrom) * eased;
@@ -241,45 +374,71 @@ export function RouletteCanvas({
               ? Math.abs(Math.sin(progress * 26)) * (1 - fall) * outer * 0.03
               : 0;
           const radius = trackRadius + (restRadius - trackRadius) * fall + bounce;
-          const rr = Math.max(3, outer * 0.04);
+          const rr = Math.max(3, outer * 0.038);
           const bx = cx + Math.cos(ballAngle) * radius;
           const by = cy + Math.sin(ballAngle) * radius;
-          disc(ctx, bx + rr * 0.25, by + rr * 0.3, rr, 'rgba(0,0,0,.35)');
-          disc(ctx, bx, by, rr, WHEEL.ball);
+          disc(ctx, bx + rr * 0.3, by + rr * 0.35, rr, 'rgba(0,0,0,.4)');
+          disc(ctx, bx, by, rr, WHEEL.ballShade);
+          disc(ctx, bx - rr * 0.12, by - rr * 0.12, rr * 0.82, WHEEL.ball);
+          disc(ctx, bx - rr * 0.35, by - rr * 0.35, rr * 0.22, '#ffffff');
+
+          // Once the ball drops into the frets it clicks over each one.
+          if (fall > 0 && progress < 1) {
+            const relative = ballAngle - wheelAngle;
+            const fret = Math.floor(relative / SEGMENT);
+            if (fretRef.current !== null && fret !== fretRef.current && now - tickAtRef.current > 55) {
+              tickAtRef.current = now;
+              sfx('tick');
+            }
+            fretRef.current = fret;
+          }
+          if (progress >= 1 && fretRef.current !== null) {
+            fretRef.current = null;
+            sfx('reelStop');
+          }
         }
 
+        // --- Pointer and readout. ---
+        const tipY = cy - bowlRim + outer * 0.03;
         ctx.beginPath();
-        ctx.moveTo(cx - outer * 0.05, cy - outer - outer * 0.07);
-        ctx.lineTo(cx + outer * 0.05, cy - outer - outer * 0.07);
-        ctx.lineTo(cx, cy - outer + outer * 0.04);
+        ctx.moveTo(cx - outer * 0.055, cy - bowlRim - outer * 0.08);
+        ctx.lineTo(cx + outer * 0.055, cy - bowlRim - outer * 0.08);
+        ctx.lineTo(cx, tipY);
         ctx.closePath();
-        ctx.fillStyle = GOLD;
+        ctx.fillStyle = WHEEL.brassDark;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - outer * 0.04, cy - bowlRim - outer * 0.07);
+        ctx.lineTo(cx, cy - bowlRim - outer * 0.07);
+        ctx.lineTo(cx, tipY - outer * 0.015);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL.brassLight;
         ctx.fill();
 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const readoutY = Math.max(14, (cy - outer - outer * 0.07) / 2);
+        const readoutY = Math.max(14, (cy - bowlRim - outer * 0.08) / 2);
         if (winning !== null) {
           const colour = pocketColor(winning);
           const text = `${winning} ${colour}`;
           ctx.font = `800 ${Math.max(11, Math.min(16, outer * 0.1))}px ${FONT.num}`;
-          const pill = ctx.measureText(text).width + 22;
-          const pillH = Math.max(20, Math.min(outer * 0.13, height * 0.075));
-          roundedPill(ctx, width / 2 - pill / 2, readoutY - pillH / 2, pill, pillH, alpha(GOLD, 0.16));
-          ctx.strokeStyle = alpha(GOLD, 0.5);
-          ctx.lineWidth = 1;
+          const pill = ctx.measureText(text).width + 24;
+          const pillH = Math.max(22, Math.min(outer * 0.14, height * 0.08));
+          const fill = colour === 'GREEN' ? WHEEL.green : colour === 'RED' ? WHEEL.red : WHEEL.black;
+          roundedPill(ctx, width / 2 - pill / 2, readoutY - pillH / 2, pill, pillH, fill);
+          ctx.strokeStyle = WHEEL.brass;
+          ctx.lineWidth = 1.5;
           ctx.stroke();
-          ctx.fillStyle =
-            colour === 'GREEN' ? WHEEL.green : colour === 'RED' ? NEG : GOLD_SOFT;
+          ctx.fillStyle = WHEEL.number;
           ctx.fillText(text, width / 2, readoutY + 0.5);
         } else {
-          ctx.fillStyle = BOARD.muted;
+          ctx.fillStyle = alpha(WHEEL.number, 0.7);
           ctx.font = `700 ${Math.max(10, Math.min(13, outer * 0.07))}px ${FONT.body}`;
-          ctx.fillText(phase === 'SPINNING' ? 'SPINNING' : 'PLACE BETS', width / 2, readoutY);
+          ctx.fillText(phase === 'SPINNING' ? 'NO MORE BETS' : 'PLACE YOUR BETS', width / 2, readoutY);
         }
 
       },
-    [phase, duration, reducedMotion]
+    [phase, duration, reducedMotion, win]
   );
 
   const canvasRef = useCanvasRenderer(draw);

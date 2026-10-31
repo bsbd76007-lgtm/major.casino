@@ -7,6 +7,7 @@ import {
   usePrefersReducedMotion,
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
+import { sfx } from '@/lib/sound';
 
 import { BOARD, FONT, GOLD, TABLES, alpha, multiplierColour, neu, shade } from './three';
 
@@ -60,6 +61,8 @@ export function PlinkoCanvas({
   const landedRef = useRef(new Map<number, number>());
   const onCompleteRef = useRef(onDropComplete);
   onCompleteRef.current = onDropComplete;
+  // The last peg row each ball passed, so every bounce clicks once.
+  const pegHitRef = useRef(new Map<string, number>());
 
   useEffect(() => {
     const runtime = runtimeRef.current;
@@ -155,6 +158,10 @@ export function PlinkoCanvas({
           const progress = perSegment === 0 ? steps : Math.min(steps, elapsed / perSegment);
           const segment = Math.floor(progress);
           const t = progress - segment;
+          if (segment > 0 && pegHitRef.current.get(drop.id) !== segment) {
+            pegHitRef.current.set(drop.id, segment);
+            if (segment < steps) sfx('tick');
+          }
 
           let right = 0;
           for (let i = 0; i < Math.min(segment, steps); i += 1) {
@@ -168,6 +175,8 @@ export function PlinkoCanvas({
             y = nodeY(steps) - 4;
             if (!runtime.completed) {
               runtime.completed = true;
+              pegHitRef.current.delete(drop.id);
+              sfx('reelStop');
               landedRef.current.set(bucketOf(drop), now);
               onCompleteRef.current?.(drop);
             }

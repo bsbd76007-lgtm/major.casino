@@ -3905,24 +3905,38 @@ html[data-theme='dim'] .auth {
   }
 }
 
-/* Phone header: the balance stretches across the free run of the bar instead
-   of leaving a dark gap between the logo and the wallet, and search drops to
-   its own full-width row below. */
+/* Phone header: one row of logo mark, balance, deposit and account. The
+   wordmark and language pills move out (the drawer carries the language), so
+   the balance keeps a readable width instead of being squeezed to a sliver;
+   search drops to its own full-width row below. */
+.rail__lang { display: none; }
 @media (max-width: 640px) {
-  .dash__header { row-gap: 8px; }
+  .dash__header { row-gap: 8px; padding: 6px 10px; gap: 8px; }
   .dash__header .hsearch { order: 10; flex: 1 0 100%; max-width: none; }
   .dash__header .presence,
+  .dash__header .dash__word,
+  .dash__right .lang,
   .dash__right .theme,
   .dash__right .dash__btn--fair,
   .dash__right .dash__status { display: none; }
-  .dash__right { flex: 1 1 0; flex-wrap: nowrap; gap: 8px; }
+  .dash__right { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 6px; }
   .dash__right .dash__balance--action {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 36px;
     flex-direction: row;
-    align-items: baseline;
-    justify-content: center;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
-    padding: 8px 12px;
+    padding: 6px 10px;
   }
+  .dash__right .dash__balance--action b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash__right .dash__cta { flex: none; padding: 10px 12px; }
+  .dash__right .dash__avatar { flex: none; }
+  .dash__right .dash__btn { flex: none; padding: 6px 8px; }
+  .rail__lang { display: block; padding: 0 8px 8px; }
 }

@@ -463,6 +463,7 @@ export default function ChickenRoad() {
     // carry its mode into the next bet.
     modeRef.current = DEFAULT_MODE;
     setMode(DEFAULT_MODE);
+    sfx('bet');
     placeBet('BET', {
       amount: stake,
       currency: balance.currency,
@@ -491,6 +492,7 @@ export default function ChickenRoad() {
     if (laneRef.current === 0 || hopRef.current || doomedRef.current) return;
     if (stepPendingRef.current || busy) return;
     begin();
+    sfx('cashout');
     send('CASHOUT', 'CHICKEN');
   }, [busy, begin, send]);
 

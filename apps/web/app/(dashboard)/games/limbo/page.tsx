@@ -31,6 +31,9 @@ export default function LimboPage() {
   const { t } = useLanguage();
 
   const [amount, setAmount] = useState('1.00');
+  // The stake of the round on screen, fixed when it was placed — the field
+  // can be edited for the next bet while this result is still showing.
+  const [roundStake, setRoundStake] = useState('1.00');
   const [targetInput, setTargetInput] = useState('2.00');
   const [round, setRound] = useState<Round | null>(null);
   const [complete, setComplete] = useState(false);
@@ -68,6 +71,7 @@ export default function LimboPage() {
   const placeBet = useCallback(() => {
     setRound(null);
     setComplete(false);
+    setRoundStake(amount);
     bet('BET', {
       amount,
       currency: balance.currency,
@@ -98,7 +102,7 @@ export default function LimboPage() {
               key={round.id}
               win={round.win}
               payout={round.payout}
-              stake={amount}
+              stake={roundStake}
               currency={balance.currency}
               multiplier={round.win ? round.settledTarget : null}
               detail={t('result.limbo', {

@@ -20,6 +20,9 @@ export default function MinesPage() {
   const { t } = useLanguage();
 
   const [amount, setAmount] = useState('1.00');
+  // The stake of the round on screen, fixed when it was placed — the field
+  // can be edited for the next bet while this result is still showing.
+  const [roundStake, setRoundStake] = useState('1.00');
   const [minesCount, setMinesCount] = useState<number>(MINES.minMines);
   const [active, setActive] = useState(false);
   const [revealed, setRevealed] = useState<number[]>([]);
@@ -44,7 +47,10 @@ export default function MinesPage() {
           resumed && typeof data.potentialPayout === 'string' ? data.potentialPayout : null
         );
         if (resumed && typeof data.minesCount === 'number') setMinesCount(data.minesCount);
-        if (resumed && typeof data.amount === 'string') setAmount(data.amount);
+        if (resumed && typeof data.amount === 'string') {
+          setAmount(data.amount);
+          setRoundStake(data.amount);
+        }
         setMinePositions([]);
         setHitTile(null);
         setOutcome(null);
@@ -124,7 +130,7 @@ export default function MinesPage() {
               bust={outcome === 'bust'}
               title={outcome === 'cashout' ? t('result.cashedOut') : undefined}
               payout={outcome === 'cashout' ? cashedOut : null}
-              stake={amount}
+              stake={roundStake}
               currency={balance.currency}
               multiplier={outcome === 'cashout' ? multiplier : null}
               detail={
@@ -195,6 +201,7 @@ export default function MinesPage() {
             cashoutMultiplier={multiplier}
             onBet={() => {
               setError(null);
+              setRoundStake(amount);
               bet('BET', {
                 amount,
                 currency: balance.currency,

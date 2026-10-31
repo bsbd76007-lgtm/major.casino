@@ -87,10 +87,8 @@ const CSS = `
   border-radius: inherit; }
 .sfx__flash { position: absolute; inset: 0; border-radius: inherit;
   animation: sfx-flash 1.2s ease-out both; }
-.sfx--win .sfx__flash { background: rgba(46, 204, 113, .22);
-  box-shadow: inset 0 0 0 3px #2ecc71, inset 0 0 60px rgba(46, 204, 113, .55); }
-.sfx--lose .sfx__flash { background: rgba(231, 76, 60, .24);
-  box-shadow: inset 0 0 0 3px #e74c3c, inset 0 0 60px rgba(231, 76, 60, .6); }
+.sfx--win .sfx__flash { background: rgba(34, 197, 94, .18); box-shadow: inset 0 0 0 4px #22c55e; }
+.sfx--lose .sfx__flash { background: rgba(239, 68, 68, .2); box-shadow: inset 0 0 0 4px #ef4444; }
 .sfx__center { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .sfx__coin { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s);
   margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
@@ -99,23 +97,21 @@ const CSS = `
 .sfx__coin:nth-child(3n) { background: #2ecc71; border-color: #1e8449; border-radius: 2px; }
 .sfx__label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 10px 20px; border-radius: var(--mj-r-lg); white-space: nowrap;
+  padding: 10px 20px; border-radius: 4px; white-space: nowrap;
   animation: sfx-label 1.9s cubic-bezier(.2,.8,.3,1) both; }
-.sfx--win .sfx__label { background: #0f3d24; border: 2px solid #2ecc71;
-  box-shadow: 0 0 0 6px rgba(46, 204, 113, .18), 0 12px 32px rgba(0,0,0,.45); }
-.sfx--lose .sfx__label { background: #4a1410; border: 2px solid #e74c3c;
-  box-shadow: 0 0 0 6px rgba(231, 76, 60, .18), 0 12px 32px rgba(0,0,0,.45); }
+.sfx--win .sfx__label { background: #22c55e; border: 3px solid #052e16; box-shadow: 6px 6px 0 #052e16; }
+.sfx--lose .sfx__label { background: #ef4444; border: 3px solid #350a0a; box-shadow: 6px 6px 0 #350a0a; }
 .sfx__word { font-family: var(--mj-display); font-size: 13px; font-weight: 700;
   letter-spacing: .12em; text-transform: uppercase; }
-.sfx--win .sfx__word { color: #7dffb0; }
-.sfx--lose .sfx__word { color: #ff9a8f; }
+.sfx--win .sfx__word { color: #052e16; }
+.sfx--lose .sfx__word { color: #350a0a; }
 .sfx__amount { font-family: var(--mj-num); font-size: 32px; font-weight: 800; line-height: 1;
   font-variant-numeric: tabular-nums; color: #fff; }
+.sfx--win .sfx__amount { color: #052e16; }
 .sfx__amount small { margin-left: 6px; font-size: 14px; font-weight: 700; opacity: .75; }
 .sfx--big .sfx__amount { font-size: 42px; }
-.sfx--big .sfx__label { border-color: #f5c542;
-  box-shadow: 0 0 0 8px rgba(245, 197, 66, .22), 0 12px 32px rgba(0,0,0,.45); }
-.sfx--big .sfx__word { color: #f5c542; }
+.sfx--big .sfx__label { background: #f5c542; border-color: #2a1a03; box-shadow: 8px 8px 0 #2a1a03; }
+.sfx--big .sfx__word, .sfx--big .sfx__amount { color: #2a1a03; }
 .sfx__cracks { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px;
   margin: -130px 0 0 -130px; overflow: visible; }
 .sfx__cracks path { fill: none; stroke: #ff6b5c; stroke-width: 1.4; stroke-linecap: round;
@@ -130,11 +126,11 @@ const CSS = `
   100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 80px)) scale(1) rotate(540deg); }
 }
 @keyframes sfx-label {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
-  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-  24% { transform: translate(-50%, -50%) scale(1); }
-  80% { opacity: 1; transform: translate(-50%, -54%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -64%) scale(.96); }
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(.96); }
+  20% { transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
 }
 @keyframes sfx-crack { to { stroke-dashoffset: 0; } }
 @keyframes sfx-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

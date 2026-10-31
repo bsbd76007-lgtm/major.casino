@@ -17,6 +17,7 @@ import {
   UserPlusIcon,
 } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { LanguageSwitcher } from '@/components/nav/LanguageSwitcher';
 
 import { openPanel } from '@/lib/appPanels';
 import { NAV_GROUPS } from '@/lib/navigation';
@@ -160,6 +161,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         <div className="rail__foot">
+          {/* On phones the header has no room for the language pills, so the
+              drawer carries them instead. */}
+          <div className="rail__lang">
+            <LanguageSwitcher />
+          </div>
           <button
             type="button"
             className="rail__link rail__link--support"

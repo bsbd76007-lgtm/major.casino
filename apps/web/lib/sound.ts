@@ -93,6 +93,51 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+// Browsers — Safari on iOS above all — keep an AudioContext silent until it
+// is resumed inside a user gesture, and a context first created outside one
+// (a result arriving from the socket) can stay suspended for good. So the
+// context is created and woken on the very first tap or key press anywhere,
+// with a one-sample silent buffer played to unlock iOS output.
+let unlockHooked = false;
+
+function hookUnlock() {
+  if (unlockHooked || typeof window === 'undefined') return;
+  unlockHooked = true;
+  // On iOS, WebAudio follows the ringer switch unless the page declares itself
+  // as playback; without this a phone on silent plays nothing at all.
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) {
+    try {
+      session.type = 'playback';
+    } catch {
+      // Older Safari: the property exists but is read-only.
+    }
+  }
+  const unlock = () => {
+    const ac = audio();
+    if (!ac) return;
+    try {
+      const buffer = ac.createBuffer(1, 1, ac.sampleRate);
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+      src.connect(ac.destination);
+      src.start(0);
+    } catch {
+      // Nothing to unlock with; the next gesture tries again.
+    }
+    if (ac.state === 'running') {
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('touchend', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    }
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('touchend', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+}
+
+if (typeof window !== 'undefined') hookUnlock();
+
 function noise(ac: AudioContext): AudioBuffer {
   if (!noiseBuffer) {
     noiseBuffer = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);

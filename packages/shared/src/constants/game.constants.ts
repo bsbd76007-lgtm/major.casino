@@ -11,7 +11,9 @@ export const MINES = {
 } as const;
 
 export const CHICKEN = {
-  maxMultiplier: 10_000,
+  // The road ends at the last lane paying no more than this; reaching it
+  // cashes the round out automatically.
+  maxMultiplier: 15,
   minCashoutMultiplier: 2,
   ramp: { start: 0.8, lanes: 5 },
   modes: {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   BET_LIMITS,
@@ -24,11 +24,13 @@ import {
   compareDecimal,
   divideDecimal,
   formatDecimalString,
+  fromUnits,
   isDecimalString,
   multiplyDecimal,
   safeDecimal,
   sanitizeDecimalInput,
   toFixedDecimal,
+  toUnits,
 } from '@/lib/decimal';
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -72,7 +74,10 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
 
-  const { balance: wallet } = useGameSocket();
+  const { balance: wallet, holdBalance } = useGameSocket();
+  const holdRef = useRef(holdBalance);
+  holdRef.current = holdBalance;
+  useEffect(() => () => holdRef.current(null), []);
 
   const [bet, setBet] = useState<string>('1.00');
   const [phase, setPhase] = useState<Phase>('IDLE');
@@ -159,6 +164,12 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       reel.velocity = 0;
     }
     audioRef.current.onSpinStart();
+    // The server answers with the credited balance before the reels stop;
+    // show only the stake leaving until they do.
+    if (balance && isDecimalString(balance)) {
+      const left = toUnits(balance) - toUnits(safeDecimal(bet, BET_LIMITS.min));
+      holdBalance(fromUnits(left > 0n ? left : 0n));
+    }
 
     try {
       const response = await apiJson<SlotSpinResponse>('api/games/slots/spin', {
@@ -191,6 +202,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
           : 'Could not reach the game server — no bet was placed';
       if (err instanceof ApiError && err.status === 402) setNeedsFunds(true);
       setError(message);
+      holdBalance(null);
       setPhase('IDLE');
       const stopAt = performance.now();
       reelsRef.current.forEach((reel, index) => {
@@ -199,7 +211,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       });
       settledRef.current = true;
     }
-  }, [busy, betError, bet]);
+  }, [busy, betReady, bet, balance, holdBalance]);
 
   const draw = useCallback(({ ctx, width, height, delta }: CanvasFrame) => {
     const now = performance.now();
@@ -265,6 +277,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         resolvedAtRef.current = now;
         setResult(pending);
         setPhase('RESULT');
+        holdRef.current(null);
         if (compareDecimal(pending.totalWin, '0') > 0) audioRef.current.onWin(pending.totalWin);
         else audioRef.current.onLose();
       }

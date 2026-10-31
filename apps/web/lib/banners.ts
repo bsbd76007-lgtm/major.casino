@@ -8,6 +8,8 @@ export interface Banner {
   href: string;
   // Flat fill behind the fallback card and the text plate.
   tone: string;
+  // The big word set across the fallback card.
+  mark: string;
   titleKey: string;
   textKey: string;
   ctaKey: string;
@@ -16,6 +18,7 @@ export interface Banner {
 export const BANNERS: readonly Banner[] = [
   {
     id: 'tournament',
+    mark: 'TOP',
     image: '/banners/tournament.jpg',
     href: '/bonuses',
     tone: '#1d3f8f',
@@ -25,6 +28,7 @@ export const BANNERS: readonly Banner[] = [
   },
   {
     id: 'vip',
+    mark: 'VIP',
     image: '/banners/vip.jpg',
     href: '/vip',
     tone: '#5a3f0e',
@@ -34,6 +38,7 @@ export const BANNERS: readonly Banner[] = [
   },
   {
     id: 'bonus',
+    mark: 'BONUS',
     image: '/banners/bonus.jpg',
     href: '/bonuses',
     tone: '#1f5b45',
@@ -43,6 +48,7 @@ export const BANNERS: readonly Banner[] = [
   },
   {
     id: 'referral',
+    mark: '50%',
     image: '/banners/referral.jpg',
     href: '/referrals',
     tone: '#5b2340',

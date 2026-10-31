@@ -457,7 +457,6 @@
   "rules": {
     "title": "Rules & policies",
     "lede": "How play is settled, how outcomes can be checked, and the conditions every account agrees to. If something here contradicts what the software does, the software is the bug — tell support.",
-    "draftLabel": "Draft.",
     "termsTitle": "Terms of service",
     "termsBody": "Opening an account means you accept these rules. One account per person. Accounts are personal: you may not sell, share or transfer one, and you are responsible for everything done with your credentials.",
     "stakesTitle": "Stakes and settlement",
@@ -722,7 +721,9 @@
     "slotsNoLine": "No line this spin",
     "chickenLookBack": "Look back along the path",
     "chickenLookAhead": "Look at the road ahead",
-    "chickenLookHome": "Back to chicken"
+    "chickenLookHome": "Back to chicken",
+    "rouletteRecent": "Last numbers",
+    "rouletteNoSpins": "No spins yet"
   },
   "promos": {
     "title": "Promotions",
@@ -798,12 +799,27 @@
     "termsChargebackBody": "from affiliate earnings before they become claimable.",
     "termsHouseA": "The",
     "houseRules": "house rules",
-    "termsHouseB": "apply to partners exactly as they do to players."
+    "termsHouseB": "apply to partners exactly as they do to players.",
+    "heroKicker": "Revenue share",
+    "heroShare": "of the house edge",
+    "heroNote": "on every bet your players place — for as long as they play",
+    "perksTitle": "Why partners pick Major",
+    "perk1Title": "Paid on every bet",
+    "perk1Body": "Your share comes off the house edge, so you earn on a bet even when your player wins it.",
+    "perk2Title": "Players stay yours",
+    "perk2Body": "Anyone who signs up through your link is tied to you for good. The link never expires.",
+    "perk3Title": "No cap on referrals",
+    "perk3Body": "Bring ten players or ten thousand — every one of them counts.",
+    "perk4Title": "Withdraw any time",
+    "perk4Body": "Earnings land on a separate balance you can claim whenever you like.",
+    "perk5Title": "Live figures",
+    "perk5Body": "Invited players, depositors and what you can claim update as rounds settle.",
+    "perk6Title": "No application",
+    "perk6Body": "Every account is a partner account. Your link works the moment you register.",
+    "negotiated": "by agreement"
   },
   "legal": {
-    "updatedLabel": "Last updated",
-    "draftLabel": "Pre-launch draft",
-    "draftBody": "The operator details in this document are placeholders and the text has not been reviewed by a lawyer. It describes how the platform actually behaves, but it is not yet a binding legal instrument. Complete apps/web/lib/legal.ts and have the documents reviewed for your licensing jurisdiction before taking money from the public."
+    "updatedLabel": "Last updated"
   },
   "notFound": {
     "code": "404",

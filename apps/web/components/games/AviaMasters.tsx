@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
+import { sfx } from '@/lib/sound';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
@@ -291,12 +292,17 @@ export default function AviaMasters() {
     setLaunchBalance(balance.balance);
     setHud({ altitude: ON_DECK, distance: 0, multiplier: 1 });
     setPhaseBoth('WAITING');
-    placeBet('BET', {
-      amount: toFixedDecimal(safeBet, 2),
-      currency: balance.currency,
-      params: { mode, safe },
-    });
-  }, [betError, busy, balance.balance, balance.currency, placeBet, safeBet, mode, safe, setPhaseBoth]);
+    sfx('bet');
+    placeBet(
+      'BET',
+      {
+        amount: toFixedDecimal(safeBet, 2),
+        currency: balance.currency,
+        params: { mode, safe },
+      },
+      { stake: charged }
+    );
+  }, [betError, busy, balance.balance, balance.currency, placeBet, safeBet, charged, mode, safe, setPhaseBoth]);
 
   const onCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -359,8 +365,10 @@ export default function AviaMasters() {
           eventAgeRef.current[i] = 0;
           const y = altToY(event.alt);
           if (spec.hazard) {
+            sfx('explode');
             registerHit(planeX, y, Math.max(0, previous - event.multiplier));
           } else {
+            sfx('gem');
             burst(planeX, y, 12, 130);
             floatersRef.current.push({
               x: planeX,

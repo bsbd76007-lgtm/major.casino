@@ -1,15 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
-
-import {
-  CrownIcon,
-  FlameIcon,
-  GiftIcon,
-  UserPlusIcon,
-  type UiIconProps,
-} from '@/components/icons/ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { BANNERS, BANNER_INTERVAL_MS, type Banner } from '@/lib/banners';
@@ -27,13 +19,15 @@ const CSS = `
   border-radius: var(--mj-r-lg); background: var(--bnr-tone); }
 .bnr__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .bnr__card { position: absolute; inset: 0; overflow: hidden; }
-.bnr__ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.14); }
-.bnr__ring--a { width: 340px; height: 340px; right: -60px; top: -120px; }
-.bnr__ring--b { width: 220px; height: 220px; right: 120px; bottom: -150px;
-  border-color: rgba(255,255,255,.09); }
-.bnr__disc { position: absolute; right: 48px; top: 50%; width: 112px; height: 112px;
-  margin-top: -56px; border-radius: 50%; background: rgba(255,255,255,.1);
-  display: grid; place-items: center; color: rgba(255,255,255,.9); }
+.bnr__stripe { position: absolute; top: -20%; bottom: -20%; right: 22%; width: 56px;
+  background: rgba(255,255,255,.08); transform: skewX(-18deg); }
+.bnr__stripe + .bnr__stripe { right: calc(22% + 72px); width: 14px; background: rgba(255,255,255,.12); }
+.bnr__mark { position: absolute; right: -12px; bottom: -28px; font-family: var(--mj-display);
+  font-size: 168px; font-weight: 800; line-height: 1; letter-spacing: -.04em;
+  color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.22); white-space: nowrap; }
+.bnr__tag { position: absolute; top: 16px; right: 16px; padding: 4px 8px; font-size: 11px;
+  font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--bnr-tone);
+  background: #fff; border-radius: 2px; }
 .bnr__plate { position: absolute; left: 20px; bottom: 20px; max-width: min(440px, calc(100% - 40px));
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   padding: 14px 16px; background: rgba(8, 9, 12, .62); border-radius: var(--mj-r-lg); }
@@ -67,28 +61,19 @@ const CSS = `
   .bnr__title { font-size: 17px; }
   .bnr__text { font-size: 12.5px; }
   .bnr__plate { left: 12px; bottom: 12px; padding: 10px 12px; max-width: calc(100% - 24px); }
-  .bnr__disc { width: 72px; height: 72px; margin-top: -36px; right: 20px; }
-  .bnr__disc svg { width: 32px; height: 32px; }
-  .bnr__ring--a { width: 220px; height: 220px; }
+  .bnr__mark { font-size: 104px; bottom: -16px; }
+  .bnr__stripe { display: none; }
   .bnr__dots { right: 12px; bottom: 12px; }
   .bnr__slide--card .bnr__plate { max-width: calc(100% - 120px); }
 }
 @media (prefers-reduced-motion: reduce) { .bnr__dot { transition: none; } }
 `;
 
-const GLYPH: Record<string, ComponentType<UiIconProps>> = {
-  tournament: FlameIcon,
-  vip: CrownIcon,
-  bonus: GiftIcon,
-  referral: UserPlusIcon,
-};
-
 function Slide({ banner, index }: { banner: Banner; index: number }) {
   const { t } = useLanguage();
   // The photo is optional: until a file exists at banner.image the slide
   // draws its own card, so a missing upload never shows a broken image.
   const [hasImage, setHasImage] = useState(true);
-  const Glyph = GLYPH[banner.id] ?? GiftIcon;
 
   return (
     <Link
@@ -108,11 +93,10 @@ function Slide({ banner, index }: { banner: Banner; index: number }) {
         />
       ) : (
         <span className="bnr__card" aria-hidden="true">
-          <span className="bnr__ring bnr__ring--a" />
-          <span className="bnr__ring bnr__ring--b" />
-          <span className="bnr__disc">
-            <Glyph size={48} />
-          </span>
+          <span className="bnr__stripe" />
+          <span className="bnr__stripe" />
+          <span className="bnr__mark">{banner.mark}</span>
+          <span className="bnr__tag">Major</span>
         </span>
       )}
       <span className="bnr__plate">

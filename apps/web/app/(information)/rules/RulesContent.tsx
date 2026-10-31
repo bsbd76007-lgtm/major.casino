@@ -12,11 +12,6 @@ export function RulesContent() {
       <h1 className="info__title">{t('rules.title')}</h1>
       <p className="info__lede">{t('rules.lede')}</p>
 
-      <p className="info__note">
-        <b>{t('rules.draftLabel')}</b>
-        <span>{t('rules.draftBody')}</span>
-      </p>
-
       <section className="info__section" id="terms">
         <h2>{t('rules.termsTitle')}</h2>
         <p>{t('rules.termsBody')}</p>

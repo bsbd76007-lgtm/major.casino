@@ -33,6 +33,9 @@ export default function DicePage() {
   const { t } = useLanguage();
 
   const [amount, setAmount] = useState('1.00');
+  // The stake of the round on screen, fixed when it was placed — the field
+  // can be edited for the next bet while this result is still showing.
+  const [roundStake, setRoundStake] = useState('1.00');
   const [target, setTarget] = useState(50);
   const [direction, setDirection] = useState<Direction>('UNDER');
   const [round, setRound] = useState<DiceRound | null>(null);
@@ -90,7 +93,7 @@ export default function DicePage() {
               key={round.id}
               win={round.win}
               payout={round.payout}
-              stake={amount}
+              stake={roundStake}
               currency={balance.currency}
               multiplier={round.win ? quoteFor(round.target, round.direction) : null}
               detail={t('result.rolled', {
@@ -162,6 +165,7 @@ export default function DicePage() {
             onBet={() => {
               setRound(null);
               setComplete(false);
+              setRoundStake(amount);
               bet('BET', {
                 amount,
                 currency: balance.currency,

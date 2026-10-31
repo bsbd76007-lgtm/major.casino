@@ -17,6 +17,7 @@ import type { GameHistoryEntry } from '@/components/games/GameHistoryBar';
 
 import { useSocket, type ClientActionType, type UseSocketResult } from '@/hooks/useSocket';
 import { useBalance, type UseBalanceResult } from '@/hooks/useBalance';
+import { formatDecimalString, isDecimalString } from '@/lib/decimal';
 import { readStoredToken, subscribeToToken, writeStoredToken } from '@/lib/token';
 import { API_URL, WS_URL } from '@/lib/endpoints';
 
@@ -54,6 +55,12 @@ export interface GameSocketContextValue {
   rotateSeed: (clientSeed: string) => Promise<void>;
   rotating: boolean;
   rotateError: string | null;
+  // Freezes the balance every component displays at `value` until released
+  // with null. A settled round credits the ledger before the page has played
+  // the result out; holding the display keeps a win from showing up in the
+  // header ahead of the ball, the coin or the reels. The ledger itself is
+  // untouched — this only delays what is drawn.
+  holdBalance: (value: string | null) => void;
 }
 
 const GameSocketContext = createContext<GameSocketContextValue | null>(null);
@@ -116,7 +123,22 @@ export function GameSocketProvider({
   }, []);
 
   const socket = useSocket({ url: socketUrl, token });
-  const balance = useBalance(socket, { fractionDigits: 2 });
+  const ledgerBalance = useBalance(socket, { fractionDigits: 2 });
+  const [heldBalance, setHeldBalance] = useState<string | null>(null);
+  const holdBalance = useCallback((value: string | null) => {
+    setHeldBalance(value !== null && isDecimalString(value) ? value : null);
+  }, []);
+  const balance = useMemo<UseBalanceResult>(
+    () =>
+      heldBalance === null
+        ? ledgerBalance
+        : {
+            ...ledgerBalance,
+            balance: heldBalance,
+            formatted: formatDecimalString(heldBalance, 2),
+          },
+    [heldBalance, ledgerBalance]
+  );
   const { subscribe, send: rawSend } = socket;
 
   const seedEpoch = useRef(0);
@@ -301,6 +323,7 @@ export function GameSocketProvider({
       rotateSeed,
       rotating,
       rotateError,
+      holdBalance,
     }),
     [
       socket,
@@ -320,6 +343,7 @@ export function GameSocketProvider({
       rotateSeed,
       rotating,
       rotateError,
+      holdBalance,
     ]
   );
 

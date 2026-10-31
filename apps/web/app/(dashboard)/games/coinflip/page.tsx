@@ -28,6 +28,9 @@ export default function CoinflipPage() {
   const { t } = useLanguage();
 
   const [amount, setAmount] = useState('1.00');
+  // The stake of the round on screen, fixed when it was placed — the field
+  // can be edited for the next bet while this result is still showing.
+  const [roundStake, setRoundStake] = useState('1.00');
   const [side, setSide] = useState<CoinSide>('HEADS');
   const [flip, setFlip] = useState<Flip | null>(null);
   const [complete, setComplete] = useState(false);
@@ -52,6 +55,7 @@ export default function CoinflipPage() {
   const placeBet = () => {
     setFlip(null);
     setComplete(false);
+    setRoundStake(amount);
     bet('SPIN', {
       amount,
       currency: balance.currency,
@@ -84,7 +88,7 @@ export default function CoinflipPage() {
               key={flip.id}
               win={flip.win}
               payout={flip.payout}
-              stake={amount}
+              stake={roundStake}
               currency={balance.currency}
               multiplier={flip.win ? COIN_PAYS : null}
               detail={t('result.coin', {

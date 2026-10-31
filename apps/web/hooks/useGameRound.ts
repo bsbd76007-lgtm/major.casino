@@ -6,6 +6,7 @@ import type { GameType } from '@major/shared/types';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import type { ClientActionType, ServerEventType } from '@/hooks/useSocket';
+import { fromUnits, isDecimalString, toUnits } from '@/lib/decimal';
 
 export interface GameResultFrame<TResult> {
   result: TResult | undefined;
@@ -46,18 +47,25 @@ export function gameErrorKey(code: string): string {
   }
 }
 
+export interface BetOptions {
+  // What the round costs, when it differs from payload.amount (a fee on top).
+  stake?: string;
+}
+
 export interface UseGameRoundResult {
   busy: boolean;
   begin: () => void;
   settle: () => void;
-  bet: (action: ClientActionType, payload: Record<string, unknown>) => void;
+  bet: (action: ClientActionType, payload: Record<string, unknown>, options?: BetOptions) => void;
 }
 
 export function useGameRound<TResult = Record<string, unknown>>(
   gameType: GameType,
   options: UseGameRoundOptions<TResult> = {}
 ): UseGameRoundResult {
-  const { socket, send } = useGameSocket();
+  const { socket, send, balance, holdBalance } = useGameSocket();
+  const balanceRef = useRef(balance.balance);
+  balanceRef.current = balance.balance;
   const { subscribe } = socket;
 
   const [busy, setBusy] = useState(false);
@@ -91,6 +99,7 @@ export function useGameRound<TResult = Record<string, unknown>>(
       subscribe('ERROR', (data) => {
         if (typeof data.gameType === 'string' && data.gameType !== gameType) return;
         setBusy(false);
+        holdBalance(null);
         optionsRef.current.onError?.({
           code: typeof data.code === 'string' ? data.code : '',
           message: typeof data.message === 'string' ? data.message : '',
@@ -98,17 +107,32 @@ export function useGameRound<TResult = Record<string, unknown>>(
       }),
     ];
     return () => off.forEach((fn) => fn());
-  }, [subscribe, gameType]);
+  }, [subscribe, gameType, holdBalance]);
+
+  // A page leaving mid-round must not leave the header frozen.
+  useEffect(() => () => holdBalance(null), [holdBalance]);
 
   const begin = useCallback(() => setBusy(true), []);
-  const settle = useCallback(() => setBusy(false), []);
+  const settle = useCallback(() => {
+    setBusy(false);
+    holdBalance(null);
+  }, [holdBalance]);
 
   const bet = useCallback(
-    (action: ClientActionType, payload: Record<string, unknown>) => {
+    (action: ClientActionType, payload: Record<string, unknown>, options: BetOptions = {}) => {
       setBusy(true);
+      // Games that play their result out show the stake leaving at once but
+      // hold any winnings back until settle(), when the animation lands.
+      const { autoSettle = true } = optionsRef.current;
+      const current = balanceRef.current;
+      const stake = options.stake ?? payload.amount;
+      if (!autoSettle && current && typeof stake === 'string' && isDecimalString(stake)) {
+        const left = toUnits(current) - toUnits(stake);
+        holdBalance(fromUnits(left > 0n ? left : 0n));
+      }
       send(action, gameType, payload);
     },
-    [send, gameType]
+    [send, gameType, holdBalance]
   );
 
   return { busy, begin, settle, bet };

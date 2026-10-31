@@ -54,7 +54,7 @@ describe('chicken — ladder', () => {
       expect(multiplierAt(mode, last)).toBeLessThanOrEqual(CHICKEN.maxMultiplier);
       expect(multiplierAt(mode, last + 1)).toBeGreaterThan(CHICKEN.maxMultiplier);
     }
-    expect(MODES.map(maxLanes)).toEqual([42, 26, 14, 8, 5]);
+    expect(MODES.map(maxLanes)).toEqual([13, 8, 4, 3, 2]);
   });
 
   it('ramps the hazard in, so the first hops pay less than a flat rate would', () => {
