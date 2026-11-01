@@ -48,3 +48,18 @@ export function useGameRtp(engine: GameEngineType | null): number | null {
 
   return rtp;
 }
+
+// Every game's RTP (percent), for pages that list them side by side.
+export function useRtpMap(): RtpMap {
+  const [map, setMap] = useState<RtpMap>(cache ?? {});
+  useEffect(() => {
+    let active = true;
+    load().then((next) => {
+      if (active) setMap(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return map;
+}

@@ -143,7 +143,6 @@ export default function RoulettePage() {
           <RouletteCanvas
             phase={phase}
             pocket={pocket}
-            win={phase === 'RESULT' ? lastWin : null}
             onSpinComplete={revealResult}
             size={380}
           />

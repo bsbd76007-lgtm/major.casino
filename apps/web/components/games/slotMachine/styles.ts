@@ -13,29 +13,12 @@ export const CSS = `
   padding: 14px 16px 16px; box-sizing: border-box; border-radius: 20px;
   background: #0d1016;
   border: 1px solid var(--mj-gold-deep);
-  box-shadow:
-    inset 0 0 0 4px #0d1016,
-    inset 0 0 0 5px rgba(224,176,85,.35),
-    0 32px 64px -24px rgba(0,0,0,.85),
-    0 0 0 1px rgba(0,0,0,.6); }
-
-/* Marquee bulbs: flat discs that chase in three phases, and flash together on a win. */
-.slot__bulbs { display: flex; justify-content: space-between; gap: 4px;
-  margin: 0 4px 12px; }
-.slot__bulbs i { width: 6px; height: 6px; border-radius: 50%; background: #4a3a1c;
-  animation: slot-bulb 0.6s steps(1, end) infinite; }
-@keyframes slot-bulb { 0%, 66% { background: #4a3a1c; box-shadow: none; }
-  33% { background: var(--mj-gold-soft); box-shadow: 0 0 8px rgba(240,203,133,.8); } }
-.slot__cabinet--win .slot__bulbs i { animation: slot-bulb-win 0.32s steps(1, end) infinite;
-  animation-delay: 0s !important; }
-@keyframes slot-bulb-win { 0% { background: var(--mj-gold-soft); box-shadow: 0 0 10px rgba(240,203,133,.9); }
-  50% { background: #4a3a1c; box-shadow: none; } }
+  box-shadow: inset 0 0 0 4px #0d1016, inset 0 0 0 5px rgba(224,176,85,.35); }
 
 .slot__marquee { display: flex; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 14px; padding: 0 4px; }
 .slot__title { margin: 0; font-family: var(--mj-display); font-size: 17px; font-weight: 800;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--mj-gold);
-  text-shadow: 0 0 18px rgba(224,176,85,.35); }
+  letter-spacing: .14em; text-transform: uppercase; color: var(--mj-gold); }
 .slot__meta { display: flex; gap: 8px; }
 .slot__chip { padding: 4px 10px; font-family: var(--mj-num); font-size: 11px; font-weight: 700;
   letter-spacing: .04em; text-transform: uppercase; color: var(--mj-muted);
@@ -46,16 +29,9 @@ export const CSS = `
 .slot__screen { position: relative; width: 100%; aspect-ratio: 5 / 3;
   border-radius: 14px; overflow: hidden; background: #06080c;
   border: 2px solid var(--mj-gold-deep);
-  box-shadow: 0 0 0 4px #07090d, 0 0 0 5px rgba(224,176,85,.28),
-    inset 0 0 40px rgba(0,0,0,.9); }
+  box-shadow: 0 0 0 4px #07090d, 0 0 0 5px rgba(224,176,85,.28); }
 .slot__canvas { display: block; width: 100%; height: 100%; }
 
-.slot__flash { position: absolute; inset: auto 0 0 0; padding: 10px;
-  text-align: center; font-family: var(--mj-display); font-size: 15px; font-weight: 800;
-  letter-spacing: .06em; text-transform: uppercase;
-  color: #141419; background: var(--mj-gold); border-top: 1px solid var(--mj-gold-soft);
-  pointer-events: none; animation: slot-flash-in .35s ease both; }
-@keyframes slot-flash-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
 .slot__panel { display: flex; flex-direction: column; gap: 16px; width: 100%;
   max-width: 760px; min-width: 0; flex: 0 0 auto; padding: 16px; box-sizing: border-box;
@@ -92,10 +68,10 @@ export const CSS = `
   text-transform: uppercase; color: var(--mj-on-accent);
   background: var(--mj-accent-deep); border: none;
   border-radius: var(--mj-r-lg); cursor: pointer;
-  box-shadow: 0 12px 24px -8px rgba(31,87,214,.6), inset 0 1px 0 rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
   transition: background var(--mj-t), box-shadow var(--mj-t), transform var(--mj-t); }
 .slot__spin:hover:not(:disabled) { background: var(--mj-accent-mid);
-  box-shadow: 0 16px 30px -8px rgba(31,87,214,.75), inset 0 1px 0 rgba(255,255,255,.16); }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
 .slot__spin:active:not(:disabled) { transform: translateY(2px); }
 .slot__spin:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .slot__spin:disabled { color: var(--mj-muted);
@@ -140,12 +116,9 @@ export const CSS = `
 .slot__paytable-val { text-align: right; color: var(--mj-muted); font-family: var(--mj-num); }
 .slot__foot { margin: 0; font-size: 10px; line-height: 1.5; color: var(--mj-line-2); }
 @media (prefers-reduced-motion: reduce) {
-  .slot__bulbs i, .slot__cabinet--win .slot__bulbs i { animation: none; background: #6b5427; }
 }
 @media (max-width: 1023px) {
   .slot__cabinet { padding: 12px; }
-  .slot__bulbs { margin-bottom: 8px; }
-  .slot__bulbs i:nth-child(even) { display: none; }
   .slot { gap: 10px; padding: 0; }
   .slot__panel { gap: 12px; padding: 12px; }
   .slot__spin { order: -2; min-height: 56px; }

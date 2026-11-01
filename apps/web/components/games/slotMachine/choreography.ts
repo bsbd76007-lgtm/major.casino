@@ -6,9 +6,10 @@ import { sfx } from '@/lib/sound';
 
 export const TIMING = {
   accelerateMs: 380,
-  minSpinMs: 950,
-  stagger: 200,
-  settleMs: 520,
+  minSpinMs: 1500,
+  // Reels stop one by one with a real gap between them, so each one lands.
+  stagger: 420,
+  settleMs: 620,
   topSpeed: 26,
 } as const;
 

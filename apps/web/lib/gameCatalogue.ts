@@ -21,7 +21,8 @@ export type GameCategory =
   | 'new'
   | 'gravity'
   | 'table'
-  | 'instant';
+  | 'instant'
+  | 'cards';
 
 export interface CatalogueEntry {
   slug: GameSlug;
@@ -41,7 +42,12 @@ export type GameEngineType =
   | 'KENO'
   | 'CHICKEN'
   | 'SLOTS'
-  | 'AVIA';
+  | 'AVIA'
+  | 'BACCARAT'
+  | 'DRAGON_TIGER'
+  | 'ANDAR_BAHAR'
+  | 'THREE_CARD_POKER'
+  | 'CARD_FLIP';
 
 export const CATALOGUE: readonly CatalogueEntry[] = [
   {
@@ -94,6 +100,11 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     categories: ['new', 'instant', 'gravity'],
     badge: 'new',
   },
+  { slug: 'baccarat', engine: 'BACCARAT', categories: ['cards'], badge: 'new' },
+  { slug: 'dragon-tiger', engine: 'DRAGON_TIGER', categories: ['cards'] },
+  { slug: 'andar-bahar', engine: 'ANDAR_BAHAR', categories: ['cards'] },
+  { slug: 'three-card-poker', engine: 'THREE_CARD_POKER', categories: ['cards'], badge: 'new' },
+  { slug: 'card-flip', engine: 'CARD_FLIP', categories: ['cards'] },
 ] as const;
 
 export const SECTIONS: ReadonlyArray<{
@@ -104,6 +115,7 @@ export const SECTIONS: ReadonlyArray<{
   { id: 'instant', titleKey: 'home.sections.originals', icon: SparklesIcon },
   { id: 'top', titleKey: 'home.sections.top', icon: FlameIcon },
   { id: 'new', titleKey: 'home.sections.new', icon: ZapIcon },
+  { id: 'cards', titleKey: 'home.sections.cards', icon: CardsIcon },
 ];
 
 export const CATEGORIES: ReadonlyArray<{
@@ -118,6 +130,7 @@ export const CATEGORIES: ReadonlyArray<{
   { id: 'new', labelKey: 'home.filters.new', icon: ZapIcon },
   { id: 'gravity', labelKey: 'home.filters.gravity', icon: TrendingDownIcon },
   { id: 'table', labelKey: 'home.filters.table', icon: CardsIcon },
+  { id: 'cards', labelKey: 'home.filters.cards', icon: CardsIcon },
   { id: 'instant', labelKey: 'home.filters.instant', icon: TimerIcon },
 ];
 

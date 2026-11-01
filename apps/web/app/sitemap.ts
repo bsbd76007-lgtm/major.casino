@@ -13,6 +13,7 @@ type Entry = {
 // stay out (robots.ts disallows them too).
 const STATIC_PAGES: Entry[] = [
   { path: '/', priority: 1, frequency: 'daily' },
+  { path: '/tournaments', priority: 0.8, frequency: 'daily' },
   { path: '/vip', priority: 0.7, frequency: 'weekly' },
   { path: '/bonuses', priority: 0.7, frequency: 'weekly' },
   { path: '/promotions', priority: 0.7, frequency: 'weekly' },

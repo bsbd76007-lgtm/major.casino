@@ -1,9 +1,6 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 export function AviaIcon({ size = 48, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `avia-glow-${uid}`;
 
   return (
     <svg
@@ -16,15 +13,6 @@ export function AviaIcon({ size = 48, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.6" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <rect x="4" y="34" width="40" height="10" rx="2" fill="#0b1622" />
       <rect x="6" y="36" width="24" height="3" rx="1.5" fill="#1e293b" />
@@ -39,7 +27,7 @@ export function AviaIcon({ size = 48, title, ...rest }: GameIconProps) {
         opacity=".75"
       />
 
-      <g filter={`url(#${glow})`} transform="rotate(-28 30 16)">
+      <g transform="rotate(-28 30 16)">
         <path
           d="M22 16.4c0-1.2 1-2.1 2.2-2.1h11.3c1.9 0 3.6 1 4.5 2.1-.9 1.2-2.6 2.1-4.5 2.1H24.2c-1.2 0-2.2-.9-2.2-2.1z"
           fill="#c25560"

@@ -22,6 +22,7 @@ enum TransactionType {
   BONUS_CASHBACK
   DEPOSIT_BONUS
   WEEKLY_BONUS
+  USERNAME_PURCHASE
 }
 
 enum TransactionStatus {
@@ -61,6 +62,11 @@ enum GameType {
   CHICKEN
   SLOTS
   AVIA
+  BACCARAT
+  DRAGON_TIGER
+  ANDAR_BAHAR
+  THREE_CARD_POKER
+  CARD_FLIP
 }
 
 model User {
@@ -119,9 +125,25 @@ model User {
   auditActions   AdminAuditLog[] @relation("AdminActions")
   auditTargets   AdminAuditLog[] @relation("AuditTargets")
   supportTickets SupportTicket[]
+  usernames      ReservedUsername[]
 
   @@index([telegramId])
   @@index([referredById])
+}
+
+/// A username bought ahead of the Major messenger, held by its owner. `name`
+/// is stored lower-case, so @Alice and @alice are the same name.
+model ReservedUsername {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  userId        String
+  price         Decimal  @db.Decimal(18, 8)
+  transactionId String   @unique
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
 
 model Wallet {

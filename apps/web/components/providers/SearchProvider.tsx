@@ -36,7 +36,7 @@ function normalise(value: string): string {
 }
 
 export function SearchProvider({ children }: { children: ReactNode }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
 
   const clear = useCallback(() => setQuery(''), []);
@@ -52,7 +52,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       ({ entry, name }) =>
         normalise(name).includes(needle) || normalise(entry.slug).includes(needle)
     );
-  }, [query, t, locale]);
+  }, [query, t]);
 
   const value = useMemo<SearchContextValue>(
     () => ({

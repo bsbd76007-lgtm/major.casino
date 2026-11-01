@@ -1,4 +1,3 @@
-import { useId } from 'react';
 
 interface DockIconProps {
   size?: number;
@@ -38,18 +37,8 @@ export function FavoritesIcon({ size = 20 }: DockIconProps) {
 }
 
 export function CasinoIcon({ size = 20 }: DockIconProps) {
-  const glow = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <defs>
-        <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.1" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
       <rect x="2.6" y="4.4" width="18.8" height="15.2" rx="2.6" fill="currentColor" opacity=".22" />
       <rect
         x="2.6"
@@ -70,7 +59,6 @@ export function CasinoIcon({ size = 20 }: DockIconProps) {
         letterSpacing=".3"
         fill="#0c0d0e"
         fontFamily="Inter, system-ui, sans-serif"
-        filter={`url(#${glow})`}
       >
         777
       </text>

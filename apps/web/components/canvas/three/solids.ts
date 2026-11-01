@@ -38,17 +38,15 @@ export function neu(
     paint();
     return;
   }
+  // A hard drop shadow, offset and unblurred: the surface reads as raised
+  // without the soft glow a blurred shadow gives.
   const k = ctx.getTransform().a || 1;
   const d = NEU.offset * depth * k;
   ctx.save();
-  ctx.shadowBlur = d * 2.2;
+  ctx.shadowBlur = 0;
   ctx.shadowColor = NEU.dark;
-  ctx.shadowOffsetX = d;
-  ctx.shadowOffsetY = d;
-  paint();
-  ctx.shadowColor = NEU.light;
-  ctx.shadowOffsetX = -d;
-  ctx.shadowOffsetY = -d;
+  ctx.shadowOffsetX = d * 0.6;
+  ctx.shadowOffsetY = d * 0.6;
   paint();
   ctx.restore();
   paint();
@@ -71,7 +69,7 @@ export function neuInset(
   ctx.fill(path);
   ctx.clip(path);
   ctx.fillStyle = '#000';
-  ctx.shadowBlur = d * 2;
+  ctx.shadowBlur = 0;
   ctx.shadowColor = NEU.dark;
   ctx.shadowOffsetX = d;
   ctx.shadowOffsetY = d;

@@ -19,7 +19,7 @@ export const CSS = `
   flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .avia__tile { flex: 1 1 auto; min-width: 84px; padding: 6px 6px;
   background: rgba(8,17,27,.72); border: 1px solid rgba(148,163,184,.22);
-  border-radius: var(--mj-r-lg); backdrop-filter: blur(6px); }
+  border-radius: var(--mj-r-lg); }
 .avia__tile-label { display: block; font-size: 9.5px; font-weight: 700;
   letter-spacing: .1em; text-transform: uppercase; color: var(--mj-dim); }
 .avia__tile-value { display: block; margin-top: 2px; font-size: 15px; font-weight: 800;
@@ -66,7 +66,7 @@ export const CSS = `
 .avia__action { width: 100%; padding: 10px; font-family: inherit; font-size: 16px;
   font-weight: 900; color: var(--mj-on-accent);
   background: var(--mj-accent-deep); border: none;
-  border-radius: var(--mj-r-lg); cursor: pointer; box-shadow: 0 10px 20px -6px rgba(31,87,214,.45);
+  border-radius: var(--mj-r-lg); cursor: pointer; box-shadow: none;
   transition: background var(--mj-t), transform var(--mj-t); }
 .avia__action:hover:not(:disabled) { background: var(--mj-accent-mid); }
 .avia__action:active:not(:disabled) { transform: translateY(1px); }

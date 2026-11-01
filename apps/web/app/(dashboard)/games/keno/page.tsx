@@ -18,7 +18,15 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
 import { sfx } from '@/lib/sound';
 
-const REVEAL_STEP_MS = 130;
+const REVEAL_STEP_MS = 170;
+// The last few balls come out slower, so the draw builds to its finish.
+const REVEAL_LAST_STEP_MS = 520;
+const SLOW_TAIL = 3;
+
+function revealAt(index: number, total: number): number {
+  const fast = Math.min(index, Math.max(0, total - SLOW_TAIL));
+  return fast * REVEAL_STEP_MS + Math.max(0, index - fast) * REVEAL_LAST_STEP_MS;
+}
 
 export default function KenoPage() {
   const { balance } = useGameSocket();
@@ -77,7 +85,7 @@ export default function KenoPage() {
             setPayout(paid);
             settle();
           }
-        }, i * REVEAL_STEP_MS);
+        }, revealAt(i, drawnNumbers.length));
         timersRef.current.push(timer);
       });
     },

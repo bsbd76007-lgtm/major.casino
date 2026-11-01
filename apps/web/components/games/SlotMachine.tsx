@@ -50,6 +50,7 @@ import {
   NEON,
   SLOT_FONT,
   SYMBOL_COLOURS,
+  SYMBOL_LABEL,
   drawSymbol,
   easeOutBack,
   makeStrip,
@@ -64,7 +65,6 @@ type Phase = 'IDLE' | 'SPINNING' | 'RESULT';
 
 const INSUFFICIENT = 'Not enough balance for this bet';
 
-const MARQUEE_BULBS = 24;
 
 export interface SlotMachineProps {
   sounds?: Partial<SlotSounds>;
@@ -317,11 +317,12 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         if (ghosts === 1) {
           const lit = reel.phase === 'stopped' && winning.has(`${reelIndex}:${row}`);
           if (lit) {
-            ctx.save();
-            ctx.shadowColor = SYMBOL_COLOURS[symbol].glow;
-            ctx.shadowBlur = symbolSize * 0.45;
+            // A winning cell sits on a solid plate in its gem's colour.
+            const plate = Math.min(cellW, cellH) * 0.9;
+            roundRect(ctx, cx - plate / 2, cy - plate / 2, plate, plate, plate * 0.14);
+            ctx.fillStyle = SYMBOL_COLOURS[symbol].edge;
+            ctx.fill();
             drawSymbol(ctx, symbol, cx, cy, symbolSize);
-            ctx.restore();
           } else {
             drawSymbol(ctx, symbol, cx, cy, symbolSize, reel.phase === 'stopped' ? 1 : 0.9);
           }
@@ -355,8 +356,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
     }
 
     if (winCellsRef.current.length && resolvedAtRef.current !== null) {
-      const age = now - resolvedAtRef.current;
-      const pulse = 0.55 + 0.45 * Math.sin(age / 190);
 
       winCellsRef.current.forEach((line, i) => {
         const colour = NEON[line.lineIndex % NEON.length];
@@ -364,10 +363,8 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         if (!rows) return;
 
         ctx.save();
-        ctx.globalAlpha = 0.35 + 0.45 * pulse;
+        ctx.globalAlpha = 0.7;
         ctx.strokeStyle = colour;
-        ctx.shadowColor = colour;
-        ctx.shadowBlur = 18 * pulse;
         ctx.lineWidth = Math.max(3, cellH * 0.055);
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
@@ -381,7 +378,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         });
         ctx.stroke();
 
-        ctx.globalAlpha = 0.8 + 0.2 * pulse;
+        ctx.globalAlpha = 0.95;
         ctx.lineWidth = Math.max(2, cellH * 0.03);
         for (const [reelIndex, row] of line.cells) {
           roundRect(
@@ -396,7 +393,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         }
 
         ctx.globalAlpha = 0.9;
-        ctx.shadowBlur = 0;
         ctx.fillStyle = colour;
         ctx.font = `800 ${Math.max(10, cellH * 0.14)}px ${SLOT_FONT.num}`;
         ctx.textAlign = 'left';
@@ -426,11 +422,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       <StageFxLayer
         className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}`}
       >
-        <div className="slot__bulbs" aria-hidden="true">
-          {Array.from({ length: MARQUEE_BULBS }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${(i % 3) * 0.2}s` }} />
-          ))}
-        </div>
         <div className="slot__marquee">
           <h2 className="slot__title">{t('gameUi.slotsTitle')}</h2>
           <SoundToggle />
@@ -444,13 +435,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
         <div className="slot__screen">
           <canvas ref={canvasRef} className="slot__canvas" />
-          {phase === 'RESULT' && hasWin && (
-            <div className="slot__flash" role="status">
-              {result!.winningLines.length} line
-              {result!.winningLines.length === 1 ? '' : 's'} ·{' '}
-              {formatDecimalString(totalWin, 2)} {wallet.currency}
-            </div>
-          )}
         </div>
 
         {phase === 'RESULT' && result && (
@@ -574,7 +558,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
                     className="slot__swatch"
                     style={{ background: NEON[line.lineIndex % NEON.length] }}
                   />
-                  {SLOTS_PAYLINE_NAMES[line.lineIndex]} · {line.count}× {line.symbol}
+                  {SLOTS_PAYLINE_NAMES[line.lineIndex]} · {line.count}× {SYMBOL_LABEL[line.symbol]}
                 </span>
                 <span className="slot__line-pay">
                   +{formatDecimalString(line.payout, 2)}
@@ -595,9 +579,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
                 <span className="slot__paytable-sym">
                   <span
                     className="slot__swatch"
-                    style={{ background: symbol === 'BAR' ? SYMBOL_COLOURS.BAR.edge : SYMBOL_COLOURS[symbol].body }}
+                    style={{ background: SYMBOL_COLOURS[symbol].body }}
                   />
-                  {symbol}
+                  {SYMBOL_LABEL[symbol]}
                 </span>
                 <span className="slot__paytable-val">{SLOTS_PAYTABLE[symbol][3]}</span>
                 <span className="slot__paytable-val">{SLOTS_PAYTABLE[symbol][4]}</span>

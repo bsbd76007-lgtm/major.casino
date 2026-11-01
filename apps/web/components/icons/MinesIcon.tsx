@@ -1,11 +1,8 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 const SPIKES = Array.from({ length: 8 }, (_, i) => i * 45);
 
 export function MinesIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `mines-glow-${uid}`;
 
   return (
     <svg
@@ -18,15 +15,6 @@ export function MinesIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.6" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <g stroke="#232d3a" strokeWidth="1.2" fill="none" opacity=".75">
         <rect x="5" y="5" width="11" height="11" rx="2.5" />
@@ -35,7 +23,7 @@ export function MinesIcon({ size = 40, title, ...rest }: GameIconProps) {
         <rect x="32" y="32" width="11" height="11" rx="2.5" />
       </g>
 
-      <g filter={`url(#${glow})`}>
+      <g>
         {SPIKES.map((angle) => (
           <path
             key={angle}

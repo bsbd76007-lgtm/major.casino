@@ -63,7 +63,7 @@ export function BottomDock({ category, onCategoryChange }: BottomDockProps) {
     }
     if (!item.category) return;
     if (onHome && onCategoryChange) onCategoryChange(item.category);
-    else router.push('/');
+    else router.push(item.category === 'all' ? '/' : `/?c=${item.category}`);
   };
 
   return (

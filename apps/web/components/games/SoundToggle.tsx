@@ -19,16 +19,9 @@ const CSS = `
 .sndt__btn:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .sndt__btn--music[aria-pressed="false"]::after { content: ''; position: absolute; left: 7px; right: 7px;
   top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-45deg); }
-.sndt--float { position: absolute; bottom: 8px; right: 8px; z-index: 30; margin: 0; }
-.sndt--float .sndt__btn { background: rgba(8, 9, 12, .6); border-color: rgba(255,255,255,.16); color: #fff; }
 `;
 
-export interface SoundToggleProps {
-  // Floating pins it to the bottom corner of a full-bleed stage, clear of its HUD.
-  floating?: boolean;
-}
-
-export function SoundToggle({ floating = false }: SoundToggleProps) {
+export function SoundToggle() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
   const prefs = useSoundPrefs();
@@ -41,7 +34,7 @@ export function SoundToggle({ floating = false }: SoundToggleProps) {
   }, []);
 
   return (
-    <span className={floating ? 'sndt sndt--float' : 'sndt'}>
+    <span className="sndt">
       <button
         type="button"
         className="sndt__btn"

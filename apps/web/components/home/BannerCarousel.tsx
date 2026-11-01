@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { TetherMark } from '@/components/icons/TetherMark';
+import { TournamentArt } from '@/components/tournaments/TournamentArt';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { BANNERS, BANNER_INTERVAL_MS, type Banner } from '@/lib/banners';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -25,6 +27,8 @@ const CSS = `
 .bnr__mark { position: absolute; right: -12px; bottom: -28px; font-family: var(--mj-display);
   font-size: 168px; font-weight: 800; line-height: 1; letter-spacing: -.04em;
   color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.22); white-space: nowrap; }
+.bnr__art { position: absolute; right: 4%; bottom: 0; height: 92%; width: auto; }
+.bnr__usdt { flex: none; }
 .bnr__tag { position: absolute; top: 16px; right: 16px; padding: 4px 8px; font-size: 11px;
   font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--bnr-tone);
   background: #fff; border-radius: 2px; }
@@ -33,7 +37,7 @@ const CSS = `
   padding: 14px 16px; background: rgba(8, 9, 12, .62); border-radius: var(--mj-r-lg); }
 .bnr__slide--card .bnr__plate { background: none; padding: 0; top: 50%; bottom: auto;
   transform: translateY(-50%); }
-.bnr__title { margin: 0; font-family: var(--mj-display); font-size: 22px; font-weight: 700;
+.bnr__title { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--mj-display); font-size: 22px; font-weight: 700;
   line-height: 1.15; letter-spacing: -.01em; }
 .bnr__text { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(255,255,255,.82); }
 .bnr__cta { margin-top: 4px; padding: 8px 14px; font-size: 13px; font-weight: 700;
@@ -62,6 +66,7 @@ const CSS = `
   .bnr__text { font-size: 12.5px; }
   .bnr__plate { left: 12px; bottom: 12px; padding: 10px 12px; max-width: calc(100% - 24px); }
   .bnr__mark { font-size: 104px; bottom: -16px; }
+  .bnr__art { height: 70%; right: 2%; opacity: .9; }
   .bnr__stripe { display: none; }
   .bnr__dots { right: 12px; bottom: 12px; }
   .bnr__slide--card .bnr__plate { max-width: calc(100% - 120px); }
@@ -95,12 +100,15 @@ function Slide({ banner, index }: { banner: Banner; index: number }) {
         <span className="bnr__card" aria-hidden="true">
           <span className="bnr__stripe" />
           <span className="bnr__stripe" />
-          <span className="bnr__mark">{banner.mark}</span>
+          {banner.id === 'tournament' ? <TournamentArt className="bnr__art" /> : <span className="bnr__mark">{banner.mark}</span>}
           <span className="bnr__tag">Major</span>
         </span>
       )}
       <span className="bnr__plate">
-        <span className="bnr__title">{t(banner.titleKey)}</span>
+        <span className="bnr__title">
+          {banner.id === 'tournament' && <TetherMark size={22} className="bnr__usdt" />}
+          {t(banner.titleKey)}
+        </span>
         <span className="bnr__text">{t(banner.textKey)}</span>
         <span className="bnr__cta">{t(banner.ctaKey)}</span>
       </span>

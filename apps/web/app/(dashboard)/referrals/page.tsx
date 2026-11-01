@@ -1,12 +1,15 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-
-import { API_URL } from '@/lib/token';
+import { useRtpMap } from '@/hooks/useGameRtp';
+import { CATALOGUE } from '@/lib/gameCatalogue';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
+import { API_URL } from '@/lib/token';
+import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 interface ReferralSummary {
   referralCode: string;
@@ -25,20 +28,61 @@ type Status =
 
 type Notice = { tone: 'ok' | 'err'; text: string } | null;
 
+// The estimate's assumed house edge; the per-game table shows the real ones.
+const AVERAGE_EDGE = 0.08;
+
+const STYLE_ID = 'mj-referrals-styles';
+const CSS = `
+.refx-link { display: flex; gap: 8px; flex-wrap: wrap; }
+.refx-input { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-family: var(--mj-num); font-size: 13.5px;
+  color: var(--mj-text); background: var(--mj-sunken); border: 1px solid var(--mj-line); border-radius: var(--mj-r); }
+.refx-ghost { padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--mj-text);
+  background: var(--mj-hover); border: 1px solid var(--mj-line); border-radius: var(--mj-r); cursor: pointer;
+  text-decoration: none; }
+.refx-ghost:hover { background: var(--mj-hover-2); }
+.refx-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.refx-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mj-dim); }
+.refx-stat b { display: block; margin: 4px 0 2px; font-family: var(--mj-num); font-size: 22px; font-weight: 700;
+  color: var(--mj-text); }
+.refx-stat small { font-size: 12px; color: var(--mj-muted); }
+.refx-msg { margin: 0 0 12px; font-size: 13px; }
+.refx-msg--ok { color: #22c55e; }
+.refx-msg--err { color: #ef4444; }
+.refx-steps { margin: 0; padding-left: 20px; }
+.refx-steps li { margin-bottom: 8px; font-size: 13.5px; line-height: 1.65; color: var(--mj-muted); }
+.refx-num { font-family: var(--mj-num); text-align: right !important; }
+.refx-calc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px; }
+.refx-calc label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--mj-muted); }
+.refx-calc input { padding: 8px 10px; font-family: var(--mj-num); font-size: 15px; color: var(--mj-text);
+  background: var(--mj-sunken); border: 1px solid var(--mj-line); border-radius: var(--mj-r); }
+.refx-result { margin: 16px 0 4px !important; font-family: var(--mj-num); font-size: 22px; font-weight: 700;
+  color: var(--mj-gold) !important; }
+@media (max-width: 760px) { .refx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .refx-calc { grid-template-columns: minmax(0, 1fr); } }
+`;
+
 function referralLink(code: string): string {
   if (typeof window === 'undefined') return '';
   return `${window.location.origin}/register?ref=${encodeURIComponent(code)}`;
 }
 
+const usd = (value: number) =>
+  `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export default function ReferralsPage() {
+  useInjectedStyles(STYLE_ID, CSS);
   const { token, balance } = useGameSocket();
   const { t } = useLanguage();
+  const rtp = useRtpMap();
 
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [notice, setNotice] = useState<Notice>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'link' | 'code' | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [link, setLink] = useState('');
+  const [players, setPlayers] = useState('10');
+  const [wager, setWager] = useState('500');
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -52,8 +96,8 @@ export default function ReferralsPage() {
           kind: 'error',
           message:
             response.status === 401
-              ? 'Your session has expired. Sign in again.'
-              : `Could not load your referral data (${response.status}).`,
+              ? t('referrals.errSession')
+              : t('referrals.errLoad', { status: response.status }),
         });
         return;
       }
@@ -61,26 +105,25 @@ export default function ReferralsPage() {
       setStatus({ kind: 'ready', data });
       setLink(referralLink(data.referralCode));
     } catch {
-      setStatus({ kind: 'error', message: 'Could not reach the Major Casino server.' });
+      setStatus({ kind: 'error', message: t('referrals.errServer') });
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const copy = async () => {
-    if (!link) return;
+  const copy = async (what: 'link' | 'code', text: string) => {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(text);
     } catch {
       const field = document.getElementById('ref-link') as HTMLInputElement | null;
       field?.select();
-      setNotice({ tone: 'err', text: 'Copy was blocked — the link is selected, press ⌘/Ctrl+C.' });
+      setNotice({ tone: 'err', text: t('referrals.copyBlocked') });
       return;
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopied(what);
+    setTimeout(() => setCopied(null), 2000);
   };
 
   const claim = async () => {
@@ -97,127 +140,207 @@ export default function ReferralsPage() {
         body: JSON.stringify({}),
       });
       const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-
       if (!response.ok) {
         setNotice({
           tone: 'err',
           text:
             body.error === 'nothing_to_claim'
-              ? 'There is nothing to claim yet.'
+              ? t('referrals.errNothing')
               : body.error === 'wallet_not_found'
-                ? 'No wallet found for this account.'
-                : `Claim failed (${response.status}).`,
+                ? t('referrals.errWallet')
+                : t('referrals.errClaim', { status: response.status }),
         });
         return;
       }
-
       setNotice({
         tone: 'ok',
-        text: `Transferred ${formatDecimalString(String(body.claimed), 2)} to your main balance.`,
+        text: t('referrals.claimedOk', { amount: formatDecimalString(String(body.claimed), 2) }),
       });
       await load();
     } catch {
-      setNotice({ tone: 'err', text: 'Could not reach the Major Casino server.' });
+      setNotice({ tone: 'err', text: t('referrals.errServer') });
     } finally {
       setClaiming(false);
     }
   };
 
-  if (status.kind === 'loading') {
-    return <p className="ref__note">{t('referrals.loadingDashboard')}</p>;
-  }
-  if (status.kind === 'error') {
-    return (
-      <div className="ref__alert" role="alert">
-        <strong>{t('referrals.unavailable')}</strong> {status.message}
-      </div>
-    );
-  }
-
-  const data = status.data;
-  const hasEarnings = compareDecimal(data.claimable, '0') > 0;
+  const data = status.kind === 'ready' ? status.data : null;
+  const share = data ? Number(data.revSharePercentage) / 100 : 0.5;
+  const percentLabel = data ? formatDecimalString(data.revSharePercentage, 0) : '50';
+  const hasEarnings = data ? compareDecimal(data.claimable, '0') > 0 : false;
+  const estimate =
+    (Number(players) || 0) * (Number(wager) || 0) * AVERAGE_EDGE * share;
 
   return (
-    <div className="ref">
-      <header className="ref__head">
-        <h1 className="ref__title">{t('referrals.headTitle')}</h1>
-        <p className="ref__sub">
-          {t('referrals.headSub', {
-            percent: formatDecimalString(data.revSharePercentage, 2),
-          })}
-        </p>
-      </header>
+    <div className="doc">
+      <h1 className="info__title">{t('referrals.headTitle')}</h1>
+      <p className="info__lede">{t('referrals.headSub', { percent: percentLabel })}</p>
 
-      <section className="ref__panel">
-        <span className="ref__legend">{t('referrals.yourLink')}</span>
-        <div className="ref__linkrow">
-          <input
-            id="ref-link"
-            className="ref__input"
-            value={link}
-            readOnly
-            onFocus={(event) => event.currentTarget.select()}
-            aria-label={t('referrals.yourLink')}
-          />
-          <button type="button" className="ref__btn ref__btn--primary" onClick={copy}>
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-        </div>
-        <p className="ref__note">
-          {t('referrals.yourCodeIs')} <code>{data.referralCode}</code>
+      {status.kind === 'loading' && token && <p className="info__lede">{t('referrals.loadingDashboard')}</p>}
+      {status.kind === 'error' && (
+        <p className="info__lede" role="alert">
+          <b>{t('referrals.unavailable')}</b> {status.message}
         </p>
+      )}
+
+      {data && (
+        <>
+          <section className="info__section">
+            <h2>{t('referrals.yourLink')}</h2>
+            <div className="refx-link">
+              <input
+                id="ref-link"
+                className="refx-input"
+                value={link}
+                readOnly
+                onFocus={(event) => event.currentTarget.select()}
+                aria-label={t('referrals.yourLink')}
+              />
+              <button type="button" className="info__cta" onClick={() => void copy('link', link)}>
+                {copied === 'link' ? t('referrals.copied') : t('referrals.copy')}
+              </button>
+              <a
+                className="refx-ghost"
+                href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('referrals.shareText'))}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('referrals.shareTelegram')}
+              </a>
+            </div>
+            <p style={{ marginTop: 12 }}>
+              {t('referrals.yourCodeIs')} <code>{data.referralCode}</code>{' '}
+              <button type="button" className="refx-ghost" onClick={() => void copy('code', data.referralCode)}>
+                {copied === 'code' ? t('referrals.copied') : t('referrals.copyCode')}
+              </button>
+            </p>
+          </section>
+
+          <section className="info__section">
+            <div className="refx-stats">
+              <div className="refx-stat">
+                <span>{t('referrals.totalInvited')}</span>
+                <b>{data.totalInvited.toLocaleString()}</b>
+              </div>
+              <div className="refx-stat">
+                <span>{t('referrals.activeDepositors')}</span>
+                <b>{data.activeDepositors.toLocaleString()}</b>
+                <small>{t('referrals.activeDepositorsHint')}</small>
+              </div>
+              <div className="refx-stat">
+                <span>{t('referrals.currentRevShare')}</span>
+                <b>{percentLabel}%</b>
+                <small>{t('referrals.ofNetLosses')}</small>
+              </div>
+              <div className="refx-stat">
+                <span>{t('referrals.totalClaimable')}</span>
+                <b>
+                  {formatDecimalString(data.claimable, 2)} {data.currency}
+                </b>
+                <small>
+                  {t('referrals.lifetime', {
+                    amount: formatDecimalString(data.lifetimeEarned, 2),
+                    currency: data.currency,
+                  })}
+                </small>
+              </div>
+            </div>
+          </section>
+
+          <section className="info__section">
+            <h2>{t('referrals.claim')}</h2>
+            <p>
+              {t('referrals.claimNote', {
+                balance: `${balance.hasSynced ? balance.formatted : '—'} ${balance.currency}`,
+              })}
+            </p>
+            {notice && (
+              <p className={`refx-msg refx-msg--${notice.tone}`} role="alert">
+                {notice.text}
+              </p>
+            )}
+            <button type="button" className="info__cta" disabled={!hasEarnings || claiming} onClick={claim}>
+              {claiming
+                ? t('referrals.claiming')
+                : hasEarnings
+                  ? t('referrals.claimButton', {
+                      amount: formatDecimalString(data.claimable, 2),
+                      currency: data.currency,
+                    })
+                  : t('referrals.nothingYet')}
+            </button>
+          </section>
+        </>
+      )}
+
+      <section className="info__section">
+        <h2>{t('referrals.stepsTitle')}</h2>
+        <ol className="refx-steps">
+          <li>{t('referrals.step1')}</li>
+          <li>{t('referrals.step2')}</li>
+          <li>{t('referrals.step3', { percent: percentLabel })}</li>
+        </ol>
+        <h3>{t('referrals.formulaTitle')}</h3>
+        <p>{t('referrals.formula', { percent: percentLabel })}</p>
       </section>
 
-      <section className="ref__grid">
-        <div className="ref__stat">
-          <span>{t('referrals.totalInvited')}</span>
-          <b>{data.totalInvited.toLocaleString()}</b>
-        </div>
-        <div className="ref__stat">
-          <span>{t('referrals.activeDepositors')}</span>
-          <b>{data.activeDepositors.toLocaleString()}</b>
-          <em>{t('referrals.activeDepositorsHint')}</em>
-        </div>
-        <div className="ref__stat">
-          <span>{t('referrals.currentRevShare')}</span>
-          <b>{formatDecimalString(data.revSharePercentage, 2)}%</b>
-          <em>{t('referrals.ofNetLosses')}</em>
-        </div>
-        <div className="ref__stat ref__stat--accent">
-          <span>{t('referrals.totalClaimable')}</span>
-          <b>
-            {formatDecimalString(data.claimable, 2)} <i>{data.currency}</i>
-          </b>
-          <em>
-            {formatDecimalString(data.lifetimeEarned, 2)} {data.currency} earned all-time
-          </em>
+      <section className="info__section">
+        <h2>{t('referrals.perGameTitle')}</h2>
+        <div className="info__table-wrap">
+          <table className="info__table">
+            <thead>
+              <tr>
+                <th>{t('referrals.colGame')}</th>
+                <th className="refx-num">{t('referrals.colEdge')}</th>
+                <th className="refx-num">{t('referrals.colYou')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CATALOGUE.map((game) => {
+                const gameRtp = rtp[game.engine];
+                if (gameRtp === undefined) return null;
+                const edge = Math.max(0, 100 - gameRtp) / 100;
+                return (
+                  <tr key={game.slug}>
+                    <td>{t(`games.${game.slug}.name`)}</td>
+                    <td className="refx-num">{(edge * 100).toFixed(1)}%</td>
+                    <td className="refx-num">
+                      <b>{usd(100 * edge * share)}</b>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section className="ref__panel">
-        <span className="ref__legend">{t('referrals.claim')}</span>
-        <p className="ref__note">
-          Moves your full claimable balance into your main balance, where it can
-          be wagered or withdrawn. Your current balance is{' '}
-          <b>{balance.hasSynced ? balance.formatted : '—'} {balance.currency}</b>.
+      <section className="info__section">
+        <h2>{t('referrals.calcTitle')}</h2>
+        <div className="refx-calc">
+          <label>
+            {t('referrals.calcPlayers')}
+            <input inputMode="numeric" value={players} onChange={(e) => setPlayers(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+          </label>
+          <label>
+            {t('referrals.calcWager')}
+            <input inputMode="numeric" value={wager} onChange={(e) => setWager(e.target.value.replace(/\D/g, '').slice(0, 8))} />
+          </label>
+        </div>
+        <p className="refx-result">{t('referrals.calcResult', { amount: usd(estimate) })}</p>
+        <p>{t('referrals.calcNote')}</p>
+      </section>
+
+      <section className="info__section">
+        <h2>{t('referrals.rulesTitle')}</h2>
+        <ul className="info__list">
+          {[1, 2, 3].map((n) => (
+            <li key={n}>{t(`referrals.rule${n}`)}</li>
+          ))}
+        </ul>
+        <p style={{ marginTop: 12 }}>
+          <Link href="/partner-program">{t('referrals.moreTerms')}</Link>
         </p>
-        {notice && (
-          <p className={`ref__msg ref__msg--${notice.tone}`} role="alert">
-            {notice.text}
-          </p>
-        )}
-        <button
-          type="button"
-          className="ref__btn ref__btn--primary"
-          disabled={!hasEarnings || claiming}
-          onClick={claim}
-        >
-          {claiming
-            ? 'Transferring…'
-            : hasEarnings
-              ? `Claim ${formatDecimalString(data.claimable, 2)} ${data.currency} → Main balance`
-              : 'Nothing to claim yet'}
-        </button>
       </section>
     </div>
   );

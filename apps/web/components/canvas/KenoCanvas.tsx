@@ -1,29 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-import {
-  useCanvasRenderer,
-  usePrefersReducedMotion,
-  type CanvasFrame,
-} from '@/lib/useCanvasRenderer';
+import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 
-import {
-  BOARD,
-  FONT,
-  GOLD,
-  GOLD_SOFT,
-  ON_ACCENT,
-  alpha,
-  drawBackdrop,
-  TABLES,
-  drawBox,
-  drawFaceText,
-  faces,
-  makeScene,
-  makeTileGrid,
-  shade,
-} from './three';
+import { FONT } from './three';
 
 export type KenoTileState = 'idle' | 'picked' | 'drawn' | 'hit';
 
@@ -39,15 +20,45 @@ export interface KenoCanvasProps {
   className?: string;
 }
 
-const THEME = TABLES.keno;
-const PICKED = '#0e8fb3';
-const DRAWN = '#6b2c40';
-const ROW_COLOURS = ['#1f4a7a', '#24407f', '#3a3683', '#4a2f7c', '#5a2b6e'] as const;
-const rowColour = (tile: number, columns: number) =>
-  ROW_COLOURS[Math.floor(tile / columns) % ROW_COLOURS.length];
+// A flat board: square tiles in one plane, each state a single colour.
+const SURFACE = '#111216';
+const TILE = {
+  idle: '#1c1d23',
+  hover: '#26272f',
+  picked: '#1f57d6',
+  drawn: '#2b2c34',
+  hit: '#22c55e',
+} as const;
+const LABEL = {
+  idle: '#c9ccd6',
+  picked: '#ffffff',
+  drawn: '#6a6a76',
+  hit: '#052e16',
+} as const;
+const PAD = 16;
+const GAP_RATIO = 0.12;
 
-const THICKNESS = { idle: 10, hover: 14, picked: 20, drawn: 7, hit: 24 } as const;
-const TURN_MS = 240;
+function makeGrid(width: number, height: number, columns: number, rows: number) {
+  const pitch = Math.min((width - PAD * 2) / columns, (height - PAD * 2) / rows);
+  const gap = pitch * GAP_RATIO;
+  const size = pitch - gap;
+  const left = (width - pitch * columns + gap) / 2;
+  const top = (height - pitch * rows + gap) / 2;
+  return {
+    size,
+    cellOf: (tile: number) => ({
+      x: left + (tile % columns) * pitch,
+      y: top + Math.floor(tile / columns) * pitch,
+    }),
+    indexAt: ({ x, y }: { x: number; y: number }) => {
+      const col = Math.floor((x - left) / pitch);
+      const row = Math.floor((y - top) / pitch);
+      if (col < 0 || col >= columns || row < 0 || row >= rows) return null;
+      if (x - left - col * pitch > size || y - top - row * pitch > size) return null;
+      return row * columns + col;
+    },
+  };
+}
 
 export function KenoCanvas({
   tileCount,
@@ -60,12 +71,10 @@ export function KenoCanvas({
   height = 400,
   className,
 }: KenoCanvasProps) {
-  const reducedMotion = usePrefersReducedMotion();
   const rows = Math.max(1, Math.ceil(tileCount / columns));
 
   const [hovered, setHovered] = useState<number | null>(null);
-  const gridRef = useRef<ReturnType<typeof makeTileGrid> | null>(null);
-  const turnedAtRef = useRef(new Map<number, number>());
+  const gridRef = useRef<ReturnType<typeof makeGrid> | null>(null);
 
   const pickSet = useMemo(() => new Set(picks), [picks]);
   const drawnSet = useMemo(() => new Set(drawn), [drawn]);
@@ -82,106 +91,41 @@ export function KenoCanvas({
     [drawnSet, pickSet]
   );
 
-  useEffect(() => {
-    const turned = turnedAtRef.current;
-    const now = performance.now();
-    for (const tile of drawnSet) if (!turned.has(tile)) turned.set(tile, now);
-    for (const tile of [...turned.keys()]) if (!drawnSet.has(tile)) turned.delete(tile);
-  }, [drawnSet]);
-
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h }: CanvasFrame) => {
-        const scene = makeScene(width, h, { top: 0.1, bottom: 0.95, focus: 0.55, far: 2.3 });
-        const inset = Math.min(width * 0.06, 34);
-        const grid = makeTileGrid(scene, {
-          columns,
-          rows,
-          x0: inset,
-          x1: width - inset,
-          y0: 0.05,
-          y1: 0.95,
-          gap: 0.16,
-        });
+        const grid = makeGrid(width, h, columns, rows);
         gridRef.current = grid;
 
-        const anyHit = [...drawnSet].some((tile) => pickSet.has(tile));
-        drawBackdrop(ctx, scene, {
-          theme: THEME,
-          glow: anyHit ? GOLD : THEME.hue,
-          glowStrength: anyHit ? 0.12 : 0.08,
-        });
+        ctx.fillStyle = SURFACE;
+        ctx.fillRect(0, 0, width, h);
 
-        const now = performance.now();
-        const label = Math.max(9, Math.min(15, width / (columns * 3.4)));
+        const label = Math.max(10, Math.min(16, grid.size * 0.34));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
 
-        for (const tile of grid.drawOrder()) {
-          if (tile >= tileCount) continue;
+        for (let tile = 0; tile < tileCount; tile += 1) {
           const state = stateOf(tile);
-          const isHovered = hovered === tile && interactive;
-
-          let thickness: number;
-          if (state === 'idle') thickness = isHovered ? THICKNESS.hover : THICKNESS.idle;
-          else if (state === 'picked') thickness = THICKNESS.picked;
-          else {
-            const turnedAt = turnedAtRef.current.get(tile) ?? now;
-            const t = reducedMotion ? 1 : Math.min(1, (now - turnedAt) / TURN_MS);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const from = state === 'hit' ? THICKNESS.picked : THICKNESS.idle;
-            const to = state === 'hit' ? THICKNESS.hit : THICKNESS.drawn;
-            const overshoot =
-              state === 'hit' && !reducedMotion ? Math.sin(t * Math.PI) * 5 : 0;
-            thickness = from + (to - from) * eased + overshoot;
-          }
-
-          const box = grid.boxOf(tile, { thickness });
-          const lift = state === 'drawn' ? 0.3 : isHovered ? 1.3 : 1;
-          drawBox(ctx, scene, box, tileFaces(state, isHovered, rowColour(tile, columns)), lift);
-
-          if (state === 'hit') {
-            const turnedAt = turnedAtRef.current.get(tile) ?? now;
-            const flash = reducedMotion ? 0 : Math.max(0, 1 - (now - turnedAt) / 700);
-            if (flash > 0) {
-              const centre = scene.project((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, box.z1);
-              const r = (box.x1 - box.x0) * scene.scale(box.y1) * (0.6 + flash * 0.9);
-              ctx.beginPath();
-              ctx.arc(centre.x, centre.y, r, 0, Math.PI * 2);
-              ctx.fillStyle = alpha(GOLD, 0.22 * flash);
-              ctx.fill();
-            }
-          }
-
-          drawFaceText(ctx, scene, box, 'top', String(tile + 1), {
-            fill: labelColour(state),
-            size: label,
-            weight: state === 'idle' ? 600 : 700,
-            family: FONT.num,
-          });
+          const { x, y } = grid.cellOf(tile);
+          const isHovered = hovered === tile && interactive && state === 'idle';
+          ctx.beginPath();
+          ctx.roundRect(x, y, grid.size, grid.size, grid.size * 0.14);
+          ctx.fillStyle = isHovered ? TILE.hover : TILE[state];
+          ctx.fill();
+          ctx.fillStyle = LABEL[state];
+          ctx.font = `${state === 'idle' ? 600 : 700} ${label}px ${FONT.num}`;
+          ctx.fillText(String(tile + 1), x + grid.size / 2, y + grid.size / 2 + 1);
         }
 
         if (picks.length === 0 && drawn.length === 0) {
-          const centre = scene.project(scene.vanishX, 0.5, 74);
-          ctx.fillStyle = BOARD.muted;
+          ctx.fillStyle = 'rgba(17, 18, 22, .78)';
+          ctx.fillRect(0, h / 2 - 18, width, 36);
+          ctx.fillStyle = '#9b9ba6';
           ctx.font = `600 13px ${FONT.body}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('Pick your numbers', centre.x, centre.y);
+          ctx.fillText('Pick your numbers', width / 2, h / 2);
         }
-
       },
-    [
-      columns,
-      rows,
-      tileCount,
-      stateOf,
-      hovered,
-      interactive,
-      drawnSet,
-      pickSet,
-      picks.length,
-      drawn.length,
-      reducedMotion,
-    ]
+    [columns, rows, tileCount, stateOf, hovered, interactive, picks.length, drawn.length]
   );
 
   const canvasRef = useCanvasRenderer(draw);
@@ -220,32 +164,6 @@ export function KenoCanvas({
       }}
     />
   );
-}
-
-function tileFaces(state: KenoTileState, hovered: boolean, idle: string) {
-  switch (state) {
-    case 'picked':
-      return faces(PICKED);
-    case 'hit':
-      return faces(GOLD, { top: GOLD_SOFT });
-    case 'drawn':
-      return faces(DRAWN);
-    default:
-      return faces(hovered ? shade(idle, 0.18) : idle);
-  }
-}
-
-function labelColour(state: KenoTileState): string {
-  switch (state) {
-    case 'picked':
-      return ON_ACCENT;
-    case 'hit':
-      return '#3a2a08';
-    case 'drawn':
-      return '#e7b9c6';
-    default:
-      return '#dfe6f5';
-  }
 }
 
 export default KenoCanvas;

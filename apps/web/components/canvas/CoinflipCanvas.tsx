@@ -9,7 +9,7 @@ import {
 } from '@/lib/useCanvasRenderer';
 import { sfx } from '@/lib/sound';
 
-import { CITY, drawCity, drawCracks } from './city';
+import { drawStage } from './stage';
 import { FONT, GOLD, GOLD_DEEP, GOLD_SOFT, alpha, shade } from './three';
 
 export type CoinSide = 'HEADS' | 'TAILS';
@@ -29,12 +29,11 @@ export interface CoinflipCanvasProps {
   className?: string;
 }
 
-// The coin hops over Major City while the server decides, then arcs down onto
-// the street marker for the side it landed: a soft touchdown and a green
-// glow on a win, a slam that cracks the asphalt and floods red on a loss.
+// The coin hops while the server decides, then arcs down onto the marker for
+// the side it landed; the marker turns green or red with the result.
 const FLIP_RATE = 11;
-const LAND_MS = 1300;
-const AFTER_MS = 1400;
+const LAND_MS = 2100;
+const COIN_INK = '#8a6a12';
 const WIN = '#22c55e';
 const LOSS = '#ef4444';
 
@@ -95,12 +94,11 @@ export function CoinflipCanvas({
 
   const draw = useMemo(
     () =>
-      ({ ctx, width, height: h, time, delta }: CanvasFrame) => {
+      ({ ctx, width, height: h, delta }: CanvasFrame) => {
         const now = performance.now();
-        const t = time / 1000;
-        const { streetY } = drawCity(ctx, width, h, { time: t, street: 0.72, traffic: false });
+        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.72, emblem: { x: 0.5, y: 0.36 } });
 
-        // Two markers on the boulevard, one per face.
+        // Two markers on the floor, one per face.
         const markerY = streetY + (h - streetY) * 0.5;
         const markers: Record<CoinSide, number> = { HEADS: width * 0.3, TAILS: width * 0.7 };
         const markerRx = Math.min(width * 0.14, 90);
@@ -181,7 +179,7 @@ export function CoinflipCanvas({
         flipRef.current = flip;
         coinRef.current = { x: x / width, y: y / h };
 
-        // Shadow on the street, smaller the higher the coin is.
+        // Shadow on the floor, smaller the higher the coin is.
         const height01 = Math.max(0, Math.min(1, (markerY - y) / (markerY - h * 0.1)));
         const shadowX = landing ? x : hoverX;
         ctx.fillStyle = 'rgba(0,0,0,.45)';
@@ -189,39 +187,7 @@ export function CoinflipCanvas({
         ctx.ellipse(shadowX, markerY, radius * (1 - height01 * 0.55), markerRy * 0.45 * (1 - height01 * 0.5), 0, 0, Math.PI * 2);
         ctx.fill();
 
-        if (settled && landing && !landing.win) {
-          const crack = reducedMotion ? 1 : Math.min(1, sinceLand / 260);
-          drawCracks(ctx, x, markerY, markerRx * 1.6, crack, '#050506', 5);
-          drawCracks(ctx, x, markerY, markerRx * 1.6, crack, alpha(LOSS, 0.75), 5);
-          if (!reducedMotion && sinceLand < 600) {
-            const dust = sinceLand / 600;
-            for (let i = 0; i < 10; i += 1) {
-              const a = (i / 10) * Math.PI;
-              ctx.fillStyle = alpha('#8b8f99', 0.6 * (1 - dust));
-              ctx.fillRect(
-                x + Math.cos(a + Math.PI) * radius * (0.8 + dust * 1.6),
-                markerY - Math.sin(a) * radius * dust * 1.2,
-                4,
-                4
-              );
-            }
-          }
-        }
-
         drawCoin(ctx, x, y, radius, flip);
-
-        if (settled && landing && sinceLand < AFTER_MS) {
-          const fade = 1 - sinceLand / AFTER_MS;
-          ctx.fillStyle = alpha(landing.win ? WIN : LOSS, 0.22 * fade);
-          ctx.fillRect(0, 0, width, h);
-          if (landing.win && !reducedMotion) {
-            ctx.beginPath();
-            ctx.ellipse(x, markerY, markerRx * (1 + (1 - fade) * 0.8), markerRy * (1 + (1 - fade) * 0.8), 0, 0, Math.PI * 2);
-            ctx.strokeStyle = alpha(WIN, fade);
-            ctx.lineWidth = 3;
-            ctx.stroke();
-          }
-        }
 
         const current = flightRef.current;
         if (!landing && !spinning && !current) {
@@ -247,7 +213,7 @@ export function CoinflipCanvas({
         flight
           ? `Coin landed ${flight.landed}`
           : spinning
-            ? 'Coin flipping over the city'
+            ? 'Coin flipping'
             : `Coin resting on ${pick}`
       }
     />
@@ -286,7 +252,7 @@ function drawCoin(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 
   if (squash > 0.2) {
     ctx.scale(1, squash);
-    ctx.fillStyle = CITY.signEdge;
+    ctx.fillStyle = COIN_INK;
     ctx.font = `800 ${Math.round(r * 0.95)}px ${FONT.display}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

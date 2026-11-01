@@ -9,6 +9,7 @@ import { FeedSkeleton } from '@/components/feed/ShimmerSkeleton';
 import { GAME_ICONS } from '@/components/icons';
 
 import { apiFetch } from '@/lib/api';
+import { isDecimalString } from '@/lib/decimal';
 import { gameIdentity } from '@/lib/gameIdentity';
 import { betProfit, formatSignedUsd, isWin, type LiveBet } from '@/lib/liveBets';
 
@@ -22,7 +23,7 @@ interface LiveBetsFeedProps {
 }
 
 export default function LiveBetsFeed({ compact = false }: LiveBetsFeedProps) {
-  const { socket, token } = useGameSocket();
+  const { socket, token, whenRevealed } = useGameSocket();
   const { t } = useLanguage();
   const [tab, setTab] = useState<Tab>('All Bets');
   const [bets, setBets] = useState<LiveBet[]>([]);
@@ -34,7 +35,14 @@ export default function LiveBetsFeed({ compact = false }: LiveBetsFeedProps) {
     const unsubscribe = socket.subscribe('LIVE_BET', (data) => {
       const userId = String(data.userId ?? '');
       const timestamp = typeof data.timestamp === 'number' ? data.timestamp : Date.now();
-      setBets((prev) =>
+      const betAmount = String(data.betAmount ?? '0');
+      const payout = String(data.payout ?? '0');
+      // The feed is a wall of wins: only a round that paid back more than
+      // its stake is shown.
+      if (!isDecimalString(betAmount) || !isDecimalString(payout) || !isWin({ betAmount, payout })) return;
+      // The feed would otherwise announce the player's own result before
+      // the wheel or the ball has finished on their screen.
+      whenRevealed(() => setBets((prev) =>
         [
           {
             id: `live-${timestamp}-${userId}`,
@@ -48,10 +56,10 @@ export default function LiveBetsFeed({ compact = false }: LiveBetsFeedProps) {
           },
           ...prev,
         ].slice(0, MAX_ROWS)
-      );
+      ));
     });
     return unsubscribe;
-  }, [socket]);
+  }, [socket, whenRevealed]);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +70,10 @@ export default function LiveBetsFeed({ compact = false }: LiveBetsFeedProps) {
         if (!active || !Array.isArray(rows)) return;
         setBets((prev) => {
           const seen = new Set(prev.map((bet) => bet.id));
-          return [...prev, ...rows.filter((bet) => !seen.has(bet.id))].slice(0, MAX_ROWS);
+          return [
+            ...prev,
+            ...rows.filter((bet) => !seen.has(bet.id) && isWin(bet)),
+          ].slice(0, MAX_ROWS);
         });
       })
       .catch(() => {

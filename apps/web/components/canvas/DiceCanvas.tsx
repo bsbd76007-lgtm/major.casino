@@ -9,7 +9,7 @@ import {
 } from '@/lib/useCanvasRenderer';
 import { sfx } from '@/lib/sound';
 
-import { drawCity, drawCracks } from './city';
+import { drawStage } from './stage';
 
 import {
   BOARD,
@@ -39,10 +39,7 @@ export interface DiceCanvasProps {
   className?: string;
 }
 
-const SLIDE_MS = 950;
-const AFTER_MS = 1300;
-const WIN = '#22c55e';
-const LOSS = '#ef4444';
+const SLIDE_MS = 1700;
 
 // Pip layout per face on a 3×3 grid, row-major.
 const PIPS: Record<number, number[]> = {
@@ -86,8 +83,8 @@ export function DiceCanvas({
 
   const draw = useMemo(
     () =>
-      ({ ctx, width, height: h, time }: CanvasFrame) => {
-        const { streetY } = drawCity(ctx, width, h, { time: time / 1000, street: 0.7, traffic: false, dim: 0.12 });
+      ({ ctx, width, height: h }: CanvasFrame) => {
+        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.7, emblem: { x: 0.5, y: 0.38 } });
         const now = performance.now();
 
         const pad = Math.min(width * 0.08, 44);
@@ -100,7 +97,8 @@ export function DiceCanvas({
         let marker = markerRef.current;
         if (slide) {
           const t = reducedMotion ? 1 : Math.min(1, (performance.now() - slide.startedAt) / SLIDE_MS);
-          const eased = 1 - Math.pow(1 - t, 4);
+          // The marker races, then crawls the last few points to the roll.
+          const eased = 1 - Math.pow(1 - t, 5);
           marker = slide.from + (slide.to - slide.from) * eased;
           if (t >= 1 && !slide.done) {
             slide.done = true;
@@ -211,32 +209,13 @@ export function DiceCanvas({
           slide && !settled
             ? (Math.floor(p * 14) % 6) + 1
             : Math.min(6, Math.floor(((settled && roll !== null ? roll : marker) / 100) * 6) + 1);
-        const since = settled && slide ? now - slide.startedAt - SLIDE_MS : Infinity;
 
         ctx.fillStyle = 'rgba(0,0,0,.45)';
         ctx.beginPath();
         ctx.ellipse(markerX, groundY + die * 0.5, die * (0.6 - Math.min(0.3, bounce / h)), die * 0.16, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        if (settled && won === false && since < Infinity) {
-          const crack = reducedMotion ? 1 : Math.min(1, since / 240);
-          drawCracks(ctx, markerX, groundY + die * 0.5, die * 2.6, crack, '#050506', 9);
-          drawCracks(ctx, markerX, groundY + die * 0.5, die * 2.6, crack, alpha(LOSS, 0.75), 9);
-        }
         drawDie(ctx, markerX, groundY - bounce, die, spin, face, outcome);
-
-        if (settled && won !== null && since < AFTER_MS) {
-          const fade = 1 - since / AFTER_MS;
-          ctx.fillStyle = alpha(won ? WIN : LOSS, 0.2 * fade);
-          ctx.fillRect(0, 0, width, h);
-          if (won && !reducedMotion) {
-            ctx.beginPath();
-            ctx.arc(markerX, groundY, die * (0.8 + (1 - fade) * 2.4), 0, Math.PI * 2);
-            ctx.strokeStyle = alpha(WIN, fade);
-            ctx.lineWidth = 3;
-            ctx.stroke();
-          }
-        }
 
       },
     [target, direction, roll, won, reducedMotion]

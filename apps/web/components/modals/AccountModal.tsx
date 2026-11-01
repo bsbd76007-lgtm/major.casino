@@ -57,7 +57,7 @@ const STYLE_ID = 'mj-account-modal-styles';
 const CSS = `
 .acc__overlay { position: fixed; inset: 0; z-index: 120; display: flex;
   align-items: center; justify-content: center; padding: 12px;
-  background: rgba(5, 10, 16, .72); backdrop-filter: blur(4px); }
+  background: rgba(5, 10, 16, .72); }
 
 .acc__panel { position: relative; display: flex; flex-direction: column;
   width: 100%; max-width: 460px; max-height: min(88vh, 760px); overflow-y: auto;

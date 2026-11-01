@@ -8,20 +8,30 @@ export const SLOT_FONT = {
   num: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const;
 
-const GOLD = '#e0b055';
-const GOLD_SOFT = '#f0cb85';
-const GOLD_DEEP = '#b8862f';
-const INK = '#141419';
 
-export const SYMBOL_COLOURS: Record<SlotSymbol, { body: string; edge: string; glow: string }> = {
-  CHERRY: { body: '#e5484d', edge: '#7f1d1d', glow: '#d69199' },
-  LEMON: { body: '#e0b055', edge: '#854d0e', glow: '#fde68a' },
-  ORANGE: { body: '#fb923c', edge: '#7c2d12', glow: '#fed7aa' },
-  PLUM: { body: '#a855f7', edge: '#4c1d95', glow: '#e9d5ff' },
-  BELL: { body: '#fbbf24', edge: '#78350f', glow: '#fef3c7' },
-  BAR: { body: '#1a1f2a', edge: GOLD, glow: GOLD_SOFT },
-  SEVEN: { body: '#e5484d', edge: GOLD, glow: '#ff9b9e' },
-  WILD: { body: GOLD, edge: GOLD_DEEP, glow: GOLD_SOFT },
+// The machine's theme is a jeweller's vault. Symbol ids stay the engine's
+// (settled rounds are stored by them); only the art and the names change.
+export const SYMBOL_LABEL: Record<SlotSymbol, string> = {
+  CHERRY: 'Emerald',
+  LEMON: 'Topaz',
+  ORANGE: 'Amethyst',
+  PLUM: 'Sapphire',
+  BELL: 'Ruby',
+  BAR: 'Gold bar',
+  SEVEN: 'Diamond',
+  WILD: 'Crown',
+};
+
+// body = main facet, light = table and lit facets, dark = shaded facets.
+export const SYMBOL_COLOURS: Record<SlotSymbol, { body: string; light: string; dark: string; edge: string }> = {
+  CHERRY: { body: '#1fa463', light: '#5fd69a', dark: '#0f6b3d', edge: '#063d22' },
+  LEMON: { body: '#f2b53a', light: '#ffd97a', dark: '#b8781a', edge: '#5c3a08' },
+  ORANGE: { body: '#9b5de5', light: '#c9a2f5', dark: '#6331a8', edge: '#2f1457' },
+  PLUM: { body: '#2f6fe0', light: '#7aa8f5', dark: '#1a449e', edge: '#0b2152' },
+  BELL: { body: '#d9283f', light: '#f2737f', dark: '#951728', edge: '#4d0812' },
+  BAR: { body: '#e0b055', light: '#f6dc9c', dark: '#a87b28', edge: '#4a3510' },
+  SEVEN: { body: '#cfe8f5', light: '#ffffff', dark: '#8fb4c9', edge: '#2b4a5c' },
+  WILD: { body: '#e0b055', light: '#f6dc9c', dark: '#a87b28', edge: '#3a2808' },
 };
 
 export const WEIGHT_TOTAL = SLOTS_SYMBOLS.reduce((sum, s) => sum + SLOTS_WEIGHTS[s], 0);
@@ -57,6 +67,31 @@ export function roundRect(
   ctx.closePath();
 }
 
+function poly(ctx: CanvasRenderingContext2D, points: Array<[number, number]>, fill: string) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function outline(ctx: CanvasRenderingContext2D, points: Array<[number, number]>, stroke: string, width: number) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.fillStyle = '#ffffff';
+  poly(ctx, [[x, y - r], [x + r * 0.22, y - r * 0.22], [x + r, y], [x + r * 0.22, y + r * 0.22], [x, y + r], [x - r * 0.22, y + r * 0.22], [x - r, y], [x - r * 0.22, y - r * 0.22]], '#ffffff');
+}
+
+// Every symbol is cut from flat facets in three tones of one colour, outlined
+// in its darkest shade — read as a gem by shape and shading, not by glow.
 export function drawSymbol(
   ctx: CanvasRenderingContext2D,
   symbol: SlotSymbol,
@@ -65,166 +100,149 @@ export function drawSymbol(
   size: number,
   alpha = 1
 ) {
-  const palette = SYMBOL_COLOURS[symbol];
-  const r = size * 0.3;
+  const c = SYMBOL_COLOURS[symbol];
+  const r = size * 0.36;
+  const line = Math.max(1.5, size * 0.03);
 
   ctx.save();
   ctx.globalAlpha = alpha;
 
   switch (symbol) {
     case 'CHERRY': {
-      ctx.strokeStyle = '#166534';
-      ctx.lineWidth = Math.max(2, size * 0.05);
-      ctx.beginPath();
-      ctx.moveTo(cx + size * 0.02, cy - size * 0.34);
-      ctx.quadraticCurveTo(cx - size * 0.22, cy - size * 0.1, cx - size * 0.17, cy + size * 0.08);
-      ctx.moveTo(cx + size * 0.02, cy - size * 0.34);
-      ctx.quadraticCurveTo(cx + size * 0.26, cy - size * 0.06, cx + size * 0.18, cy + size * 0.1);
-      ctx.stroke();
-      for (const [dx, dy, rr] of [
-        [-0.17, 0.19, 0.15],
-        [0.18, 0.21, 0.15],
-      ] as const) {
-        ctx.beginPath();
-        ctx.arc(cx + size * dx, cy + size * dy, size * rr, 0, Math.PI * 2);
-        ctx.fillStyle = palette.body;
-        ctx.fill();
-        ctx.strokeStyle = palette.edge;
-        ctx.lineWidth = Math.max(1.5, size * 0.03);
-        ctx.stroke();
-      }
+      // Emerald cut: an octagon with a stepped table.
+      const w = r * 0.8;
+      const h = r;
+      const k = r * 0.3;
+      const outer: Array<[number, number]> = [
+        [cx - w + k, cy - h], [cx + w - k, cy - h], [cx + w, cy - h + k], [cx + w, cy + h - k],
+        [cx + w - k, cy + h], [cx - w + k, cy + h], [cx - w, cy + h - k], [cx - w, cy - h + k],
+      ];
+      poly(ctx, outer, c.dark);
+      const iw = w * 0.55;
+      const ih = h * 0.62;
+      poly(ctx, [[cx - w + k, cy - h], [cx + w - k, cy - h], [cx + iw, cy - ih], [cx - iw, cy - ih]], c.light);
+      poly(ctx, [[cx + w, cy - h + k], [cx + w, cy + h - k], [cx + iw, cy + ih], [cx + iw, cy - ih]], c.body);
+      poly(ctx, [[cx - iw, cy - ih], [cx + iw, cy - ih], [cx + iw, cy + ih], [cx - iw, cy + ih]], c.body);
+      poly(ctx, [[cx - iw * 0.6, cy - ih * 0.7], [cx + iw * 0.6, cy - ih * 0.7], [cx + iw * 0.6, cy - ih * 0.3], [cx - iw * 0.6, cy - ih * 0.3]], c.light);
+      outline(ctx, outer, c.edge, line);
+      sparkle(ctx, cx - w * 0.45, cy - h * 0.55, r * 0.22);
       break;
     }
     case 'LEMON':
-    case 'ORANGE':
-    case 'PLUM': {
+    case 'SEVEN': {
+      // Round brilliant, seen from the side: crown over a pointed pavilion.
+      const big = symbol === 'SEVEN' ? 1.18 : 1;
+      const w = r * big;
+      const top = cy - r * 0.62 * big;
+      const girdle = cy - r * 0.18 * big;
+      const tip = cy + r * 0.95 * big;
+      const table = w * 0.5;
+      poly(ctx, [[cx - table, top], [cx + table, top], [cx + w, girdle], [cx - w, girdle]], c.body);
+      poly(ctx, [[cx - table, top], [cx, top], [cx - w * 0.3, girdle], [cx - w, girdle]], c.light);
+      poly(ctx, [[cx, top], [cx + table, top], [cx + w, girdle], [cx + w * 0.3, girdle]], c.dark);
+      poly(ctx, [[cx - w, girdle], [cx + w, girdle], [cx, tip]], c.body);
+      poly(ctx, [[cx - w, girdle], [cx - w * 0.3, girdle], [cx, tip]], c.light);
+      poly(ctx, [[cx + w * 0.3, girdle], [cx + w, girdle], [cx, tip]], c.dark);
+      outline(ctx, [[cx - table, top], [cx + table, top], [cx + w, girdle], [cx, tip], [cx - w, girdle]], c.edge, line);
+      sparkle(ctx, cx + w * 0.42, top + r * 0.05, r * (symbol === 'SEVEN' ? 0.3 : 0.2));
+      if (symbol === 'SEVEN') sparkle(ctx, cx - w * 0.6, tip - r * 0.6, r * 0.16);
+      break;
+    }
+    case 'ORANGE': {
+      // Oval cut amethyst.
       ctx.beginPath();
-      if (symbol === 'LEMON') {
-        ctx.ellipse(cx, cy, r * 1.15, r * 0.82, 0, 0, Math.PI * 2);
-      } else {
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      }
-      ctx.fillStyle = palette.body;
+      ctx.ellipse(cx, cy, r * 0.78, r, 0, 0, Math.PI * 2);
+      ctx.fillStyle = c.dark;
       ctx.fill();
-      ctx.strokeStyle = palette.edge;
-      ctx.lineWidth = Math.max(2, size * 0.035);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.78, r, 0, Math.PI, Math.PI * 1.75);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fillStyle = c.light;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.46, r * 0.62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = c.body;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.78, r, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = c.edge;
+      ctx.lineWidth = line;
       ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(cx - r * 0.3, cy - r * 0.35, r * 0.28, r * 0.18, -0.6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,.45)';
-      ctx.fill();
-      if (symbol !== 'LEMON') {
-        ctx.strokeStyle = '#166534';
-        ctx.lineWidth = Math.max(2, size * 0.04);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + size * 0.04, cy - r - size * 0.1);
-        ctx.stroke();
-      }
+      sparkle(ctx, cx - r * 0.3, cy - r * 0.45, r * 0.2);
+      break;
+    }
+    case 'PLUM': {
+      // Princess-cut sapphire: a square split into four facets round a table.
+      const h = r * 0.9;
+      const t = h * 0.42;
+      poly(ctx, [[cx - h, cy - h], [cx + h, cy - h], [cx + t, cy - t], [cx - t, cy - t]], c.light);
+      poly(ctx, [[cx + h, cy - h], [cx + h, cy + h], [cx + t, cy + t], [cx + t, cy - t]], c.body);
+      poly(ctx, [[cx + h, cy + h], [cx - h, cy + h], [cx - t, cy + t], [cx + t, cy + t]], c.dark);
+      poly(ctx, [[cx - h, cy + h], [cx - h, cy - h], [cx - t, cy - t], [cx - t, cy + t]], c.body);
+      poly(ctx, [[cx - t, cy - t], [cx + t, cy - t], [cx + t, cy + t], [cx - t, cy + t]], c.light);
+      outline(ctx, [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]], c.edge, line);
+      sparkle(ctx, cx - t * 0.4, cy - t * 0.4, r * 0.2);
       break;
     }
     case 'BELL': {
-      ctx.beginPath();
-      ctx.moveTo(cx - r, cy + r * 0.62);
-      ctx.quadraticCurveTo(cx - r * 0.92, cy - r * 0.5, cx, cy - r * 0.95);
-      ctx.quadraticCurveTo(cx + r * 0.92, cy - r * 0.5, cx + r, cy + r * 0.62);
-      ctx.closePath();
-      ctx.fillStyle = palette.body;
-      ctx.fill();
-      ctx.strokeStyle = palette.edge;
-      ctx.lineWidth = Math.max(2, size * 0.035);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.42, cy - r * 0.5);
-      ctx.quadraticCurveTo(cx - r * 0.3, cy - r * 0.78, cx - r * 0.05, cy - r * 0.82);
-      ctx.strokeStyle = 'rgba(255,255,255,.55)';
-      ctx.lineWidth = Math.max(1.5, size * 0.03);
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      roundRect(ctx, cx - r * 1.08, cy + r * 0.56, r * 2.16, r * 0.2, r * 0.1);
-      ctx.fillStyle = GOLD_DEEP;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, cy + r * 0.86, r * 0.17, 0, Math.PI * 2);
-      ctx.fillStyle = palette.edge;
-      ctx.fill();
+      // Trillion-cut ruby: a rounded triangle with an inner table.
+      const pts: Array<[number, number]> = [[cx, cy - r], [cx + r * 0.95, cy + r * 0.7], [cx - r * 0.95, cy + r * 0.7]];
+      const inner: Array<[number, number]> = [[cx, cy - r * 0.35], [cx + r * 0.42, cy + r * 0.38], [cx - r * 0.42, cy + r * 0.38]];
+      poly(ctx, pts, c.dark);
+      poly(ctx, [pts[0], pts[2], inner[2], inner[0]], c.light);
+      poly(ctx, [pts[0], pts[1], inner[1], inner[0]], c.body);
+      poly(ctx, inner, c.body);
+      poly(ctx, [inner[0], [cx + r * 0.14, cy], [cx - r * 0.14, cy]], c.light);
+      outline(ctx, pts, c.edge, line);
+      sparkle(ctx, cx - r * 0.3, cy - r * 0.05, r * 0.18);
       break;
     }
     case 'BAR': {
-      const w = size * 0.66;
-      const h = size * 0.2;
-      for (let i = -1; i <= 1; i += 1) {
-        const y = cy + i * h * 1.28 - h / 2;
-        roundRect(ctx, cx - w / 2, y, w, h, h * 0.28);
-        ctx.fillStyle = palette.body;
-        ctx.fill();
-        ctx.strokeStyle = palette.edge;
-        ctx.lineWidth = Math.max(1.5, size * 0.028);
-        ctx.stroke();
-        ctx.fillStyle = GOLD;
-        ctx.font = `800 ${h * 0.62}px ${SLOT_FONT.display}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('BAR', cx, y + h / 2 + h * 0.04);
-      }
-      break;
-    }
-    case 'SEVEN': {
-      ctx.font = `900 ${size * 0.72}px ${SLOT_FONT.display}`;
+      // A gold ingot: trapezoid top, front and end faces, stamped.
+      const w = r * 1.05;
+      const h = r * 0.5;
+      const d = r * 0.42;
+      const front: Array<[number, number]> = [[cx - w, cy], [cx + w, cy], [cx + w * 0.82, cy + h], [cx - w * 0.82, cy + h]];
+      const top: Array<[number, number]> = [[cx - w * 0.78, cy - d], [cx + w * 0.78, cy - d], [cx + w, cy], [cx - w, cy]];
+      poly(ctx, top, c.light);
+      poly(ctx, front, c.body);
+      poly(ctx, [[cx + w * 0.78, cy - d], [cx + w, cy], [cx + w * 0.82, cy + h], [cx + w * 0.7, cy + h * 0.2]], c.dark);
+      outline(ctx, [[cx - w * 0.78, cy - d], [cx + w * 0.78, cy - d], [cx + w, cy], [cx + w * 0.82, cy + h], [cx - w * 0.82, cy + h], [cx - w, cy]], c.edge, line);
+      ctx.fillStyle = c.dark;
+      ctx.font = `800 ${Math.round(h * 0.62)}px ${SLOT_FONT.display}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-      const y = cy + size * 0.04;
-      ctx.lineWidth = Math.max(4, size * 0.11);
-      ctx.strokeStyle = '#3a0d10';
-      ctx.strokeText('7', cx, y);
-      ctx.lineWidth = Math.max(2, size * 0.05);
-      ctx.strokeStyle = palette.edge;
-      ctx.strokeText('7', cx, y);
-      ctx.fillStyle = palette.body;
-      ctx.fillText('7', cx, y);
+      ctx.fillText('999.9', cx, cy + h * 0.52);
+      sparkle(ctx, cx - w * 0.5, cy - d * 0.5, r * 0.16);
       break;
     }
     case 'WILD': {
-      const plateW = size * 0.86;
-      const plateH = size * 0.5;
-      roundRect(ctx, cx - plateW / 2, cy - plateH / 2, plateW, plateH, plateH * 0.22);
-      ctx.fillStyle = INK;
+      // A crown over a WILD plate.
+      const w = r;
+      const base = cy + r * 0.15;
+      const crown: Array<[number, number]> = [
+        [cx - w, base], [cx - w, cy - r * 0.55], [cx - w * 0.5, cy - r * 0.1], [cx, cy - r * 0.8],
+        [cx + w * 0.5, cy - r * 0.1], [cx + w, cy - r * 0.55], [cx + w, base],
+      ];
+      poly(ctx, crown, c.body);
+      poly(ctx, [[cx, cy - r * 0.8], [cx + w * 0.5, cy - r * 0.1], [cx + w, cy - r * 0.55], [cx + w, base], [cx, base]], c.dark);
+      outline(ctx, crown, c.edge, line);
+      for (const [jx, jy, col] of [[cx - w * 0.55, base - r * 0.2, '#d9283f'], [cx, base - r * 0.28, '#2f6fe0'], [cx + w * 0.55, base - r * 0.2, '#1fa463']] as const) {
+        ctx.beginPath();
+        ctx.arc(jx, jy, r * 0.11, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+      const plateY = base + r * 0.1;
+      roundRect(ctx, cx - w * 1.05, plateY, w * 2.1, r * 0.62, r * 0.12);
+      ctx.fillStyle = c.edge;
       ctx.fill();
-      ctx.strokeStyle = palette.body;
-      ctx.lineWidth = Math.max(2, size * 0.04);
-      ctx.stroke();
-      roundRect(
-        ctx,
-        cx - plateW / 2 + size * 0.05,
-        cy - plateH / 2 + size * 0.05,
-        plateW - size * 0.1,
-        plateH - size * 0.1,
-        plateH * 0.16
-      );
-      ctx.strokeStyle = palette.edge;
-      ctx.lineWidth = Math.max(1, size * 0.015);
-      ctx.stroke();
-      ctx.fillStyle = palette.body;
-      ctx.font = `900 ${size * 0.2}px ${SLOT_FONT.display}`;
+      ctx.fillStyle = c.light;
+      ctx.font = `800 ${Math.round(r * 0.44)}px ${SLOT_FONT.display}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('WILD', cx, cy + size * 0.01);
-      const star = (sx: number, sy: number, sr: number) => {
-        ctx.beginPath();
-        for (let i = 0; i < 10; i += 1) {
-          const radius = i % 2 === 0 ? sr : sr * 0.45;
-          const angle = (Math.PI / 5) * i - Math.PI / 2;
-          const x = sx + Math.cos(angle) * radius;
-          const y = sy + Math.sin(angle) * radius;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fillStyle = GOLD_SOFT;
-        ctx.fill();
-      };
-      star(cx, cy - plateH / 2, size * 0.09);
+      ctx.fillText('WILD', cx, plateY + r * 0.33);
       break;
     }
   }

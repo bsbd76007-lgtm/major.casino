@@ -27,8 +27,6 @@ export type RoulettePhase = 'IDLE' | 'SPINNING' | 'RESULT';
 export interface RouletteCanvasProps {
   phase: RoulettePhase;
   pocket: number | null;
-  // How the settled round went for the player, once the ball has landed.
-  win?: boolean | null;
   spinDurationMs?: number;
   onSpinComplete?: (pocket: number) => void;
   size?: number;
@@ -112,6 +110,9 @@ export function wheelAngleForPocket(
 }
 
 const easeOutQuart = (t: number) => 1 - (1 - t) ** 4;
+// A long crawl at the end: most of the turning happens early, then the wheel
+// creeps for the last few seconds, which is where the tension is.
+const easeOutQuint = (t: number) => 1 - (1 - t) ** 5;
 const smoothstep = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
   return x * x * (3 - 2 * x);
@@ -130,8 +131,7 @@ interface Landing {
 export function RouletteCanvas({
   phase,
   pocket,
-  win = null,
-  spinDurationMs = 4200,
+  spinDurationMs = 7500,
   onSpinComplete,
   size = 340,
   className,
@@ -178,7 +178,7 @@ export function RouletteCanvas({
 
   const draw = useMemo(
     () =>
-      ({ ctx, width, height, time }: CanvasFrame) => {
+      ({ ctx, width, height }: CanvasFrame) => {
         const outer = Math.min(width, height) * 0.42;
         if (outer <= 12) return;
 
@@ -201,7 +201,7 @@ export function RouletteCanvas({
 
         if (landing) {
           progress = Math.min(1, (now - landing.startedAt) / duration);
-          const eased = easeOutQuart(progress);
+          const eased = easeOutQuint(progress);
           wheelAngle = landing.wheelFrom + (landing.wheelTo - landing.wheelFrom) * eased;
           idleAngleRef.current = wheelAngle;
 
@@ -225,7 +225,6 @@ export function RouletteCanvas({
         // --- Backdrop: flat colour, rings of suit marks drifting round. ---
         ctx.fillStyle = WHEEL.backdrop;
         ctx.fillRect(0, 0, width, height);
-        const drift = reducedMotion ? 0 : time / 26000;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let r = 1; r <= 5; r += 1) {
@@ -235,7 +234,7 @@ export function RouletteCanvas({
           ctx.globalAlpha = Math.max(0.12, 0.62 - r * 0.1);
           ctx.fillStyle = WHEEL.backdropMark;
           for (let i = 0; i < count; i += 1) {
-            const a = (i / count) * Math.PI * 2 + (r % 2 ? drift : -drift) + r * 0.3;
+            const a = (i / count) * Math.PI * 2 + r * 0.3;
             const x = cx + Math.cos(a) * radius;
             const y = cy + Math.sin(a) * radius;
             if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
@@ -244,11 +243,6 @@ export function RouletteCanvas({
         }
         ctx.globalAlpha = 1;
 
-        // Result halo behind the bowl.
-        if (winning !== null && win !== null) {
-          const pulse = reducedMotion ? 0.6 : 0.45 + Math.sin(time / 220) * 0.2;
-          ring(ctx, cx, cy, bowlRim + outer * 0.06, alpha(win ? '#22c55e' : '#ef4444', pulse), outer * 0.05);
-        }
 
         // --- Bowl: stacked wood rings and brass inlay. ---
         disc(ctx, cx, cy + outer * 0.035, bowlRim, 'rgba(0,0,0,.35)');
@@ -298,8 +292,7 @@ export function RouletteCanvas({
           wedge(ctx, cx, cy, numberInner, numberOuter, start, SEGMENT, band);
           wedge(ctx, cx, cy, cupInner, numberInner, start, SEGMENT, cup);
           if (winning === value) {
-            const pulse = reducedMotion ? 0.7 : 0.55 + Math.sin(time / 160) * 0.35;
-            wedge(ctx, cx, cy, cupInner, numberOuter, start, SEGMENT, alpha(WHEEL.brassLight, 0.5 * pulse));
+            wedge(ctx, cx, cy, cupInner, numberOuter, start, SEGMENT, alpha(WHEEL.brassLight, 0.4));
             ctx.strokeStyle = WHEEL.brassLight;
             ctx.lineWidth = 2.5;
             ctx.stroke();
@@ -367,11 +360,19 @@ export function RouletteCanvas({
         // --- Ball. ---
         if (landing) {
           const eased = easeOutQuart(progress);
-          const ballAngle = landing.ballFrom + (landing.ballTo - landing.ballFrom) * eased;
-          const fall = smoothstep((progress - 0.45) / 0.55);
+          // The ball rides the track, drops in around the half-way mark, then
+          // rattles back and forth across neighbouring pockets before it
+          // finally sits — the rattle dies to nothing, so it still lands on
+          // the server's pocket.
+          const rattle =
+            !reducedMotion && progress > 0.55 && progress < 0.94
+              ? Math.sin(progress * 46) * SEGMENT * 1.1 * ((0.94 - progress) / 0.39) ** 1.5
+              : 0;
+          const ballAngle = landing.ballFrom + (landing.ballTo - landing.ballFrom) * eased + rattle;
+          const fall = smoothstep((progress - 0.5) / 0.5);
           const bounce =
-            progress > 0.45 && progress < 0.98 && !reducedMotion
-              ? Math.abs(Math.sin(progress * 26)) * (1 - fall) * outer * 0.03
+            progress > 0.5 && progress < 0.98 && !reducedMotion
+              ? Math.abs(Math.sin(progress * 30)) * (1 - fall) * outer * 0.045
               : 0;
           const radius = trackRadius + (restRadius - trackRadius) * fall + bounce;
           const rr = Math.max(3, outer * 0.038);
@@ -438,7 +439,7 @@ export function RouletteCanvas({
         }
 
       },
-    [phase, duration, reducedMotion, win]
+    [phase, duration, reducedMotion]
   );
 
   const canvasRef = useCanvasRenderer(draw);

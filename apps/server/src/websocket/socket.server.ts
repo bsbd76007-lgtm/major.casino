@@ -10,6 +10,7 @@ import {
   mines,
   chicken,
   avia,
+  cards,
 } from '../engines';
 import { AVIA, MINES } from '@major/shared';
 import {
@@ -217,6 +218,9 @@ async function broadcastLiveBet(event: {
   multiplier: number;
   payout: string;
 }) {
+  // The public feed shows wins only: a bet that returned no more than its
+  // stake is not announced.
+  if (!new D(event.payout).gt(event.betAmount)) return;
   broadcastAll('LIVE_BET', {
     ...event,
     timestamp: Date.now(),
@@ -355,6 +359,9 @@ async function handleInstantBet(
     params = { mode, safe };
   }
 
+  const validate = cards.CARD_VALIDATORS[gameType as keyof typeof cards.CARD_VALIDATORS];
+  if (validate && !validate(params)) return fail(ws, 'Invalid bet for this table', 'BAD_PARAMS');
+
   const bet = await processBet({ userId, amount: charged, gameType, currency });
 
   const seed = await nextSeedContext(userId);
@@ -379,7 +386,7 @@ async function handleInstantBet(
   const session = await prisma.gameSession.create({
     data: {
       userId,
-      gameType: gameType as any,
+      gameType: gameType as Prisma.GameSessionCreateInput['gameType'],
       betAmount: new D(charged),
       payout: new D(payout),
       multiplier: result.multiplier,
@@ -431,7 +438,9 @@ async function handleMinesStart(
 
   const amount = String(payload.amount ?? '');
   const currency = String(payload.currency ?? 'USD');
-  const minesCount = Number((payload.params as any)?.minesCount ?? payload.minesCount);
+  const minesCount = Number(
+    (payload.params as { minesCount?: unknown } | undefined)?.minesCount ?? payload.minesCount
+  );
 
   try {
     mines.assertValidMinesCount(minesCount);

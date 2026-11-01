@@ -42,7 +42,7 @@ const STYLE_ID = 'mj-pf-modal-styles';
 const CSS = `
 .mj-pf__backdrop { position: fixed; inset: 0; z-index: 1000; display: flex;
   align-items: center; justify-content: center; padding: 10px;
-  background: rgba(5, 8, 12, .72); backdrop-filter: blur(3px);
+  background: rgba(5, 8, 12, .72);
   animation: mj-pf-fade .16s ease-out; }
 .mj-pf { width: 100%; max-width: 520px; max-height: calc(100vh - 32px);
   overflow-y: auto; box-sizing: border-box; padding: 8px;

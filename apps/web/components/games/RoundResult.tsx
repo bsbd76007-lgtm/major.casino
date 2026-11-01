@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
+import { CountUp, countUpMs } from '@/components/games/CountUp';
 import { useStageFx } from '@/components/games/StageFx';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import {
@@ -28,29 +29,21 @@ export interface RoundResultProps {
 
 const BIG_WIN = 10;
 
-const SPARKS: Array<[number, number]> = [
-  [-34, -26], [-14, -38], [12, -40], [34, -24],
-  [40, 2], [30, 26], [-30, 28], [-42, 4],
-];
 
 const STYLE_ID = 'mj-round-result-styles';
 const CSS = `
 .rres { position: relative; display: flex; align-items: center; gap: 12px; width: 100%;
   max-width: 400px; margin: 12px auto 0; padding: 12px 16px; box-sizing: border-box;
   text-align: left; border: 1px solid; border-radius: var(--mj-r-lg);
-  animation: rres-pop .42s var(--mj-ease) both; }
-.rres--win { background: color-mix(in srgb, #22c55e 12%, var(--mj-panel));
-  border: 2px solid #22c55e; box-shadow: 4px 4px 0 #0b3d1f; }
-.rres--win.rres--big { background: color-mix(in srgb, var(--mj-gold) 12%, var(--mj-panel));
-  border-color: var(--mj-gold); box-shadow: 4px 4px 0 #4a3510; }
-.rres--lose { background: color-mix(in srgb, #ef4444 10%, var(--mj-panel));
-  border: 2px solid #ef4444; box-shadow: 4px 4px 0 #3d0f0f;
-  animation: rres-pop .42s var(--mj-ease) both, rres-shake .42s .12s ease-in-out both; }
+  animation: rres-pop .2s ease-out both; }
+.rres--win { background: color-mix(in srgb, #22c55e 8%, var(--mj-panel)); border: 1px solid #22c55e; }
+.rres--win.rres--big { background: color-mix(in srgb, var(--mj-gold) 8%, var(--mj-panel)); border-color: var(--mj-gold); }
+.rres--lose { background: var(--mj-panel); border: 1px solid color-mix(in srgb, #ef4444 60%, var(--mj-line)); }
 
 .rres__icon { position: relative; flex: none; display: grid; place-items: center;
   width: 48px; height: 48px; border-radius: var(--mj-r-pill); }
 .rres--win .rres__icon { color: #052e16; background: #22c55e;
-  animation: rres-glow 1.6s .4s ease-in-out 2; }
+}
 .rres--lose .rres__icon { color: #fff; background: var(--mj-red); }
 
 .rres__ball { display: grid; place-items: center; width: 48px; height: 48px;
@@ -62,12 +55,6 @@ const CSS = `
 .rres__ball--GREEN { background: var(--mj-pos); }
 .rres__icon:has(.rres__ball) { background: transparent; }
 
-.rres__spark { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
-  margin: -3px 0 0 -3px; border-radius: var(--mj-r-pill); background: var(--mj-gold);
-  opacity: 0; pointer-events: none;
-  animation: rres-spark .8s calc(.18s + var(--i) * .03s) cubic-bezier(.2,.7,.3,1) both; }
-.rres__spark:nth-child(even) { background: var(--mj-accent); width: 4px; height: 4px;
-  margin: -2px 0 0 -2px; }
 
 .rres__body { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .rres__title { font-family: var(--mj-display); font-size: 17px; font-weight: 700;
@@ -93,24 +80,8 @@ const CSS = `
 .rres--big .rres__amount { font-size: 28px; }
 
 @keyframes rres-pop {
-  0% { opacity: 0; transform: translateY(8px) scale(.92); }
-  60% { opacity: 1; transform: translateY(0) scale(1.03); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes rres-shake {
-  0%, 100% { translate: 0; }
-  20% { translate: -6px 0; }
-  40% { translate: 5px 0; }
-  60% { translate: -3px 0; }
-  80% { translate: 2px 0; }
-}
-@keyframes rres-spark {
-  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
-}
-@keyframes rres-glow {
-  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--mj-gold) 22%, transparent); }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 @media (max-width: 480px) {
   .rres { gap: 10px; padding: 10px 12px; }
@@ -118,8 +89,7 @@ const CSS = `
   .rres--big .rres__amount { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rres, .rres--lose, .rres__icon, .rres--win .rres__icon { animation: none; }
-  .rres__spark { display: none; }
+  .rres { animation: none; }
 }
 `;
 
@@ -178,21 +148,13 @@ export function RoundResult({
     <div className={classes} role="status">
       <span className="rres__icon" aria-hidden="true">
         {badge ?? <Icon size={24} />}
-        {win &&
-          SPARKS.map(([dx, dy], i) => (
-            <span
-              key={i}
-              className="rres__spark"
-              style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--i': i } as CSSProperties}
-            />
-          ))}
       </span>
 
       <span className="rres__body">
         <span className="rres__title">{heading}</span>
         {amount && (
           <span className="rres__amount">
-            +{amount}
+            +{payout ? <CountUp value={payout} durationMs={countUpMs(big)} /> : amount}
             {currency && <small>{currency}</small>}
           </span>
         )}

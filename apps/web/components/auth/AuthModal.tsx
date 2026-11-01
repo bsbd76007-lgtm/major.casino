@@ -33,7 +33,7 @@ const STYLE_ID = 'mj-auth-modal-styles';
 const CSS = `
 .authm__overlay { position: fixed; inset: 0; z-index: 130; display: flex;
   align-items: center; justify-content: center; padding: 12px;
-  background: rgba(5, 10, 16, .74); backdrop-filter: blur(4px); }
+  background: rgba(5, 10, 16, .74); }
 .authm__panel { position: relative; width: 100%; max-width: 420px;
   max-height: min(90vh, 780px); overflow-y: auto; padding: 10px;
   box-sizing: border-box; color: var(--mj-text); background: var(--mj-panel);

@@ -8,7 +8,9 @@ import { GAME_ICONS } from '@/components/icons';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  AtIcon,
   CrownIcon,
+  TrophyIcon,
   GiftIcon,
   GridIcon,
   HeadphonesIcon,
@@ -100,6 +102,20 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onNavigate={onClose}
               icon={<RailIcon name="vip" />}
               label="VIP Club"
+            />
+            <RailLink
+              href="/tournaments"
+              active={pathname === '/tournaments'}
+              onNavigate={onClose}
+              icon={<RailIcon name="tournaments" />}
+              label={t('nav.tournaments')}
+            />
+            <RailLink
+              href="/usernames"
+              active={pathname === '/usernames'}
+              onNavigate={onClose}
+              icon={<RailIcon name="usernames" />}
+              label={t('nav.usernames')}
             />
             <RailLink
               href="/referrals"
@@ -210,6 +226,8 @@ const RAIL_ICONS = {
   giveaway: SparklesIcon,
   architecture: ShieldCheckIcon,
   support: HeadphonesIcon,
+  usernames: AtIcon,
+  tournaments: TrophyIcon,
 } as const;
 
 function RailLink({

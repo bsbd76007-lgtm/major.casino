@@ -189,6 +189,22 @@ export function drawCar3D(
 ) {
   const { body, cabin } = carBoxes(u, t, scale, v.depthPx);
 
+  // Headlight beams on the asphalt ahead of the car, so which way it is
+  // heading reads at a glance from above.
+  const beamLen = (body.t1 - body.t0) * 0.9;
+  for (const [a0, a1] of [[0.06, 0.3], [0.7, 0.94]] as const) {
+    const ua = body.u0 + (body.u1 - body.u0) * a0;
+    const ub = body.u0 + (body.u1 - body.u0) * a1;
+    const spread = (ub - ua) * 0.6;
+    ctx.globalAlpha = 0.28;
+    pxQuad(
+      ctx,
+      [v.project(ua, body.t1), v.project(ub, body.t1), v.project(ub + spread, body.t1 + beamLen), v.project(ua - spread, body.t1 + beamLen)],
+      '#fff4c2'
+    );
+    ctx.globalAlpha = 1;
+  }
+
   const wheelW = scale * 0.75;
   const wheelL = (scale * 1.6) / v.depthPx;
   for (const wt of [body.t0 + (body.t1 - body.t0) * 0.2, body.t1 - (body.t1 - body.t0) * 0.2]) {
@@ -214,6 +230,17 @@ export function drawCar3D(
     faceQuad(ctx, v, 'front', body, [a0, a1], [0.38, 0.72], '#fff4c2');
   }
   faceQuad(ctx, v, 'front', body, [0, 1], [0, 0.16], colour.dark);
+  // Tail lights on the rear edge of the deck, seen from above.
+  const tailT = body.t0 + (body.t1 - body.t0) * 0.07;
+  for (const [a0, a1] of [[0.04, 0.22], [0.78, 0.96]] as const) {
+    const ua = body.u0 + (body.u1 - body.u0) * a0;
+    const ub = body.u0 + (body.u1 - body.u0) * a1;
+    pxQuad(
+      ctx,
+      [v.project(ua, body.t0, body.h1), v.project(ub, body.t0, body.h1), v.project(ub, tailT, body.h1), v.project(ua, tailT, body.h1)],
+      '#e0242c'
+    );
+  }
   for (const face of ['left', 'right'] as const) {
     faceQuad(ctx, v, face, body, [0.46, 0.48], [0.15, 0.95], colour.dark);
   }

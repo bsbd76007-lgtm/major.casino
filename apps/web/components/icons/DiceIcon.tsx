@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 const TOP = '24,7 37.5,14.8 24,22.6 10.5,14.8';
@@ -17,8 +16,6 @@ const RIGHT_PIPS = [
 ];
 
 export function DiceIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `dice-glow-${uid}`;
 
   return (
     <svg
@@ -31,17 +28,8 @@ export function DiceIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="1.6" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
-      <ellipse cx="24" cy="39.5" rx="13" ry="3.4" fill="#e0b055" opacity=".18" filter={`url(#${glow})`} />
+      <ellipse cx="24" cy="39.5" rx="13" ry="3.4" fill="#e0b055" opacity=".18" />
 
       <g stroke="#0a0f14" strokeWidth="1.1" strokeLinejoin="round">
         <polygon points={LEFT} fill="#7f90a3" />

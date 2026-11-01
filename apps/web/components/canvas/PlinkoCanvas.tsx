@@ -9,9 +9,11 @@ import {
 } from '@/lib/useCanvasRenderer';
 import { sfx } from '@/lib/sound';
 
-import { BOARD, FONT, GOLD, TABLES, alpha, multiplierColour, neu, shade } from './three';
+import { BOARD, FONT, GOLD, TABLES, alpha, neu, shade } from './three';
 
 const THEME = TABLES.plinko;
+const SLOT_WIN = '#22c55e';
+const SLOT_LOSS = '#ef4444';
 
 export interface PlinkoDrop {
   id: string;
@@ -82,7 +84,7 @@ export function PlinkoCanvas({
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h }: CanvasFrame) => {
-        ctx.fillStyle = THEME.surface;
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, width, h);
 
         const bucketCount = rows + 1;
@@ -116,12 +118,14 @@ export function PlinkoCanvas({
         const slotW = spacing * 0.92;
         for (let b = 0; b < bucketCount; b += 1) {
           const multiplier = multipliers[b] ?? 0;
-          const colour = multiplierColour(multiplier);
+          // Two colours only: a bucket either pays back more than the stake
+          // (green) or it does not (red), so the board reads at a glance.
+          const colour = multiplier > 1 ? SLOT_WIN : SLOT_LOSS;
           const landedAt = landedRef.current.get(b);
           const flash = landedAt ? Math.max(0, 1 - (now - landedAt) / LANDED_FLASH_MS) : 0;
 
           const x = nodeX(b, rows) - slotW / 2;
-          const y = slotY + (reducedMotion ? 0 : flash * 4);
+          const y = slotY;
 
           roundedRect(ctx, x, y, slotW, SLOT_H, 5);
           ctx.fillStyle = alpha(colour, 0.22 + flash * 0.58);
@@ -130,7 +134,7 @@ export function PlinkoCanvas({
           ctx.lineWidth = 1 + flash;
           ctx.stroke();
 
-          ctx.fillStyle = flash > 0.35 ? '#141419' : multiplier < 2 ? BOARD.muted : colour;
+          ctx.fillStyle = flash > 0.35 ? '#000000' : colour;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           // Shrink the face to fit rather than passing fillText a maxWidth,
@@ -191,12 +195,6 @@ export function PlinkoCanvas({
             y = fromY + (toY - fromY) * (t * t) - Math.sin(t * Math.PI) * rowGap * 0.14;
           }
 
-          if (!reducedMotion && segment < steps) {
-            ctx.beginPath();
-            ctx.arc(x, y, BALL_R * 1.8, 0, Math.PI * 2);
-            ctx.fillStyle = alpha(GOLD, 0.15);
-            ctx.fill();
-          }
 
           neu(ctx, () => {
             ctx.beginPath();
@@ -222,7 +220,7 @@ export function PlinkoCanvas({
           );
         }
       },
-    [rows, multipliers, drops, perSegment, reducedMotion]
+    [rows, multipliers, drops, perSegment]
   );
 
   const canvasRef = useCanvasRenderer(draw);

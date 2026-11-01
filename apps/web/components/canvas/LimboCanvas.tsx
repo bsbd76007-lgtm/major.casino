@@ -8,7 +8,7 @@ import {
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
 
-import { drawCity } from './city';
+import { drawStage } from './stage';
 
 import {
   BOARD,
@@ -40,8 +40,7 @@ export interface LimboCanvasProps {
   className?: string;
 }
 
-const ROLLOUT_MS = 850;
-const BURST_MS = 1000;
+const ROLLOUT_MS = 1900;
 
 // The readout, bar and sparks take the colour of the band the multiplier is
 // in, so a roll visibly climbs the ladder as it counts up.
@@ -59,22 +58,6 @@ function tierColour(m: number): string {
   for (const tier of TIERS) if (m >= tier.from) colour = tier.colour;
   return colour;
 }
-
-interface Spark {
-  x: number;
-  y: number;
-  r: number;
-  speed: number;
-  colour: string;
-}
-
-const SPARKS: readonly Spark[] = Array.from({ length: 34 }, (_, i) => ({
-  x: ((i * 0.618034) % 1 + 1) % 1,
-  y: ((i * 0.381966 + 0.13) % 1 + 1) % 1,
-  r: 1 + ((i * 7) % 4) * 0.5,
-  speed: 0.012 + ((i * 13) % 7) * 0.004,
-  colour: TIERS[i % TIERS.length].colour,
-}));
 
 export function LimboCanvas({
   target,
@@ -102,17 +85,9 @@ export function LimboCanvas({
 
   const draw = useMemo(
     () =>
-      ({ ctx, width, height: h, time }: CanvasFrame) => {
-        drawCity(ctx, width, h, { time: time / 1000, street: 0.9, dim: 0.28 });
+      ({ ctx, width, height: h }: CanvasFrame) => {
+        drawStage(ctx, width, h, { emblem: { x: 0.5, y: 0.4 } });
 
-        const drift = reducedMotion ? 0 : time / 1000;
-        for (const spark of SPARKS) {
-          const y = (((spark.y - drift * spark.speed) % 1) + 1) % 1;
-          ctx.beginPath();
-          ctx.arc(spark.x * width, y * h, spark.r, 0, Math.PI * 2);
-          ctx.fillStyle = alpha(spark.colour, 0.35);
-          ctx.fill();
-        }
 
         const achieved = round?.achievedMultiplier ?? 1;
         const run = runRef.current;
@@ -120,7 +95,8 @@ export function LimboCanvas({
         let value = 1;
         if (run) {
           const t = reducedMotion ? 1 : Math.min(1, (performance.now() - run.startedAt) / ROLLOUT_MS);
-          const eased = 1 - Math.pow(1 - t, 3);
+          // Climbs fast, then creeps toward the final multiplier.
+          const eased = 1 - Math.pow(1 - t, 5);
           value = Math.exp(Math.log(Math.max(achieved, 1.0001)) * eased);
           if (t >= 1 && !run.done) {
             run.done = true;
@@ -148,31 +124,16 @@ export function LimboCanvas({
         ctx.save();
         ctx.strokeStyle = alpha(ring, run ? 0.9 : 0.35);
         ctx.lineWidth = 2;
-        ctx.shadowColor = ring;
-        ctx.shadowBlur = run ? 16 : 0;
         ctx.stroke(plate);
         ctx.restore();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.save();
         ctx.fillStyle = tint;
-        ctx.shadowColor = tint;
-        ctx.shadowBlur = run ? 18 : 0;
         ctx.font = `700 ${size}px ${FONT.num}`;
         ctx.fillText(`${formatMultiplier(value)}x`, width / 2, readoutY);
         ctx.restore();
 
-        if (win === true && run && !reducedMotion) {
-          drawBurst(ctx, width / 2, readoutY, performance.now() - run.doneAt, plateW);
-        }
-
-        if (settled && run && !reducedMotion) {
-          const age = (performance.now() - run.doneAt) / 1200;
-          if (age < 1) {
-            ctx.fillStyle = alpha(win ? '#22c55e' : '#ef4444', 0.2 * (1 - age));
-            ctx.fillRect(0, 0, width, h);
-          }
-        }
 
         if (settled) {
           ctx.fillStyle = win ? POS : NEG;
@@ -269,31 +230,6 @@ export function LimboCanvas({
   );
 }
 
-function drawBurst(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  age: number,
-  reach: number
-): void {
-  if (age >= BURST_MS) return;
-  const k = age / BURST_MS;
-  const eased = 1 - Math.pow(1 - k, 3);
-  for (let i = 0; i < 28; i += 1) {
-    const angle = i * 2.39996;
-    const distance = (0.25 + ((i * 37) % 10) / 20) * reach * 0.6 * eased;
-    ctx.beginPath();
-    ctx.arc(
-      cx + Math.cos(angle) * distance,
-      cy + Math.sin(angle) * distance * 0.6 + k * k * 18,
-      (2 + (i % 3)) * (1 - k * 0.6),
-      0,
-      Math.PI * 2
-    );
-    ctx.fillStyle = alpha(TIERS[i % TIERS.length].colour, 1 - k);
-    ctx.fill();
-  }
-}
 
 function formatMultiplier(n: number): string {
   if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 0 });

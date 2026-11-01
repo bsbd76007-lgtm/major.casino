@@ -12,6 +12,13 @@ import { KenoIcon } from '@/components/icons/KenoIcon';
 import { ChickenIcon } from '@/components/icons/ChickenIcon';
 import { SlotsIcon } from '@/components/icons/SlotsIcon';
 import { AviaIcon } from '@/components/icons/AviaIcon';
+import {
+  AndarBaharIcon,
+  BaccaratIcon,
+  CardFlipIcon,
+  DragonTigerIcon,
+  ThreeCardIcon,
+} from '@/components/icons/CardIcons';
 export type { GameIconProps } from '@/components/icons/types';
 export { CrashIcon } from '@/components/icons/CrashIcon';
 export { MinesIcon } from '@/components/icons/MinesIcon';
@@ -24,6 +31,13 @@ export { KenoIcon } from '@/components/icons/KenoIcon';
 export { ChickenIcon } from '@/components/icons/ChickenIcon';
 export { SlotsIcon } from '@/components/icons/SlotsIcon';
 export { AviaIcon } from '@/components/icons/AviaIcon';
+export {
+  AndarBaharIcon,
+  BaccaratIcon,
+  CardFlipIcon,
+  DragonTigerIcon,
+  ThreeCardIcon,
+} from '@/components/icons/CardIcons';
 
 export type GameSlug =
   | 'crash'
@@ -36,7 +50,12 @@ export type GameSlug =
   | 'keno'
   | 'chicken'
   | 'slots'
-  | 'avia-masters';
+  | 'avia-masters'
+  | 'baccarat'
+  | 'dragon-tiger'
+  | 'andar-bahar'
+  | 'three-card-poker'
+  | 'card-flip';
 
 export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   crash: CrashIcon,
@@ -50,4 +69,9 @@ export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   chicken: ChickenIcon,
   slots: SlotsIcon,
   'avia-masters': AviaIcon,
+  baccarat: BaccaratIcon,
+  'dragon-tiger': DragonTigerIcon,
+  'andar-bahar': AndarBaharIcon,
+  'three-card-poker': ThreeCardIcon,
+  'card-flip': CardFlipIcon,
 };

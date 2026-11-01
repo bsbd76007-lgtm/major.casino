@@ -92,6 +92,8 @@ interface LaneTraffic {
 const QUICK_BETS = [1, 5, 10, 25, 100] as const;
 
 const FLEE_BOOST = 3.2;
+// How long the chicken stands frozen in the lane before the car arrives.
+const DOOM_FREEZE_MS = 650;
 // Share of a safe hop by which cars in the landing lane must be clear of it.
 const RUSH_SHARE = 0.4;
 
@@ -345,22 +347,25 @@ export default function ChickenRoad() {
       const past = (car: Car) => (car.t - LAYOUT.chickenY) * traffic.dir;
 
       if (!survived) {
-        const speed = randomBetween(modeRef.current.speed);
-        const travel = speed * (HOP_MS / 1000);
-        const start = -(travel + carHalf + chickenHalf);
-        // Clear the road between the doomed car and the chicken, so the hit
-        // lands on time instead of the doomed car queueing behind another.
+        // A lost step: no barrier drops, the chicken lands and freezes in the
+        // lane, and a car comes out of the tunnel — not out of thin air — and
+        // reaches it a beat after it has landed.
+        const hidden = LAYOUT.tunnelY - traffic.dir * carHalf;
+        const distance = Math.abs(LAYOUT.chickenY - hidden) - (carHalf + chickenHalf);
+        const arriveMs = HOP_MS + DOOM_FREEZE_MS;
+        const speed = distance / (arriveMs / 1000);
+        // Anything already between the tunnel and the chicken clears out.
         for (const car of traffic.cars) {
-          if (past(car) > start) car.fleeing = true;
+          if (past(car) > -(distance + carHalf + chickenHalf)) car.fleeing = true;
         }
         traffic.cars.push({
-          t: LAYOUT.chickenY + traffic.dir * start,
+          t: hidden,
           speed,
           fleeing: false,
           doomed: true,
           colour: randomCarColour(),
         });
-        doomedRef.current = { lane: to, at: now + HOP_MS };
+        doomedRef.current = { lane: to, at: now + arriveMs };
         return;
       }
 
@@ -693,19 +698,7 @@ export default function ChickenRoad() {
 
       if (crashAtRef.current !== null) {
         const age = now - crashAtRef.current;
-        if (age < 700) {
-          const t = age / 700;
-          ctx.fillStyle = `rgba(239,68,68,${0.35 * (1 - t)})`;
-          ctx.fillRect(0, 0, width, height);
-          const at = view.project(laneCentre(0), LAYOUT.chickenY);
-          ctx.beginPath();
-          ctx.arc(at.x, at.y - chickenDrawH * 0.4, 12 + t * 70, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255,220,180,${0.9 * (1 - t)})`;
-          ctx.lineWidth = 5 * (1 - t) + 1;
-          ctx.stroke();
-        } else {
-          crashAtRef.current = null;
-        }
+        if (age >= 700) crashAtRef.current = null;
       }
     },
     [crash, stepTraffic]
@@ -778,7 +771,6 @@ export default function ChickenRoad() {
         }}
       >
         <canvas ref={canvasRef} className="chr__canvas" />
-        <SoundToggle floating />
 
         <div className="chr__hud">
           <span className="chr__chip">
@@ -838,6 +830,7 @@ export default function ChickenRoad() {
       </StageFxLayer>
 
       <div className="chr__panel">
+        <SoundToggle />
         <div>
           <div className="chr__label">
             <span>{t('gameUi.chickenDifficulty')}</span>

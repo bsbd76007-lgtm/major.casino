@@ -37,6 +37,17 @@ import {
 import { HOUSE_EDGE } from '../config/game.config';
 import type { SeedContext } from '../types/engine.types';
 
+// The fields these tests read back off an engine's resultData.
+interface Result {
+  pocket: number;
+  bucket: number;
+  path: string[];
+  achievedMultiplier: number;
+  drawn: number[];
+  hits: number[];
+  reelMatrix: unknown;
+}
+
 function ctx(nonce = 0): SeedContext {
   const serverSeed = 'a'.repeat(64);
   return {
@@ -104,13 +115,13 @@ describe('Coinflip', () => {
 describe('Roulette', () => {
   it('pocket in 0..36, edge from single zero', () => {
   const r = roulette.spin({ bets: [{ position: 'red', amount: '1' }] }, ctx(7));
-  const pocket = (r.resultData as any).pocket;
+  const pocket = (r.resultData as unknown as Result).pocket;
   assert.ok(pocket >= 0 && pocket <= 36);
 });
   it('straight bet pays 36x gross when hit', () => {
   for (let n = 0; n < 500; n++) {
     const r = roulette.spin({ bets: [{ position: 'straight:17', amount: '1' }] }, ctx(n));
-    if ((r.resultData as any).pocket === 17) {
+    if ((r.resultData as unknown as Result).pocket === 17) {
       assert.equal(r.multiplier, 36);
       return;
     }
@@ -123,9 +134,9 @@ describe('Roulette', () => {
 describe('Plinko', () => {
   it('bucket in [0,rows], multiplier from table', () => {
   const r = plinko.drop({ rows: 16, risk: 'HIGH' }, ctx(2));
-  const bucket = (r.resultData as any).bucket;
+  const bucket = (r.resultData as unknown as Result).bucket;
   assert.ok(bucket >= 0 && bucket <= 16);
-  assert.ok((r.resultData as any).path.length === 16);
+  assert.ok((r.resultData as unknown as Result).path.length === 16);
 });
 
 });
@@ -203,12 +214,12 @@ describe('Limbo', () => {
   const r1 = limbo.play({ targetMultiplier: 2 }, ctx(11));
   const r2 = limbo.play({ targetMultiplier: 2 }, ctx(11));
   assert.deepEqual(r1, r2);
-  assert.ok((r1.resultData as any).achievedMultiplier >= 1);
+  assert.ok((r1.resultData as unknown as Result).achievedMultiplier >= 1);
 });
   it('win iff achieved >= target; payout is the target, not the achieved value', () => {
   for (let n = 0; n < 500; n++) {
     const r = limbo.play({ targetMultiplier: 3 }, ctx(n));
-    const achieved = (r.resultData as any).achievedMultiplier as number;
+    const achieved = (r.resultData as unknown as Result).achievedMultiplier as number;
     assert.equal(r.win, achieved >= 3);
     assert.equal(r.multiplier, r.win ? 3 : 0);
   }
@@ -236,7 +247,7 @@ describe('Keno', () => {
   const r1 = keno.play({ picks: [1, 2, 3] }, ctx(4));
   const r2 = keno.play({ picks: [1, 2, 3] }, ctx(4));
   assert.deepEqual(r1, r2);
-  const drawn = (r1.resultData as any).drawn as number[];
+  const drawn = (r1.resultData as unknown as Result).drawn as number[];
   assert.equal(drawn.length, 10);
   assert.equal(new Set(drawn).size, 10);
   drawn.forEach((d) => assert.ok(d >= 0 && d < 40));
@@ -244,9 +255,9 @@ describe('Keno', () => {
   it('hits = intersection of picks and drawn; multiplier from paytable', () => {
   const picks = [0, 5, 10, 15, 20];
   const r = keno.play({ picks }, ctx(6));
-  const drawn = new Set((r.resultData as any).drawn as number[]);
+  const drawn = new Set((r.resultData as unknown as Result).drawn as number[]);
   const expectedHits = picks.filter((p) => drawn.has(p));
-  assert.deepEqual((r.resultData as any).hits, expectedHits);
+  assert.deepEqual((r.resultData as unknown as Result).hits, expectedHits);
   assert.equal(r.multiplier, KENO_PAYTABLE[5][expectedHits.length]);
 });
   it('rejects too many picks, duplicates, and out-of-range picks', () => {
@@ -299,7 +310,7 @@ describe('Slots', () => {
   const r1 = slots.spin({}, ctx(13));
   const r2 = slots.spin({}, ctx(13));
   assert.deepEqual(r1, r2);
-  assert.deepEqual((r1.resultData as any).reelMatrix, slots.spinMatrix(ctx(13)));
+  assert.deepEqual((r1.resultData as unknown as Result).reelMatrix, slots.spinMatrix(ctx(13)));
   assert.equal(r1.win, r1.multiplier > 0);
 });
   it('symbolAt covers every symbol and respects weight order', () => {

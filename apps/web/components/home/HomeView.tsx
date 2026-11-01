@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { JackpotDock } from '@/components/feed/JackpotDock';
 import { GameGrid } from '@/components/games/GameGrid';
@@ -10,13 +10,21 @@ import { BottomDock } from '@/components/nav/BottomDock';
 import { GameLaunchModal } from '@/components/modals/GameLaunchModal';
 
 import {
-
+  CATEGORIES,
   type CatalogueEntry,
   type GameCategory,
 } from '@/lib/gameCatalogue';
 export function HomeView() {
   const [category, setCategory] = useState<GameCategory>('all');
   const [launching, setLaunching] = useState<CatalogueEntry | null>(null);
+
+  // The dock links here as /?c=<category> from other pages.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('c');
+    if (wanted && CATEGORIES.some((entry) => entry.id === wanted)) {
+      setCategory(wanted as GameCategory);
+    }
+  }, []);
 
   return (
     <>

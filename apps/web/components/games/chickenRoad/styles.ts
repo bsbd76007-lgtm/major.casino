@@ -45,7 +45,7 @@ export const CSS = `
   justify-content: space-between; gap: 8px; pointer-events: none; }
 .chr__chip { display: flex; flex-direction: column; gap: 1px; min-width: 84px;
   padding: 6px 8px; background: rgba(11, 20, 27, .72); border: 1px solid rgba(148, 163, 184, .18);
-  border-radius: var(--mj-r-lg); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  border-radius: var(--mj-r-lg); }
 .chr__chip--profit { text-align: right; }
 .chr__chip i { font-size: 9.5px; font-weight: 700; font-style: normal;
   letter-spacing: .1em; text-transform: uppercase; color: var(--mj-muted); }

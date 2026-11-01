@@ -17,6 +17,11 @@ export const NAV_GAMES: readonly NavGame[] = [
   { slug: 'chicken', labelKey: 'nav.chicken' },
   { slug: 'slots', labelKey: 'nav.slots' },
   { slug: 'avia-masters', labelKey: 'nav.aviaMasters' },
+  { slug: 'baccarat', labelKey: 'games.baccarat.name' },
+  { slug: 'dragon-tiger', labelKey: 'games.dragon-tiger.name' },
+  { slug: 'andar-bahar', labelKey: 'games.andar-bahar.name' },
+  { slug: 'three-card-poker', labelKey: 'games.three-card-poker.name' },
+  { slug: 'card-flip', labelKey: 'games.card-flip.name' },
 ];
 
 export interface NavGroup {
@@ -37,9 +42,10 @@ function gamesFor(...categories: GameCategory[]): readonly NavGame[] {
 export const NAV_GROUPS: readonly NavGroup[] = [
   { id: 'originals', label: 'Originals', games: gamesFor('instant') },
   { id: 'casino', label: 'Casino', games: gamesFor('slots', 'table') },
+  { id: 'cards', label: 'Card games', games: gamesFor('cards') },
 ];
 
-export type DockIconId = 'favorites' | 'casino';
+export type DockIconId = 'favorites' | 'casino' | 'cards';
 
 export interface DockItem {
   id: DockIconId;
@@ -52,4 +58,5 @@ export interface DockItem {
 export const DOCK_ITEMS: readonly DockItem[] = [
   { id: 'favorites', labelKey: 'dock.favorites', href: '/favorites' },
   { id: 'casino', labelKey: 'dock.casino', category: 'all' },
+  { id: 'cards', labelKey: 'dock.cards', category: 'cards' },
 ];

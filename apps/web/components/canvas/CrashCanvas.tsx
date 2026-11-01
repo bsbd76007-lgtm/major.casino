@@ -9,6 +9,7 @@ import {
   usePrefersReducedMotion,
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
+import { BRAND_MARK_PATHS } from '@/components/icons/BrandMark';
 
 import {
   BOARD,
@@ -253,10 +254,7 @@ export function CrashCanvas({
           ctx.lineWidth = 2.5;
           ctx.lineJoin = 'round';
           ctx.lineCap = 'round';
-          ctx.shadowColor = curveColour;
-          ctx.shadowBlur = 12;
           ctx.stroke();
-          ctx.shadowBlur = 0;
 
           if (cashedOutAt && cashedOutAt > mLo && cashedOutAt <= mHi) {
             const z = zOf(cashedOutAt);
@@ -283,10 +281,7 @@ export function CrashCanvas({
             ctx.beginPath();
             ctx.arc(head.x, head.y, 6, 0, Math.PI * 2);
             ctx.fillStyle = CASHED;
-            ctx.shadowColor = CASHED;
-            ctx.shadowBlur = 12;
             ctx.fill();
-            ctx.shadowBlur = 0;
           } else {
             drawExplosion(ctx, head, crashedAtRef.current, particlesRef.current);
           }
@@ -323,10 +318,7 @@ export function CrashCanvas({
           ctx.translate(shake, 0);
           ctx.fillStyle = busted ? BUST : cashed && !flyingOn ? CASHED : BOARD.text;
           ctx.font = `700 58px ${FONT.num}`;
-          ctx.shadowColor = curveColour;
-          ctx.shadowBlur = 18;
           ctx.fillText(`${live.toFixed(2)}×`, cx, cy);
-          ctx.shadowBlur = 0;
 
           if (busted || cashed) {
             const left = cashedOutAt != null ? ` · YOU LEFT AT ${cashedOutAt.toFixed(2)}×` : '';
@@ -420,6 +412,28 @@ function drawCashoutGain(
   ctx.restore();
 }
 
+// The Major rocket: a white hull with a red nose, porthole and fins, the
+// brand mark on its side and a layered flame that flickers with `pulse`.
+const ROCKET = {
+  hull: '#f2f3f7',
+  hullShade: '#c9ccd6',
+  nose: '#e23b3b',
+  noseShade: '#a82424',
+  fin: '#e23b3b',
+  window: '#1f57d6',
+  windowRim: '#8a8f9c',
+  mark: '#14161c',
+  flameOuter: '#ff6a1a',
+  flameMid: '#ffb020',
+  flameCore: '#fff1b8',
+} as const;
+
+let brandPaths: Path2D[] | null = null;
+function brandMark(): Path2D[] {
+  brandPaths ??= BRAND_MARK_PATHS.map((d) => new Path2D(d));
+  return brandPaths;
+}
+
 function drawRocket(
   ctx: CanvasRenderingContext2D,
   top: ReadonlyArray<{ x: number; y: number }>,
@@ -428,30 +442,84 @@ function drawRocket(
   const head = top[top.length - 1];
   const prev = top[Math.max(0, top.length - 6)];
   const angle = Math.atan2(head.y - prev.y, head.x - prev.x);
+  const L = 30;
+  const R = 8;
 
   ctx.save();
   ctx.translate(head.x, head.y);
   ctx.rotate(angle);
+  // Drawn with the nose at the curve's head, so the hull trails behind it.
+  ctx.translate(-L * 0.55, 0);
+
+  const flame = L * (0.55 + 0.35 * pulse);
+  for (const [len, half, colour] of [
+    [flame, R * 0.85, ROCKET.flameOuter],
+    [flame * 0.7, R * 0.6, ROCKET.flameMid],
+    [flame * 0.4, R * 0.32, ROCKET.flameCore],
+  ] as const) {
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.42, -half);
+    ctx.quadraticCurveTo(-L * 0.42 - len * 0.6, -half * 0.5, -L * 0.42 - len, 0);
+    ctx.quadraticCurveTo(-L * 0.42 - len * 0.6, half * 0.5, -L * 0.42, half);
+    ctx.closePath();
+    ctx.fillStyle = colour;
+    ctx.fill();
+  }
+
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.1, side * R * 0.9);
+    ctx.lineTo(-L * 0.48, side * R * 1.9);
+    ctx.lineTo(-L * 0.5, side * R * 0.7);
+    ctx.closePath();
+    ctx.fillStyle = ROCKET.fin;
+    ctx.fill();
+  }
 
   ctx.beginPath();
-  ctx.moveTo(-26 * pulse, 0);
-  ctx.lineTo(-8, -4.5);
-  ctx.lineTo(-8, 4.5);
+  ctx.moveTo(L * 0.28, -R);
+  ctx.lineTo(-L * 0.42, -R);
+  ctx.quadraticCurveTo(-L * 0.5, 0, -L * 0.42, R);
+  ctx.lineTo(L * 0.28, R);
   ctx.closePath();
-  ctx.fillStyle = alpha(LIVE, 0.6);
+  ctx.fillStyle = ROCKET.hull;
+  ctx.fill();
+  ctx.fillStyle = ROCKET.hullShade;
+  ctx.fillRect(-L * 0.42, R * 0.35, L * 0.7, R * 0.65);
+
+  ctx.beginPath();
+  ctx.moveTo(L * 0.28, -R);
+  ctx.quadraticCurveTo(L * 0.62, -R * 0.6, L * 0.72, 0);
+  ctx.quadraticCurveTo(L * 0.62, R * 0.6, L * 0.28, R);
+  ctx.closePath();
+  ctx.fillStyle = ROCKET.nose;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(L * 0.28, R * 0.35);
+  ctx.quadraticCurveTo(L * 0.6, R * 0.35, L * 0.72, 0);
+  ctx.quadraticCurveTo(L * 0.62, R * 0.6, L * 0.28, R);
+  ctx.closePath();
+  ctx.fillStyle = ROCKET.noseShade;
   ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(11, 0);
-  ctx.lineTo(-8, -6.5);
-  ctx.lineTo(-4, 0);
-  ctx.lineTo(-8, 6.5);
-  ctx.closePath();
-  ctx.fillStyle = BOARD.text;
-  ctx.shadowColor = LIVE;
-  ctx.shadowBlur = 10;
+  ctx.arc(L * 0.1, -R * 0.05, R * 0.5, 0, Math.PI * 2);
+  ctx.fillStyle = ROCKET.windowRim;
   ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(L * 0.1, -R * 0.05, R * 0.34, 0, Math.PI * 2);
+  ctx.fillStyle = ROCKET.window;
+  ctx.fill();
+
+  // The brand mark on the hull, upright relative to the rocket.
+  ctx.save();
+  const markW = R * 1.5;
+  ctx.translate(-L * 0.4, -R * 0.55);
+  ctx.scale(markW / 708, markW / 708);
+  ctx.fillStyle = ROCKET.mark;
+  for (const path of brandMark()) ctx.fill(path);
+  ctx.restore();
+
   ctx.restore();
 }
 

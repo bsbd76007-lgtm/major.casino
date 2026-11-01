@@ -26,51 +26,23 @@ const TIERS = [
 
 const PERKS = [1, 2, 3, 4, 5, 6] as const;
 
-// Printed-card look: hard offset shadows and solid rules instead of glows,
-// so the page reads like a rate card someone laid out, not a template.
 const STYLE_ID = 'mj-partner-styles';
 const CSS = `
-.rvs-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px;
-  margin: 0 0 24px; padding: 20px; background: var(--mj-panel);
-  border: 2px solid var(--mj-line-2); border-radius: var(--mj-r-lg); }
-.rvs-stamp { position: relative; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; min-width: 168px; padding: 14px 20px; color: #1c1405;
-  background: var(--mj-gold); border: 3px solid #1c1405; border-radius: 4px;
-  box-shadow: 6px 6px 0 #1c1405; transform: rotate(-2deg); }
-.rvs-stamp::after { content: ''; position: absolute; inset: 6px; border: 1.5px dashed rgba(28,20,5,.55);
-  border-radius: 2px; pointer-events: none; }
-.rvs-stamp__kicker { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.rvs-stamp__num { font-family: var(--mj-display); font-size: 64px; font-weight: 800; line-height: 1;
-  letter-spacing: -.03em; }
-.rvs-stamp__of { font-size: 12px; font-weight: 700; }
-.rvs-hero__text h1 { margin: 0 0 8px; }
-.rvs-hero__text p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--mj-muted); }
-.rvs-hero__note { display: inline-block; margin-top: 12px !important; padding: 4px 8px;
-  font-size: 12.5px !important; font-weight: 700; color: var(--mj-text) !important;
-  border-left: 3px solid var(--mj-gold); background: var(--mj-panel-2); }
-
-.rvs-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  margin: 0 0 24px; padding: 0; list-style: none; }
-.rvs-perk { position: relative; padding: 16px 16px 16px 20px; background: var(--mj-panel);
-  border: 1px solid var(--mj-line); border-radius: var(--mj-r); }
-.rvs-perk::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px;
-  background: var(--mj-accent); }
-.rvs-perk:nth-child(3n+2)::before { background: var(--mj-gold); }
-.rvs-perk:nth-child(3n)::before { background: var(--mj-pos); }
-.rvs-perk b { display: block; margin-bottom: 4px; font-size: 14px; color: var(--mj-text); }
-.rvs-perk span { font-size: 13px; line-height: 1.55; color: var(--mj-muted); }
-.rvs-perk__n { position: absolute; right: 12px; top: 10px; font-family: var(--mj-num);
-  font-size: 11px; font-weight: 700; color: var(--mj-dim); }
-.rvs-perks-title { margin: 0 0 12px; font-size: 16px; }
-
-.rvs-share { display: inline-block; padding: 4px 10px; font-family: var(--mj-display);
-  font-size: 16px; font-weight: 800; color: #1c1405; background: var(--mj-gold);
-  border: 2px solid #1c1405; border-radius: 3px; box-shadow: 3px 3px 0 #1c1405; }
-.rvs-share--muted { font-family: inherit; font-size: 13px; color: var(--mj-text);
-  background: transparent; border: 2px dashed var(--mj-line-2); box-shadow: none; }
-
+.rvs-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; }
+.rvs-rate { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 160px;
+  padding: 16px 20px; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
+.rvs-rate__kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--mj-muted); }
+.rvs-rate__num { font-family: var(--mj-display); font-size: 56px; font-weight: 700; line-height: 1;
+  letter-spacing: -.03em; color: var(--mj-gold); }
+.rvs-rate__of { font-size: 13px; color: var(--mj-muted); }
+.rvs-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px;
+  padding: 0; list-style: none; }
+.rvs-share { font-family: var(--mj-num); font-weight: 700; color: var(--mj-gold);
+  padding: 2px 8px; border: 1px solid var(--mj-gold); border-radius: var(--mj-r); }
+.rvs-share--muted { color: var(--mj-text); border-color: var(--mj-line-2); font-family: inherit; }
 @media (max-width: 760px) {
-  .rvs-hero { grid-template-columns: 1fr; justify-items: start; padding: 16px; gap: 20px; }
+  .rvs-hero { grid-template-columns: 1fr; }
   .rvs-perks { grid-template-columns: minmax(0, 1fr); }
 }
 `;
@@ -123,26 +95,23 @@ export default function PartnerProgramPage() {
 
   return (
     <>
-      <header className="rvs-hero">
-        <div className="rvs-stamp" aria-label={`50% ${t('partner.heroShare')}`}>
-          <span className="rvs-stamp__kicker">{t('partner.heroKicker')}</span>
-          <span className="rvs-stamp__num">50%</span>
-          <span className="rvs-stamp__of">{t('partner.heroShare')}</span>
+      <section className="info__section rvs-hero">
+        <div className="rvs-rate" aria-label={`50% ${t('partner.heroShare')}`}>
+          <span className="rvs-rate__kicker">{t('partner.heroKicker')}</span>
+          <span className="rvs-rate__num">50%</span>
+          <span className="rvs-rate__of">{t('partner.heroShare')}</span>
         </div>
-        <div className="rvs-hero__text">
+        <div>
           <h1 className="info__title">{t('partner.title')}</h1>
-          <p>{t('partner.lede')}</p>
-          <p className="rvs-hero__note">50% · {t('partner.heroNote')}</p>
+          <p style={{ margin: 0 }}>{t('partner.lede')}</p>
         </div>
-      </header>
+      </section>
 
-      <h2 className="rvs-perks-title">{t('partner.perksTitle')}</h2>
       <ul className="rvs-perks">
         {PERKS.map((n) => (
-          <li className="rvs-perk" key={n}>
-            <span className="rvs-perk__n">0{n}</span>
-            <b>{t(`partner.perk${n}Title`)}</b>
-            <span>{t(`partner.perk${n}Body`)}</span>
+          <li className="info__card" key={n}>
+            <h3>{t(`partner.perk${n}Title`)}</h3>
+            <p>{t(`partner.perk${n}Body`)}</p>
           </li>
         ))}
       </ul>

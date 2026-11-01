@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 const ROWS = 4;
@@ -31,8 +30,6 @@ const BINS = [
 ];
 
 export function PlinkoIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `plinko-glow-${uid}`;
 
   return (
     <svg
@@ -45,15 +42,6 @@ export function PlinkoIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="1.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <path
         d="M24 6v4.5l-3.6 5 3.6 5-4 5"
@@ -77,7 +65,7 @@ export function PlinkoIcon({ size = 40, title, ...rest }: GameIconProps) {
         />
       ))}
 
-      <circle cx="20" cy="30.5" r="2.9" fill="#e0b055" filter={`url(#${glow})`} />
+      <circle cx="20" cy="30.5" r="2.9" fill="#e0b055" />
       <circle cx="19.2" cy="29.7" r="1" fill="#e9fff8" />
 
       <g opacity=".9">

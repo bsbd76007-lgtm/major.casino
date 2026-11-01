@@ -50,7 +50,7 @@ const CSS = `
   border: 1px solid transparent; border-radius: var(--mj-r); background: var(--mj-panel-2); color: var(--mj-muted);
   animation: mj-hist-in .18s ease-out; }
 .mj-hist__badge--button { cursor: pointer; transition: transform var(--mj-t), filter var(--mj-t); }
-.mj-hist__badge--button:hover { transform: translateY(-1px); filter: brightness(1.15); }
+.mj-hist__badge--button:hover { filter: brightness(1.15); }
 .mj-hist__badge--button:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .mj-hist__badge--bust { background: rgba(240,97,109,.14); border-color: rgba(240,97,109,.32); color: var(--mj-red); }
 .mj-hist__badge--partial { background: rgba(240,146,97,.13); border-color: rgba(240,146,97,.3); color: #f09261; }

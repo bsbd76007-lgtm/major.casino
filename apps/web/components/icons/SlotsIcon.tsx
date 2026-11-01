@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 const REELS = [
@@ -8,8 +7,6 @@ const REELS = [
 ];
 
 export function SlotsIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `slots-glow-${uid}`;
 
   return (
     <svg
@@ -22,15 +19,6 @@ export function SlotsIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="1.4" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <rect x="4" y="7" width="40" height="34" rx="5" fill="#1a2532" />
       <rect
@@ -47,7 +35,7 @@ export function SlotsIcon({ size = 40, title, ...rest }: GameIconProps) {
       <rect x="7" y="14" width="34" height="20" rx="3" fill="#05080d" />
 
       {REELS.map((reel) => (
-        <g key={reel.x} filter={reel.lit ? `url(#${glow})` : undefined}>
+        <g key={reel.x}>
           <rect x={reel.x} y="16" width="9" height="16" rx="2" fill="#121b24" />
           <text
             x={reel.x + 4.5}

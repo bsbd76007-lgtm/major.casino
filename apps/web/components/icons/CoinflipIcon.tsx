@@ -1,11 +1,8 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 const REEDS = Array.from({ length: 9 }, (_, i) => -80 + i * 20);
 
 export function CoinflipIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `coin-glow-${uid}`;
 
   return (
     <svg
@@ -18,15 +15,6 @@ export function CoinflipIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="1.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <path
         d="M8.5 40c.5-11 3.4-19.5 8.5-25.5"
@@ -38,7 +26,7 @@ export function CoinflipIcon({ size = 40, title, ...rest }: GameIconProps) {
         opacity=".55"
       />
 
-      <g filter={`url(#${glow})`} transform="rotate(-14 26 22)">
+      <g transform="rotate(-14 26 22)">
         <ellipse cx="28.4" cy="22" rx="11.2" ry="15.6" fill="#8a5c10" />
         <ellipse cx="26" cy="22" rx="11.2" ry="15.6" fill="#d9a441" />
         <ellipse

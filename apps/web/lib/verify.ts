@@ -105,7 +105,7 @@ export async function verifyCommitment(
 // Mirrors HOUSE_EDGE on the server; the fairness-parity test fails if any
 // of these drift from it. Game pages read their quotes from here too.
 export const EDGE = {
-  CRASH: 0.1,
+  CRASH: 0.15,
   LIMBO: 0.08,
   CHICKEN: 0.08,
   AVIA: 0.12,
@@ -115,7 +115,7 @@ export const EDGE = {
 
 // Earlier Crash edges, newest first. A round is priced off the edge in force
 // when it was played, so the verifier shows each so an old round still checks.
-export const LEGACY_CRASH_EDGES = [0.06, 0.025] as const;
+export const LEGACY_CRASH_EDGES = [0.1, 0.06, 0.025] as const;
 
 const CRASH_MAX_MULTIPLIER = 1_000_000;
 const LIMBO_MAX_MULTIPLIER = 1_000_000;

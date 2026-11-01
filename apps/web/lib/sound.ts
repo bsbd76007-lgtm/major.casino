@@ -203,81 +203,99 @@ function burst(ac: AudioContext, out: AudioNode, spec: NoiseSpec) {
 
 const NOTE = (semitonesFromA4: number) => 440 * 2 ** (semitonesFromA4 / 12);
 
+// A ceramic chip set down: a hard, short click with a little body under it.
+function chip(ac: AudioContext, out: AudioNode, at = 0, gain = 0.5) {
+  burst(ac, out, { at, dur: 0.035, freq: 3800, filter: 'bandpass', q: 6, gain });
+  burst(ac, out, { at: at + 0.004, dur: 0.06, freq: 1300, filter: 'bandpass', q: 4, gain: gain * 0.6 });
+  tone(ac, out, { freq: 2350, at, dur: 0.05, type: 'sine', gain: gain * 0.12 });
+}
+
+// A coin: two inharmonic partials ringing out, the way metal does.
+function coin(ac: AudioContext, out: AudioNode, at = 0, pitch = 1, gain = 0.14) {
+  tone(ac, out, { freq: 2637 * pitch, at, dur: 0.32, type: 'sine', gain });
+  tone(ac, out, { freq: 4186 * pitch * 1.03, at, dur: 0.22, type: 'sine', gain: gain * 0.6 });
+  tone(ac, out, { freq: 1318 * pitch, at, dur: 0.12, type: 'triangle', gain: gain * 0.4 });
+}
+
 const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode) => void> = {
-  click: (ac, out) => tone(ac, out, { freq: 1400, to: 900, type: 'triangle', dur: 0.05, gain: 0.18 }),
+  click: (ac, out) => burst(ac, out, { dur: 0.025, freq: 2600, filter: 'bandpass', q: 5, gain: 0.35 }),
   bet: (ac, out) => {
-    // A chip set down on felt: a short knock and a bright clack.
-    burst(ac, out, { dur: 0.06, freq: 2400, filter: 'bandpass', q: 2, gain: 0.5 });
-    tone(ac, out, { freq: 620, to: 380, type: 'triangle', dur: 0.09, gain: 0.25 });
-    tone(ac, out, { freq: 1240, type: 'sine', at: 0.03, dur: 0.07, gain: 0.12 });
+    chip(ac, out, 0, 0.55);
+    chip(ac, out, 0.07, 0.4);
   },
-  reveal: (ac, out) => tone(ac, out, { freq: 520, to: 780, type: 'triangle', dur: 0.12, gain: 0.2 }),
+  reveal: (ac, out) => {
+    tone(ac, out, { freq: 880, to: 1320, type: 'triangle', dur: 0.09, gain: 0.12 });
+    burst(ac, out, { dur: 0.04, freq: 5000, filter: 'highpass', gain: 0.08 });
+  },
   gem: (ac, out) => {
-    tone(ac, out, { freq: NOTE(15), type: 'sine', dur: 0.25, gain: 0.22 });
-    tone(ac, out, { freq: NOTE(22), type: 'sine', at: 0.06, dur: 0.3, gain: 0.16 });
-    tone(ac, out, { freq: NOTE(27), type: 'triangle', at: 0.1, dur: 0.35, gain: 0.08 });
+    coin(ac, out, 0, 1.2, 0.12);
+    tone(ac, out, { freq: NOTE(19), type: 'sine', at: 0.05, dur: 0.4, gain: 0.08 });
   },
   explode: (ac, out) => {
-    burst(ac, out, { dur: 0.7, freq: 1800, to: 80, gain: 0.9 });
-    tone(ac, out, { freq: 140, to: 38, type: 'sawtooth', dur: 0.55, gain: 0.35 });
-    tone(ac, out, { freq: 70, to: 30, type: 'sine', dur: 0.8, gain: 0.5 });
+    burst(ac, out, { dur: 0.9, freq: 1200, to: 60, gain: 0.85 });
+    tone(ac, out, { freq: 90, to: 32, type: 'sine', dur: 0.9, gain: 0.55 });
+    burst(ac, out, { at: 0.05, dur: 0.3, freq: 3000, filter: 'highpass', gain: 0.15 });
   },
   cashout: (ac, out) => {
-    [0, 4, 7, 12].forEach((step, i) =>
-      tone(ac, out, { freq: NOTE(12 + step), type: 'triangle', at: i * 0.05, dur: 0.18, gain: 0.18 })
-    );
-    burst(ac, out, { at: 0.18, dur: 0.25, freq: 6000, filter: 'highpass', gain: 0.12 });
+    for (let i = 0; i < 5; i += 1) coin(ac, out, i * 0.045, 0.92 + (i % 3) * 0.06, 0.1);
+    chip(ac, out, 0.24, 0.35);
   },
   win: (ac, out) => {
-    [0, 4, 7, 12, 16].forEach((step, i) =>
-      tone(ac, out, { freq: NOTE(3 + step), type: 'triangle', at: i * 0.07, dur: 0.3, gain: 0.2 })
-    );
-    tone(ac, out, { freq: NOTE(15), type: 'sine', at: 0.35, dur: 0.6, gain: 0.14 });
+    // A bell-like major arpeggio with coins falling on the last note.
+    [0, 4, 7, 12].forEach((step, i) => {
+      tone(ac, out, { freq: NOTE(7 + step), type: 'sine', at: i * 0.09, dur: 0.6, gain: 0.13 });
+      tone(ac, out, { freq: NOTE(19 + step), type: 'sine', at: i * 0.09, dur: 0.25, gain: 0.04 });
+    });
+    for (let i = 0; i < 6; i += 1) coin(ac, out, 0.36 + i * 0.06, 0.9 + (i % 4) * 0.05, 0.07);
   },
   bigWin: (ac, out) => {
-    [0, 4, 7, 12, 16, 19, 24].forEach((step, i) =>
-      tone(ac, out, { freq: NOTE(3 + step), type: 'square', at: i * 0.06, dur: 0.22, gain: 0.08 })
-    );
+    [0, 4, 7, 12, 16, 19, 24].forEach((step, i) => {
+      tone(ac, out, { freq: NOTE(7 + step), type: 'sine', at: i * 0.07, dur: 0.8, gain: 0.11 });
+      tone(ac, out, { freq: NOTE(19 + step), type: 'triangle', at: i * 0.07, dur: 0.3, gain: 0.035 });
+    });
     [0, 4, 7].forEach((step) =>
-      tone(ac, out, { freq: NOTE(15 + step), type: 'triangle', at: 0.45, dur: 1.1, gain: 0.14, attack: 0.02 })
+      tone(ac, out, { freq: NOTE(7 + step), type: 'triangle', at: 0.5, dur: 1.6, gain: 0.08, attack: 0.03 })
     );
-    for (let i = 0; i < 6; i += 1) {
-      burst(ac, out, { at: 0.45 + i * 0.09, dur: 0.12, freq: 7000, filter: 'highpass', gain: 0.08 });
-    }
+    for (let i = 0; i < 16; i += 1) coin(ac, out, 0.5 + i * 0.05, 0.85 + (i % 5) * 0.05, 0.06);
   },
   lose: (ac, out) => {
-    tone(ac, out, { freq: 330, to: 160, type: 'sawtooth', dur: 0.45, gain: 0.14 });
-    tone(ac, out, { freq: 247, to: 110, type: 'triangle', at: 0.12, dur: 0.55, gain: 0.18 });
-    burst(ac, out, { dur: 0.3, freq: 400, to: 90, gain: 0.25 });
+    // Muted and short: a loss should land, not nag.
+    tone(ac, out, { freq: 196, to: 98, type: 'triangle', dur: 0.4, gain: 0.2 });
+    tone(ac, out, { freq: 233, to: 116, type: 'sine', at: 0.08, dur: 0.45, gain: 0.12 });
+    burst(ac, out, { dur: 0.15, freq: 300, to: 80, gain: 0.25 });
   },
   spin: (ac, out) => {
-    for (let i = 0; i < 10; i += 1) {
-      burst(ac, out, { at: i * 0.07, dur: 0.035, freq: 3200, filter: 'bandpass', q: 4, gain: 0.25 });
+    for (let i = 0; i < 12; i += 1) {
+      burst(ac, out, { at: i * 0.055, dur: 0.02, freq: 2200 + (i % 3) * 400, filter: 'bandpass', q: 8, gain: 0.22 });
     }
   },
   reelStop: (ac, out) => {
-    tone(ac, out, { freq: 200, to: 90, type: 'triangle', dur: 0.12, gain: 0.3 });
-    burst(ac, out, { dur: 0.05, freq: 1800, filter: 'bandpass', gain: 0.3 });
+    tone(ac, out, { freq: 140, to: 70, type: 'sine', dur: 0.14, gain: 0.35 });
+    chip(ac, out, 0, 0.3);
   },
   flip: (ac, out) => {
-    burst(ac, out, { dur: 0.35, freq: 600, to: 3000, filter: 'bandpass', q: 3, gain: 0.3 });
-    tone(ac, out, { freq: 1800, to: 2600, type: 'sine', dur: 0.12, gain: 0.08 });
+    coin(ac, out, 0, 1, 0.12);
+    burst(ac, out, { dur: 0.3, freq: 800, to: 3500, filter: 'bandpass', q: 4, gain: 0.18 });
   },
   land: (ac, out) => {
-    tone(ac, out, { freq: 180, to: 60, type: 'sine', dur: 0.25, gain: 0.45 });
-    burst(ac, out, { dur: 0.12, freq: 900, to: 200, gain: 0.35 });
-    tone(ac, out, { freq: 2200, type: 'triangle', at: 0.02, dur: 0.4, gain: 0.06 });
+    coin(ac, out, 0, 0.8, 0.14);
+    coin(ac, out, 0.09, 0.82, 0.07);
+    tone(ac, out, { freq: 150, to: 70, type: 'sine', dur: 0.18, gain: 0.3 });
   },
   roll: (ac, out) => {
-    for (let i = 0; i < 6; i += 1) {
-      burst(ac, out, { at: i * 0.06 + Math.random() * 0.02, dur: 0.04, freq: 1400, filter: 'bandpass', q: 3, gain: 0.3 });
+    for (let i = 0; i < 7; i += 1) {
+      burst(ac, out, { at: i * 0.05 + Math.random() * 0.02, dur: 0.03, freq: 1800, filter: 'bandpass', q: 5, gain: 0.3 });
     }
   },
   step: (ac, out) => {
-    tone(ac, out, { freq: 300, to: 180, type: 'triangle', dur: 0.08, gain: 0.25 });
-    burst(ac, out, { dur: 0.05, freq: 1200, gain: 0.15 });
+    burst(ac, out, { dur: 0.04, freq: 900, filter: 'bandpass', q: 3, gain: 0.3 });
+    tone(ac, out, { freq: 420, to: 260, type: 'triangle', dur: 0.06, gain: 0.12 });
   },
-  tick: (ac, out) => tone(ac, out, { freq: 2000, type: 'square', dur: 0.02, gain: 0.04 }),
+  // A woodblock: the counter and the roulette frets.
+  tick: (ac, out) => {
+    tone(ac, out, { freq: 1750, type: 'triangle', dur: 0.025, gain: 0.08 });
+    burst(ac, out, { dur: 0.015, freq: 3000, filter: 'bandpass', q: 6, gain: 0.12 });
+  },
 };
 
 export function sfx(name: SfxName): void {
@@ -293,61 +311,111 @@ export function sfx(name: SfxName): void {
 
 // ---- Background track -----------------------------------------------------
 
-// Four slow minor-key chords; each bar plays a soft pad and a sparse pluck.
-const PROGRESSION = [
-  [-12, -9, -5, 0],
-  [-16, -12, -9, -4],
-  [-19, -15, -12, -7],
-  [-14, -10, -7, -2],
+// A late-night lounge groove at 104 BPM: soft four-on-the-floor kick,
+// off-beat hats, a walking bass and electric-piano chords over a ii–V–I–vi
+// turnaround in D. Generated a bar at a time; nothing repeats exactly
+// because the hats and piano voicings are nudged per bar.
+const BPM = 104;
+const BEAT = 60 / BPM;
+const BAR_SECONDS = BEAT * 4;
+
+// Semitones from A4. Em9, A13, Dmaj9, Bm9.
+const PROGRESSION: Array<{ root: number; chord: number[] }> = [
+  { root: -17, chord: [-5, -2, 2, 5] },
+  { root: -12, chord: [-5, -1, 4, 6] },
+  { root: -19, chord: [-8, -3, 0, 4] },
+  { root: -22, chord: [-10, -7, -3, 0] },
 ];
-const BAR_SECONDS = 4;
 
 let musicTimer: number | null = null;
 let nextBarAt = 0;
 let barIndex = 0;
 
-function scheduleBar(ac: AudioContext, out: AudioNode, at: number, chord: number[]) {
-  for (const step of chord) {
+function kick(ac: AudioContext, out: AudioNode, at: number) {
+  const osc = ac.createOscillator();
+  const env = ac.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(110, at);
+  osc.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(0.32, at + 0.004);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
+  osc.connect(env).connect(out);
+  osc.start(at);
+  osc.stop(at + 0.3);
+}
+
+function hat(ac: AudioContext, out: AudioNode, at: number, gain: number) {
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac);
+  const filter = ac.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 7500;
+  const env = ac.createGain();
+  env.gain.setValueAtTime(gain, at);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+  src.connect(filter).connect(env).connect(out);
+  src.start(at);
+  src.stop(at + 0.06);
+}
+
+function piano(ac: AudioContext, out: AudioNode, at: number, step: number, dur: number, gain: number) {
+  // Electric piano: a sine with a quiet octave partial and a slow tremolo.
+  for (const [mult, g] of [[1, 1], [2, 0.18]] as const) {
     const osc = ac.createOscillator();
     const env = ac.createGain();
-    const filter = ac.createBiquadFilter();
-    osc.type = 'sawtooth';
-    osc.frequency.value = NOTE(step);
-    osc.detune.value = (Math.random() - 0.5) * 12;
-    filter.type = 'lowpass';
-    filter.frequency.value = 700;
+    osc.type = 'sine';
+    osc.frequency.value = NOTE(step) * mult;
     env.gain.setValueAtTime(0.0001, at);
-    env.gain.linearRampToValueAtTime(0.035, at + 1.2);
-    env.gain.linearRampToValueAtTime(0.0001, at + BAR_SECONDS + 0.4);
-    osc.connect(filter).connect(env).connect(out);
-    osc.start(at);
-    osc.stop(at + BAR_SECONDS + 0.5);
-  }
-  const plucks = [0, 1.5, 2.5];
-  plucks.forEach((offset, i) => {
-    const osc = ac.createOscillator();
-    const env = ac.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = NOTE(chord[(i + barIndex) % chord.length] + 24);
-    const t = at + offset;
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    env.gain.exponentialRampToValueAtTime(gain * g, at + 0.012);
+    env.gain.exponentialRampToValueAtTime(gain * g * 0.35, at + 0.4);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    const trem = ac.createOscillator();
+    const tremGain = ac.createGain();
+    trem.frequency.value = 4.6;
+    tremGain.gain.value = gain * g * 0.25;
+    trem.connect(tremGain).connect(env.gain);
     osc.connect(env).connect(out);
-    osc.start(t);
-    osc.stop(t + 1);
-  });
-  // A low pulse under the bar.
-  const sub = ac.createOscillator();
-  const subEnv = ac.createGain();
-  sub.type = 'sine';
-  sub.frequency.value = NOTE(chord[0] - 12);
-  subEnv.gain.setValueAtTime(0.0001, at);
-  subEnv.gain.exponentialRampToValueAtTime(0.08, at + 0.05);
-  subEnv.gain.exponentialRampToValueAtTime(0.0001, at + 1.6);
-  sub.connect(subEnv).connect(out);
-  sub.start(at);
-  sub.stop(at + 1.7);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+    trem.start(at);
+    trem.stop(at + dur + 0.05);
+  }
+}
+
+function bass(ac: AudioContext, out: AudioNode, at: number, step: number, dur: number) {
+  const osc = ac.createOscillator();
+  const filter = ac.createBiquadFilter();
+  const env = ac.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = NOTE(step);
+  filter.type = 'lowpass';
+  filter.frequency.value = 520;
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(0.16, at + 0.01);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(filter).connect(env).connect(out);
+  osc.start(at);
+  osc.stop(at + dur + 0.02);
+}
+
+function scheduleBar(ac: AudioContext, out: AudioNode, at: number, bar: (typeof PROGRESSION)[number]) {
+  for (let beat = 0; beat < 4; beat += 1) {
+    const t = at + beat * BEAT;
+    kick(ac, out, t);
+    hat(ac, out, t + BEAT / 2, 0.05 + Math.random() * 0.02);
+    if (Math.random() > 0.6) hat(ac, out, t + BEAT * 0.75, 0.025);
+  }
+  // Bass walks root, fifth, octave, approach note.
+  const walk = [0, 7, 12, 10];
+  walk.forEach((offset, i) => bass(ac, out, at + i * BEAT, bar.root + offset, BEAT * 0.9));
+  // Piano comps on the "and" of one and on beat three, voicing varied.
+  const lift = barIndex % 2 === 0 ? 0 : 12;
+  for (const hit of [BEAT * 0.5, BEAT * 2]) {
+    bar.chord.forEach((step, i) => {
+      piano(ac, out, at + hit + i * 0.008, step + (i === 3 ? lift : 0), BEAT * 1.6, 0.045);
+    });
+  }
 }
 
 function startMusic() {

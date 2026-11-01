@@ -118,13 +118,11 @@ export default function AviaMasters() {
   const eventAgeRef = useRef<number[]>([]);
   const particlesRef = useRef<Particle[]>([]);
   const landingStartedRef = useRef<number | null>(null);
-  const shakeRef = useRef(0);
   const hudClockRef = useRef(0);
   const propellerRef = useRef(0);
   const waveRef = useRef(0);
   const settleRoundRef = useRef<() => void>(() => {});
 
-  const flashRef = useRef(0);
   const smokeRef = useRef(0);
   const floatersRef = useRef<Floater[]>([]);
 
@@ -170,24 +168,6 @@ export default function AviaMasters() {
     setPhase(next);
   }, []);
 
-  const burst = useCallback((x: number, y: number, count: number, hue: number) => {
-    for (let i = 0; i < count; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 40 + Math.random() * 180;
-      particlesRef.current.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 0,
-        maxLife: 0.4 + Math.random() * 0.5,
-        hue: hue + Math.random() * 30 - 15,
-        size: 2 + Math.random() * 4,
-        kind: 'spark',
-      });
-    }
-  }, []);
-
   const emitSmoke = useCallback((x: number, y: number) => {
     particlesRef.current.push({
       x: x - 4 + Math.random() * 6,
@@ -204,10 +184,7 @@ export default function AviaMasters() {
 
   const registerHit = useCallback(
     (screenX: number, screenY: number, multiplierLost: number) => {
-      flashRef.current = 0.32;
-      shakeRef.current = 0.5;
       smokeRef.current = 2.4;
-      burst(screenX, screenY, 26, 25);
       floatersRef.current.push({
         x: screenX,
         y: screenY - 26,
@@ -218,7 +195,7 @@ export default function AviaMasters() {
         good: false,
       });
     },
-    [burst]
+    []
   );
 
   const { busy, settle: releaseControls, bet: placeBet } = useGameRound('AVIA', {
@@ -283,8 +260,6 @@ export default function AviaMasters() {
     particlesRef.current = [];
     landingStartedRef.current = null;
     pitchRef.current = 0;
-    shakeRef.current = 0;
-    flashRef.current = 0;
     smokeRef.current = 0;
     floatersRef.current = [];
     setSettled(null);
@@ -369,7 +344,6 @@ export default function AviaMasters() {
             registerHit(planeX, y, Math.max(0, previous - event.multiplier));
           } else {
             sfx('gem');
-            burst(planeX, y, 12, 130);
             floatersRef.current.push({
               x: planeX,
               y: y - 30,
@@ -386,7 +360,6 @@ export default function AviaMasters() {
         if (distanceRef.current >= plan.endX) {
           if (plan.landed) {
             landingStartedRef.current = now;
-            burst(planeX, deckY, 14, 130);
             const bonus = plan.spot && plan.spot.mul !== 1 ? ` ×${plan.spot.mul}` : '';
             floatersRef.current.push({
               x: planeX,
@@ -402,10 +375,6 @@ export default function AviaMasters() {
             setPhaseBoth('LANDING');
           } else {
             altitudeRef.current = 0;
-            burst(planeX, seaY, 34, 200);
-            burst(planeX, seaY, 20, 40);
-            flashRef.current = 0.4;
-            shakeRef.current = 0.7;
             floatersRef.current.push({
               x: planeX,
               y: seaY - 42,
@@ -455,8 +424,6 @@ export default function AviaMasters() {
       for (const floater of floatersRef.current) floater.life += dt;
       floatersRef.current = floatersRef.current.filter((f) => f.life < f.maxLife);
 
-      if (flashRef.current > 0) flashRef.current = Math.max(0, flashRef.current - dt);
-
       hudClockRef.current += dt;
       if (hudClockRef.current > 0.08) {
         hudClockRef.current = 0;
@@ -468,11 +435,6 @@ export default function AviaMasters() {
       }
 
       ctx.save();
-      if (shakeRef.current > 0) {
-        shakeRef.current = Math.max(0, shakeRef.current - dt);
-        const power = shakeRef.current * 14;
-        ctx.translate((Math.random() - 0.5) * power, (Math.random() - 0.5) * power);
-      }
 
       ctx.fillStyle = '#1d4e89';
       ctx.fillRect(-20, -20, width + 40, seaY + 20);
@@ -605,12 +567,8 @@ export default function AviaMasters() {
 
       ctx.restore();
 
-      if (flashRef.current > 0) {
-        ctx.fillStyle = `rgba(239,68,68,${(flashRef.current / 0.32) * 0.3})`;
-        ctx.fillRect(0, 0, width, height);
-      }
     },
-    [burst, emitSmoke, registerHit, setPhaseBoth]
+    [emitSmoke, registerHit, setPhaseBoth]
   );
 
   const canvasRef = useCanvasRenderer(draw, { maxPixelRatio: 3 });
@@ -635,7 +593,6 @@ export default function AviaMasters() {
   return (
     <div className="avia neu">
       <StageFxLayer className="avia__stage" controlRef={fxRef}>
-        <SoundToggle floating />
         <canvas
           ref={canvasRef}
           className="avia__canvas"
@@ -691,6 +648,7 @@ export default function AviaMasters() {
       </StageFxLayer>
 
       <div className="avia__panel">
+        <SoundToggle />
         <div>
           <div className="avia__label">
             <span>{t('gameUi.betAmount')}</span>

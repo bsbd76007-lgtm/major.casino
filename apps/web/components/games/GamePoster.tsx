@@ -106,7 +106,20 @@ export function CrashPoster({ name }: PosterProps) {
         strokeWidth="54"
         strokeLinecap="round"
       />
-      <circle cx="318" cy="62" r="30" fill="#ffffff" />
+      <g transform="translate(312 78) rotate(-58)">
+        <path d="M-64 -14 L-118 0 L-64 14 Z" fill="#ffb020" />
+        <path d="M-64 -8 L-94 0 L-64 8 Z" fill="#fff1b8" />
+        <path d="M-30 -20 L-62 -46 L-64 -18 Z" fill="#e23b3b" />
+        <path d="M-30 20 L-62 46 L-64 18 Z" fill="#e23b3b" />
+        <path d="M-64 -22 H 22 Q 58 -18 70 0 Q 58 18 22 22 H -64 Q -72 0 -64 -22 Z" fill="#f2f3f7" />
+        <path d="M22 -22 Q 58 -18 70 0 Q 58 18 22 22 Z" fill="#e23b3b" />
+        <circle cx="6" cy="0" r="11" fill="#8a8f9c" />
+        <circle cx="6" cy="0" r="7" fill="#1f57d6" />
+        <g transform="translate(-50 -12) scale(0.034)" fill="#14161c">
+          <path d="M0 478 216 0 438 491 360 641 218 340 156 478Z" />
+          <path d="M419 168 498 0 708 478 549 478Z" />
+        </g>
+      </g>
     </Ground>
   );
 }
@@ -412,6 +425,110 @@ export function AviaPoster({ name }: PosterProps) {
   );
 }
 
+// --- Card tables ------------------------------------------------------------
+
+const SUIT_D: Record<'S' | 'H' | 'D' | 'C', string> = {
+  S: 'M12 2C8.6 6 3 9.2 3 13.4c0 3.2 3.4 4.8 6.2 2.6L8 21h8l-1.2-5c2.8 2.2 6.2.6 6.2-2.6C21 9.2 15.4 6 12 2Z',
+  H: 'M12 21C7.4 16.8 2.6 13.6 2.6 8.8 2.6 5.6 5 3.4 7.8 3.4c1.8 0 3.2 1 4.2 2.6 1-1.6 2.4-2.6 4.2-2.6 2.8 0 5.2 2.2 5.2 5.4 0 4.8-4.8 8-9.4 12.2Z',
+  D: 'M12 2 20 12 12 22 4 12Z',
+  C: 'M12 2.4a4.4 4.4 0 0 0-3.8 6.6A4.4 4.4 0 1 0 10.4 17L9 21.6h6L13.6 17a4.4 4.4 0 1 0 2.2-8A4.4 4.4 0 0 0 12 2.4Z',
+};
+
+function PosterCard({
+  x,
+  y,
+  rotate = 0,
+  rank,
+  suit,
+  back = false,
+}: {
+  x: number;
+  y: number;
+  rotate?: number;
+  rank?: string;
+  suit?: 'S' | 'H' | 'D' | 'C';
+  back?: boolean;
+}) {
+  const ink = suit === 'H' || suit === 'D' ? '#c8283c' : '#16171c';
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
+      <rect x="-62" y="-88" width="124" height="176" rx="12" fill="#0a0f14" transform="translate(6 8)" fillOpacity="0.35" />
+      {back ? (
+        <>
+          <rect x="-62" y="-88" width="124" height="176" rx="12" fill="#1f57d6" stroke="#0a0f14" strokeWidth="4" />
+          <rect x="-46" y="-72" width="92" height="144" rx="6" fill="none" stroke="#5a86ec" strokeWidth="3" />
+          <path d="M0 -26 22 0 0 26 -22 0Z" fill="#5a86ec" />
+        </>
+      ) : (
+        <>
+          <rect x="-62" y="-88" width="124" height="176" rx="12" fill="#fbfaf7" stroke="#0a0f14" strokeWidth="4" />
+          <text x="-46" y="-52" fill={ink} style={DISPLAY} fontWeight="800" fontSize="34">
+            {rank}
+          </text>
+          <path d={SUIT_D[suit ?? 'S']} transform="translate(-30 -10) scale(2.5)" fill={ink} />
+        </>
+      )}
+    </g>
+  );
+}
+
+export function BaccaratPoster({ name }: PosterProps) {
+  return (
+    <Ground fill="#0f5c45" name={name}>
+      <PosterCard x={150} y={250} rotate={-14} rank="9" suit="D" />
+      <PosterCard x={250} y={238} rotate={10} rank="K" suit="S" />
+    </Ground>
+  );
+}
+
+export function DragonTigerPoster({ name }: PosterProps) {
+  return (
+    <svg viewBox="0 0 400 600" className="tile__poster" role="img" aria-label={name} preserveAspectRatio="xMidYMid slice">
+      <rect width="200" height="600" fill="#b3202f" />
+      <rect x="200" width="200" height="600" fill="#1f57d6" />
+      <PosterCard x={118} y={250} rotate={-8} rank="Q" suit="H" />
+      <PosterCard x={282} y={250} rotate={8} rank="7" suit="C" />
+      <text x="200" y="262" textAnchor="middle" fill="#ffffff" style={DISPLAY} fontWeight="800" fontSize="40">
+        VS
+      </text>
+      <Lockup name={name} />
+    </svg>
+  );
+}
+
+export function AndarBaharPoster({ name }: PosterProps) {
+  return (
+    <Ground fill="#5b2a8c" name={name}>
+      <PosterCard x={110} y={270} rotate={-12} back />
+      <PosterCard x={290} y={270} rotate={12} back />
+      <PosterCard x={200} y={232} rank="A" suit="S" />
+    </Ground>
+  );
+}
+
+export function ThreeCardPoster({ name }: PosterProps) {
+  return (
+    <Ground fill="#9c1b2b" name={name}>
+      <PosterCard x={124} y={262} rotate={-18} rank="J" suit="H" />
+      <PosterCard x={276} y={262} rotate={18} rank="K" suit="H" />
+      <PosterCard x={200} y={236} rank="Q" suit="H" />
+    </Ground>
+  );
+}
+
+export function CardFlipPoster({ name }: PosterProps) {
+  return (
+    <Ground fill="#17407f" name={name}>
+      <PosterCard x={150} y={250} rotate={-10} back />
+      <g transform="translate(262 240) scale(0.62 1)">
+        <PosterCard x={0} y={0} rank="A" suit="H" />
+      </g>
+      <path d="M300 120c34 18 50 50 46 86" fill="none" stroke="#e0b055" strokeWidth="10" strokeLinecap="round" />
+      <path d="M362 188l-14 24-24-12" fill="none" stroke="#e0b055" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+    </Ground>
+  );
+}
+
 export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element> = {
   crash: CrashPoster,
   mines: MinesPoster,
@@ -424,4 +541,9 @@ export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element>
   chicken: ChickenPoster,
   slots: SlotsPoster,
   'avia-masters': AviaPoster,
+  baccarat: BaccaratPoster,
+  'dragon-tiger': DragonTigerPoster,
+  'andar-bahar': AndarBaharPoster,
+  'three-card-poker': ThreeCardPoster,
+  'card-flip': CardFlipPoster,
 };

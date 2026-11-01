@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { CRASH } from '@major/shared/constants';
 import type { GameType } from '@major/shared/types';
 
 import type { GameHistoryEntry } from '@/components/games/GameHistoryBar';
@@ -61,6 +62,10 @@ export interface GameSocketContextValue {
   // header ahead of the ball, the coin or the reels. The ledger itself is
   // untouched — this only delays what is drawn.
   holdBalance: (value: string | null) => void;
+  // Runs `reveal` now, or — while a round is still being played out on
+  // screen — once it has landed. Anything that would give the result away
+  // early (the history strip, the live feed) goes through this.
+  whenRevealed: (reveal: () => void) => void;
 }
 
 const GameSocketContext = createContext<GameSocketContextValue | null>(null);
@@ -125,8 +130,21 @@ export function GameSocketProvider({
   const socket = useSocket({ url: socketUrl, token });
   const ledgerBalance = useBalance(socket, { fractionDigits: 2 });
   const [heldBalance, setHeldBalance] = useState<string | null>(null);
+  const heldRef = useRef(false);
+  const revealQueue = useRef<Array<() => void>>([]);
   const holdBalance = useCallback((value: string | null) => {
-    setHeldBalance(value !== null && isDecimalString(value) ? value : null);
+    const next = value !== null && isDecimalString(value) ? value : null;
+    heldRef.current = next !== null;
+    setHeldBalance(next);
+    if (next === null && revealQueue.current.length > 0) {
+      const queued = revealQueue.current;
+      revealQueue.current = [];
+      queued.forEach((reveal) => reveal());
+    }
+  }, []);
+  const whenRevealed = useCallback((reveal: () => void) => {
+    if (heldRef.current) revealQueue.current.push(reveal);
+    else reveal();
   }, []);
   const balance = useMemo<UseBalanceResult>(
     () =>
@@ -174,17 +192,26 @@ export function GameSocketProvider({
         typeof data.sessionId === 'string'
           ? data.sessionId
           : `${gameType ?? 'GAME'}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setHistory((prev) => [{ id, multiplier, gameType, payout }, ...prev].slice(0, MAX_HISTORY));
+      whenRevealed(() =>
+        setHistory((prev) => [{ id, multiplier, gameType, payout }, ...prev].slice(0, MAX_HISTORY))
+      );
     };
     return subscribe('GAME_RESULT', onResult);
-  }, [subscribe]);
+  }, [subscribe, whenRevealed]);
 
   useEffect(() => {
     const onRoundEnd = (data: Record<string, unknown>) => {
       const crashPoint = readNumber(data.crashPoint);
       if (crashPoint === null) return;
       const id = typeof data.roundId === 'string' ? data.roundId : `${Date.now()}`;
-      setCrashRounds((prev) =>
+      // After a cashout the rocket keeps flying to its crash point on screen;
+      // the round only joins the history once it has visibly got there.
+      const cashedAt = data.cashedOut === true ? readNumber(data.multiplier) : null;
+      const flightMs =
+        cashedAt !== null && crashPoint > cashedAt
+          ? ((Math.log(crashPoint) - Math.log(cashedAt)) / CRASH.growthRatePerSec) * 1000
+          : 0;
+      const add = () => setCrashRounds((prev) =>
         [
           {
             id,
@@ -195,6 +222,8 @@ export function GameSocketProvider({
           ...prev,
         ].slice(0, MAX_HISTORY)
       );
+      if (flightMs > 0) window.setTimeout(add, flightMs + 150);
+      else add();
     };
     return subscribe('CRASH_ROUND_END', onRoundEnd);
   }, [subscribe]);
@@ -324,6 +353,7 @@ export function GameSocketProvider({
       rotating,
       rotateError,
       holdBalance,
+      whenRevealed,
     }),
     [
       socket,
@@ -344,6 +374,7 @@ export function GameSocketProvider({
       rotating,
       rotateError,
       holdBalance,
+      whenRevealed,
     ]
   );
 

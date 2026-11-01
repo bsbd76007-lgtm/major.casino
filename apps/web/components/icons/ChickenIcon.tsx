@@ -1,9 +1,6 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 export function ChickenIcon({ size = 48, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `chick-glow-${uid}`;
 
   return (
     <svg
@@ -16,15 +13,6 @@ export function ChickenIcon({ size = 48, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.6" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <rect x="4" y="30" width="40" height="14" rx="2" fill="#161a22" />
       <path
@@ -35,7 +23,7 @@ export function ChickenIcon({ size = 48, title, ...rest }: GameIconProps) {
         opacity=".8"
       />
 
-      <g filter={`url(#${glow})`}>
+      <g>
         <ellipse cx="23" cy="20" rx="9" ry="10" fill="#f2f5f8" />
         <ellipse cx="25.5" cy="11" rx="6" ry="5.6" fill="#f2f5f8" />
         <ellipse cx="24" cy="5.6" rx="3.2" ry="2.6" fill="#c25560" />

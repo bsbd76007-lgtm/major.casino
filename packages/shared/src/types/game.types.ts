@@ -9,7 +9,12 @@ export type GameType =
   | 'KENO'
   | 'CHICKEN'
   | 'AVIA'
-  | 'SLOTS';
+  | 'SLOTS'
+  | 'BACCARAT'
+  | 'DRAGON_TIGER'
+  | 'ANDAR_BAHAR'
+  | 'THREE_CARD_POKER'
+  | 'CARD_FLIP';
 
 export type UserRole = 'USER' | 'ADMIN';
 

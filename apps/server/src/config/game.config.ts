@@ -24,7 +24,7 @@ export {
 } from '@major/shared';
 
 export const HOUSE_EDGE: Record<GameType, number> = {
-  CRASH: 0.1,
+  CRASH: 0.15,
   MINES: 0.08,
   ROULETTE: 0,
   COINFLIP: 0.08,
@@ -35,6 +35,13 @@ export const HOUSE_EDGE: Record<GameType, number> = {
   CHICKEN: 0.08,
   AVIA: 0.12,
   SLOTS: 0.1,
+  // Card games: the edge each paytable in @major/shared cards.constants is
+  // priced to (Three Card Poker's fixed Pair Plus table comes out at 9.68%).
+  BACCARAT: 0.1,
+  DRAGON_TIGER: 0.1,
+  ANDAR_BAHAR: 0.1,
+  THREE_CARD_POKER: 0.0968,
+  CARD_FLIP: 0.1,
 };
 
 export const ROULETTE_PAYOUTS = {

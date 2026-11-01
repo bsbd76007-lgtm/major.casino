@@ -1,9 +1,6 @@
-import { useId } from 'react';
 import type { GameIconProps } from '@/components/icons/types';
 
 export function LimboIcon({ size = 40, title, ...rest }: GameIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const glow = `limbo-glow-${uid}`;
 
   return (
     <svg
@@ -16,15 +13,6 @@ export function LimboIcon({ size = 40, title, ...rest }: GameIconProps) {
       {...rest}
     >
       {title && <title>{title}</title>}
-      <defs>
-        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="1.8" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
 
       <line
         x1="6"
@@ -62,10 +50,9 @@ export function LimboIcon({ size = 40, title, ...rest }: GameIconProps) {
         stroke="#d9a441"
         strokeWidth="2.6"
         strokeLinecap="round"
-        filter={`url(#${glow})`}
       />
 
-      <g filter={`url(#${glow})`}>
+      <g>
         <circle cx="37" cy="8.5" r="4.6" fill="#d9a441" />
         <circle cx="37" cy="8.5" r="4.6" fill="none" stroke="#fff6d8" strokeWidth=".8" opacity=".6" />
       </g>
