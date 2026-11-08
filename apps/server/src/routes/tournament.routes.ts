@@ -1,24 +1,27 @@
 import type { FastifyInstance } from 'fastify';
-import { WEEKLY_RACE, raceWeekEnd, raceWeekStart } from '@major/shared';
+import { WEEKLY_RACE, tournamentWindow } from '@major/shared';
 
 import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
 import { publicHandle } from './games/bets.routes';
 
-// Standings for the current weekly race: total stake per player since Monday
-// 00:00 UTC, highest first. Players appear under the same public handle the
-// live feed uses, never by email.
+const BOARD_PLACES = 100;
+
+// Standings for a tournament's current window: total stake per player, highest
+// first. Players appear under the same public handle the live feed uses, never
+// by email.
 export function registerTournamentRoutes(app: FastifyInstance) {
-  app.get('/api/tournaments/weekly-race', async (req) => {
-    const startsAt = raceWeekStart();
-    const endsAt = raceWeekEnd();
+  app.get<{ Params: { id: string } }>('/api/tournaments/:id', async (req, reply) => {
+    const window = tournamentWindow(req.params.id);
+    if (!window) return reply.code(404).send({ error: 'unknown_tournament' });
+    const { startsAt, endsAt } = window;
 
     const rows = await prisma.gameSession.groupBy({
       by: ['userId'],
       where: { createdAt: { gte: startsAt, lt: endsAt } },
       _sum: { betAmount: true },
       orderBy: { _sum: { betAmount: 'desc' } },
-      take: WEEKLY_RACE.places,
+      take: BOARD_PLACES,
     });
 
     const entries = rows.map((row, i) => ({
@@ -46,10 +49,10 @@ export function registerTournamentRoutes(app: FastifyInstance) {
     }
 
     return {
-      id: WEEKLY_RACE.id,
+      id: req.params.id,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
-      prizePool: WEEKLY_RACE.prizePool,
+      prizePool: req.params.id === WEEKLY_RACE.id ? WEEKLY_RACE.prizePool : null,
       currency: WEEKLY_RACE.currency,
       entries: entries.map(({ userId: _userId, ...rest }) => rest),
       you,

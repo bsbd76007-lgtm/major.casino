@@ -10,6 +10,7 @@ import {
   isDecimalString,
   multiplyDecimal,
   normalizeDecimal,
+  STAKE_DECIMALS,
   sanitizeDecimalInput,
 } from '@/lib/decimal';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -174,7 +175,7 @@ export function BetControls({
 
   const handleInput = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      onAmountChange(sanitizeDecimalInput(event.target.value));
+      onAmountChange(sanitizeDecimalInput(event.target.value, STAKE_DECIMALS));
     },
     [onAmountChange]
   );

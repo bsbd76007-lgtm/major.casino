@@ -36,12 +36,14 @@ export const HOUSE_EDGE: Record<GameType, number> = {
   AVIA: 0.12,
   SLOTS: 0.1,
   // Card games: the edge each paytable in @major/shared cards.constants is
-  // priced to (Three Card Poker's fixed Pair Plus table comes out at 9.68%).
-  BACCARAT: 0.1,
-  DRAGON_TIGER: 0.1,
-  ANDAR_BAHAR: 0.1,
-  THREE_CARD_POKER: 0.0968,
-  CARD_FLIP: 0.1,
+  // priced to (Three Card Poker's fixed Pair Plus table comes out at 12.29%).
+  BACCARAT: 0.12,
+  DRAGON_TIGER: 0.12,
+  ANDAR_BAHAR: 0.12,
+  THREE_CARD_POKER: 0.1229,
+  CARD_FLIP: 0.12,
+  BLACKJACK: 0.12,
+  HIGHWAY: 0.1,
 };
 
 export const ROULETTE_PAYOUTS = {

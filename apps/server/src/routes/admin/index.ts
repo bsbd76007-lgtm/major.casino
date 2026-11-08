@@ -4,6 +4,7 @@ import { registerAdminUserRoutes } from './users.routes';
 import { registerAdminRiskRoutes } from './risk.routes';
 import { registerAdminSessionRoutes } from './session.routes';
 import { registerAdminLiquidityRoutes } from './liquidity.routes';
+import { registerAdminDrawRoutes } from './draws.routes';
 
 export function registerAdminRoutes(app: FastifyInstance) {
   registerAdminMetricsRoutes(app);
@@ -11,4 +12,5 @@ export function registerAdminRoutes(app: FastifyInstance) {
   registerAdminRiskRoutes(app);
   registerAdminSessionRoutes(app);
   registerAdminLiquidityRoutes(app);
+  registerAdminDrawRoutes(app);
 }

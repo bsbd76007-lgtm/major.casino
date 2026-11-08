@@ -11,7 +11,7 @@
 // Every payout below is priced off those exact odds, not chosen by feel.
 //
 // House rules: each table has a published rule that hands some rounds to the
-// house, the way the zero does in roulette, so a main bet wins about 20% of
+// house, the way the zero does in roulette, so a main bet wins about 15–18% of
 // the time. The rule is shown at the table and is part of the dealt result —
 // the cards themselves are never skewed.
 
@@ -42,14 +42,14 @@ export function shoeCard(draw: CardDraw, cursor: number): number {
 export type BaccaratBet = 'PLAYER' | 'BANKER' | 'TIE';
 export type BaccaratOutcome = BaccaratBet | 'HOUSE';
 
-// House rule: a hand won by three points or fewer goes to the house, and a
+// House rule: a hand won by four points or fewer goes to the house, and a
 // tie beats Player and Banker bets. Exact odds for an endless shoe: player
-// 0.236010, banker 0.228893, tie 0.095426.
-export const BACCARAT_HOUSE_MARGIN = 3;
+// 0.180733, banker 0.170763, tie 0.095426.
+export const BACCARAT_HOUSE_MARGIN = 4;
 export const BACCARAT_PAYS: Record<BaccaratBet, number> = {
-  PLAYER: 3.81,
-  BANKER: 3.93,
-  TIE: 9.43,
+  PLAYER: 4.86,
+  BANKER: 5.15,
+  TIE: 9.22,
 };
 
 function baccaratValue(card: number): number {
@@ -112,14 +112,14 @@ export function baccaratMultiplier(bet: BaccaratBet, winner: BaccaratOutcome): n
 export type DragonTigerBet = 'DRAGON' | 'TIGER' | 'TIE';
 export type DragonTigerOutcome = DragonTigerBet | 'HOUSE';
 
-// One card each, ace low. House rule: the higher card has to win by five
+// One card each, ace low. House rule: the higher card has to win by six
 // ranks or more — closer than that the house takes it. Dragon or tiger wins
-// 36/169 of the time, a tie 13/169.
-export const DRAGON_TIGER_HOUSE_MARGIN = 4;
+// 28/169 of the time, a tie 13/169.
+export const DRAGON_TIGER_HOUSE_MARGIN = 5;
 export const DRAGON_TIGER_PAYS: Record<DragonTigerBet, number> = {
-  DRAGON: 4.22,
-  TIGER: 4.22,
-  TIE: 11.7,
+  DRAGON: 5.31,
+  TIGER: 5.31,
+  TIE: 11.44,
 };
 
 export function dealDragonTiger(draw: CardDraw) {
@@ -139,12 +139,12 @@ export type AndarBaharBet = 'ANDAR' | 'BAHAR';
 export type AndarBaharOutcome = AndarBaharBet | 'HOUSE';
 
 // A joker card is turned, then cards go Andar, Bahar, Andar… until one
-// matches its rank. House rule: a match within the first ten cards dealt
-// goes to the house. Andar then wins 0.233551 of the time, Bahar 0.215586.
-export const ANDAR_BAHAR_HOUSE_CARDS = 10;
+// matches its rank. House rule: a match within the first fourteen cards dealt
+// goes to the house. Andar then wins 0.169564 of the time, Bahar 0.156521.
+export const ANDAR_BAHAR_HOUSE_CARDS = 14;
 export const ANDAR_BAHAR_PAYS: Record<AndarBaharBet, number> = {
-  ANDAR: 3.85,
-  BAHAR: 4.17,
+  ANDAR: 5.18,
+  BAHAR: 5.62,
 };
 
 // A match comes within a few dozen cards; the cap only bounds the loop
@@ -174,15 +174,15 @@ export function dealAndarBahar(draw: CardDraw) {
 export type PokerHand = 'STRAIGHT_FLUSH' | 'TRIPS' | 'STRAIGHT' | 'FLUSH' | 'PAIR' | 'HIGH';
 
 // Out of 22,100 three-card hands: 48 straight flushes, 52 trips, 720
-// straights, 1,096 flushes, and 2,592 pairs of sixes or better (a lower pair
-// counts as a high card). This table returns 90.32%.
-export const PAIR_PLUS_MIN_PAIR = 6;
+// straights, 1,096 flushes, and 1,440 pairs of tens or better (a lower pair
+// counts as a high card). This table returns 87.71%.
+export const PAIR_PLUS_MIN_PAIR = 10;
 export const PAIR_PLUS_PAYS: Record<PokerHand, number> = {
   STRAIGHT_FLUSH: 40,
   TRIPS: 30,
   STRAIGHT: 6,
   FLUSH: 4,
-  PAIR: 3,
+  PAIR: 5,
   HIGH: 0,
 };
 
@@ -201,7 +201,7 @@ export function pokerHand(cards: readonly number[]): PokerHand {
   if (straight) return 'STRAIGHT';
   if (flush) return 'FLUSH';
   if (pair) {
-    // Aces pair high here; a pair below sixes does not pay.
+    // Aces pair high here; a pair below tens does not pay.
     const paired = ranks[0] === ranks[1] ? ranks[0] : ranks[1];
     const value = paired === 1 ? 14 : paired;
     return value >= PAIR_PLUS_MIN_PAIR ? 'PAIR' : 'HIGH';
@@ -227,15 +227,15 @@ export type CardFlipBet =
   | { kind: 'RANK'; value: number }
   | { kind: 'CARD'; value: number };
 
-// House rule: eights and up — 8, 9, 10, J, Q, K — and aces are house cards;
-// when one turns up, every bet loses. Only 2–7 can be called by rank or as an
-// exact card. Against one card: colour 12/52, suit 6/52, rank 4/52, card 1/52.
-export const CARD_FLIP_MAX_RANK = 7;
+// House rule: sixes and up and aces are house cards; when one turns up, every
+// bet loses. Only 2–5 can be called by rank or as an exact card. Against one
+// card: colour 8/52, suit 4/52, rank 4/52, card 1/52.
+export const CARD_FLIP_MAX_RANK = 5;
 export const CARD_FLIP_PAYS = {
-  COLOR: 3.9,
-  SUIT: 7.8,
-  RANK: 11.7,
-  CARD: 46.8,
+  COLOR: 5.72,
+  SUIT: 11.44,
+  RANK: 11.44,
+  CARD: 45.76,
 } as const;
 
 export function isHouseCard(card: number): boolean {

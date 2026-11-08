@@ -11,6 +11,27 @@ export function publicHandle(userId: string): string {
 }
 
 export function registerBetRoutes(app: FastifyInstance) {
+  // The biggest real payouts of the last week, straight from settled rounds.
+  app.get('/api/bets/big-wins', async () => {
+    const rows = await prisma.gameSession.findMany({
+      where: { createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }, multiplier: { gt: 1 } },
+      orderBy: { payout: 'desc' },
+      take: 10,
+      select: { id: true, userId: true, gameType: true, betAmount: true, payout: true, multiplier: true, createdAt: true },
+    });
+    return {
+      wins: rows.map((row) => ({
+        id: row.id,
+        username: publicHandle(row.userId),
+        gameType: row.gameType,
+        betAmount: row.betAmount.toString(),
+        payout: row.payout.toString(),
+        multiplier: row.multiplier,
+        timestamp: row.createdAt.getTime(),
+      })),
+    };
+  });
+
   app.get('/api/bets/recent', async (req: FastifyRequest) => {
     const raw = Number((req.query as { limit?: string } | undefined)?.limit);
     const limit = Number.isFinite(raw)

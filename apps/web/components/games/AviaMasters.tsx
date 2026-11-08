@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { GameRules } from '@/components/games/GameRules';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { sfx } from '@/lib/sound';
@@ -15,6 +16,7 @@ import {
   fromUnits,
   isDecimalString,
   safeDecimal,
+  STAKE_DECIMALS,
   sanitizeDecimalInput,
   toFixedDecimal,
   toUnits,
@@ -117,6 +119,7 @@ export default function AviaMasters() {
   const nextEventRef = useRef(0);
   const eventAgeRef = useRef<number[]>([]);
   const particlesRef = useRef<Particle[]>([]);
+  const tiltRef = useRef(0);
   const landingStartedRef = useRef<number | null>(null);
   const hudClockRef = useRef(0);
   const propellerRef = useRef(0);
@@ -282,6 +285,11 @@ export default function AviaMasters() {
   const onCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
       event.preventDefault();
+      // In flight a tap only tilts the plane on screen; the flight is settled.
+      if (phaseRef.current === 'FLYING') {
+        tiltRef.current = event.clientY < event.currentTarget.getBoundingClientRect().top + event.currentTarget.clientHeight / 2 ? -0.35 : 0.35;
+        return;
+      }
       launch();
     },
     [launch]
@@ -517,6 +525,7 @@ export default function AviaMasters() {
           targetPitch = -0.05;
         }
         pitchRef.current += (targetPitch - pitchRef.current) * Math.min(1, dt * 9);
+        tiltRef.current *= Math.max(0, 1 - dt * 5);
         const climbing = pitchRef.current;
         propellerRef.current += dt * 34;
         drawPlane(
@@ -524,7 +533,7 @@ export default function AviaMasters() {
           planeX,
           altToY(altitudeRef.current),
           scale,
-          phaseNow === 'CRASHED' ? 0.9 : climbing,
+          phaseNow === 'CRASHED' ? 0.9 : climbing + tiltRef.current,
           propellerRef.current
         );
       }
@@ -648,7 +657,10 @@ export default function AviaMasters() {
       </StageFxLayer>
 
       <div className="avia__panel">
-        <SoundToggle />
+        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+          <GameRules lines={['rules_ui.avia1', 'rules_ui.avia2', 'rules_ui.avia3']} />
+          <SoundToggle />
+        </div>
         <div>
           <div className="avia__label">
             <span>{t('gameUi.betAmount')}</span>
@@ -666,7 +678,7 @@ export default function AviaMasters() {
               disabled={isAirborne}
               aria-invalid={betError !== null}
               aria-label={t('gameUi.betAmount')}
-              onChange={(event) => setBet(sanitizeDecimalInput(event.target.value))}
+              onChange={(event) => setBet(sanitizeDecimalInput(event.target.value, STAKE_DECIMALS))}
             />
             <button
               type="button"

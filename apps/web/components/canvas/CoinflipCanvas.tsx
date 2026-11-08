@@ -96,7 +96,7 @@ export function CoinflipCanvas({
     () =>
       ({ ctx, width, height: h, delta }: CanvasFrame) => {
         const now = performance.now();
-        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.72, emblem: { x: 0.5, y: 0.36 } });
+        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.72 });
 
         // Two markers on the floor, one per face.
         const markerY = streetY + (h - streetY) * 0.5;

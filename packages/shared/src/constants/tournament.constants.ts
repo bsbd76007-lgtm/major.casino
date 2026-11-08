@@ -37,3 +37,31 @@ export function racePrizeFor(place: number): string | null {
   const band = WEEKLY_RACE.prizes.find((p) => place >= p.from && place <= p.to);
   return band ? band.prize : null;
 }
+
+// Prize tournaments: the same scoring as the race, over a calendar month or
+// quarter, with goods for the top places. `minWager` is the points a player
+// needs to qualify for a prize, so a quiet period can't hand one out cheaply.
+export const PRIZE_TOURNAMENTS = [
+  { id: 'car', period: 'quarter', winners: 1, minWager: '2000000' },
+  { id: 'macbook', period: 'month', winners: 1, minWager: '150000' },
+  { id: 'iphone', period: 'month', winners: 3, minWager: '60000' },
+] as const;
+
+export const TOURNAMENT_IDS = [WEEKLY_RACE.id, ...PRIZE_TOURNAMENTS.map((t) => t.id)] as const;
+
+// The window a tournament is running in at `at`, or null for an unknown id.
+export function tournamentWindow(
+  id: string,
+  at: Date | number = Date.now()
+): { startsAt: Date; endsAt: Date } | null {
+  if (id === WEEKLY_RACE.id) return { startsAt: raceWeekStart(at), endsAt: raceWeekEnd(at) };
+  const tournament = PRIZE_TOURNAMENTS.find((t) => t.id === id);
+  if (!tournament) return null;
+  const date = new Date(at);
+  const months = tournament.period === 'quarter' ? 3 : 1;
+  const first = Math.floor(date.getUTCMonth() / months) * months;
+  return {
+    startsAt: new Date(Date.UTC(date.getUTCFullYear(), first, 1)),
+    endsAt: new Date(Date.UTC(date.getUTCFullYear(), first + months, 1)),
+  };
+}

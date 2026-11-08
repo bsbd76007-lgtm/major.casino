@@ -23,7 +23,8 @@
     "bonuses": "Bonuses",
     "freeMoney": "Free Money",
     "usernames": "Usernames",
-    "tournaments": "Tournaments"
+    "tournaments": "Tournaments",
+    "messenger": "Messenger"
   },
   "header": {
     "provablyFair": "Provably Fair",
@@ -107,7 +108,33 @@
       "p2": "Every game is provably fair. Before a round is played the server commits to a secret seed by publishing its SHA-256 hash; the result is computed from that seed, your own client seed and a round counter. When you rotate the seed it is revealed, so you can recompute any past round yourself and confirm nothing was changed after your bet.",
       "p3": "Balances are settled on the server in a single transaction per bet, and VIP tiers, rakeback and deposit bonuses reward regular play.",
       "howLink": "How provable fairness works",
-      "gamesHeading": "Games"
+      "gamesHeading": "Games",
+      "about": "About Major"
+    },
+    "bigWins": "Biggest wins this week",
+    "hero": {
+      "lede": "Original games, card tables and tournaments. Every round is computed from a committed seed, so you can verify any result yourself.",
+      "tournaments": "View tournaments",
+      "fairness": "How fairness works",
+      "linksAria": "Main sections",
+      "tournamentsTitle": "Tournaments",
+      "tournamentsText": "100,000 USDT weekly, plus goods prizes",
+      "vipTitle": "VIP Club",
+      "vipText": "Rakeback of up to 7%",
+      "bonusesTitle": "Bonuses",
+      "bonusesText": "Deposit bonuses and weekly offers",
+      "messengerTitle": "Messenger",
+      "messengerText": "End-to-end encrypted chats"
+    },
+    "facts": {
+      "fairTitle": "Provably fair",
+      "fairText": "The seed hash is published before you bet and the seed is revealed on rotation.",
+      "ledgerTitle": "Settled on the server",
+      "ledgerText": "Each bet is settled in a single ledger transaction.",
+      "gamesTitle": "{count} games",
+      "gamesText": "Originals, slots, roulette, keno and card tables.",
+      "withdrawTitle": "Crypto withdrawals",
+      "withdrawText": "To your own wallet, from $10."
     }
   },
   "bet": {
@@ -180,27 +207,37 @@
     "baccarat": {
       "name": "Baccarat",
       "blurb": "Player, Banker or Tie — closest to nine wins.",
-      "subtitle": "Player 3.81× · Banker 3.93× · Tie 9.43×"
+      "subtitle": "Player 4.86× · Banker 5.15× · Tie 9.22×"
     },
     "dragon-tiger": {
       "name": "Dragon Tiger",
       "blurb": "One card each. Higher card takes it.",
-      "subtitle": "Dragon or Tiger 4.22× · Tie 11.7×"
+      "subtitle": "Dragon or Tiger 5.31× · Tie 11.44×"
     },
     "andar-bahar": {
       "name": "Andar Bahar",
       "blurb": "Which side gets the match first?",
-      "subtitle": "Andar 3.85× · Bahar 4.17×"
+      "subtitle": "Andar 5.18× · Bahar 5.62×"
     },
     "three-card-poker": {
       "name": "Three Card Poker",
       "blurb": "Three cards, one hand. Pair or better pays.",
-      "subtitle": "Pair Plus · sixes or better · up to 40×"
+      "subtitle": "Pair Plus · tens or better · up to 40×"
     },
     "card-flip": {
       "name": "Card Flip",
       "blurb": "Call the colour, the suit or the exact card.",
-      "subtitle": "Colour 3.90× · Suit 7.80× · Rank 11.70× · Card 46.80×"
+      "subtitle": "Colour 5.72× · Suit 11.44× · Rank 11.44× · Card 45.76×"
+    },
+    "blackjack": {
+      "name": "Blackjack",
+      "blurb": "Hit, stand or double against the dealer.",
+      "subtitle": "Win 2.25× · Blackjack 2.5×"
+    },
+    "highway": {
+      "name": "Highway",
+      "blurb": "Six lanes, rising multiplier. Cash out before the end of the road.",
+      "subtitle": "Cash out any time"
     }
   },
   "footer": {
@@ -456,7 +493,7 @@
   },
   "vip": {
     "title": "VIP Club",
-    "subtitle": "Every bet moves you up the ladder. Each tier pays back a share of your net losses as rakeback — the higher the tier, the bigger the share.",
+    "subtitle": "The VIP Club is the Major loyalty programme. Membership is automatic: your tier is determined by your lifetime wagering across all games, and each tier sets the rakeback rate applied to your account.",
     "currentTier": "Current tier",
     "rakebackRate": "Rakeback {rate}%",
     "totalWagered": "Total wagered",
@@ -468,46 +505,41 @@
     "claimError": "Could not claim your rakeback.",
     "nothingToClaim": "Nothing to claim yet",
     "nothingToClaimError": "There is nothing to claim right now.",
-    "noRakeback": "Rakeback starts at Iron",
+    "noRakeback": "Rakeback applies from the Iron tier",
     "progressTo": "Progress to",
     "toGo": "{amount} to go",
-    "maxed": "Top tier reached",
-    "ladder": "Tier ladder",
-    "colTier": "Tier",
-    "colWagered": "Wagered",
-    "colRakeback": "Rakeback",
+    "maxed": "You hold the highest tier of the programme.",
+    "ladder": "Programme tiers",
     "loading": "Loading…",
     "loadError": "Could not load your VIP status.",
     "signIn": "Sign in to see your VIP status.",
     "tierReached": "Reached",
-    "tierCurrent": "Your tier",
+    "tierCurrent": "Current tier",
     "tierLocked": "Locked",
     "progressOf": "{done} of {total} wagered",
     "nextGives": "{tier} pays {rate}% rakeback",
-    "colPer1000": "Per $1,000 lost",
-    "colStep": "Climb from previous",
-    "colStatus": "Status",
-    "howTitle": "How rakeback works",
-    "how1": "Your tier comes from lifetime wagering across every game. It never drops back down.",
-    "how2": "Rakeback is your tier’s rate times your net cash losses: what you staked, minus what came back, minus any bonus money you lost.",
-    "how3": "It builds up as rounds settle. Claim it once at least $1 is waiting; it lands on your main balance and can be played or withdrawn.",
-    "how4": "Moving up a tier raises the rate on your whole net loss, not only on what comes after.",
-    "exampleTitle": "Example",
-    "example": "You have lost $2,000 net and you are Gold (3%): your rakeback is $60. Reach Platinum (4%) and the same losses give $80 — the extra $20 is ready to claim.",
-    "faqTitle": "Questions",
-    "faq1q": "Do bonus funds count?",
-    "faq1a": "Bets made with bonus money count toward your tier, but lost bonus money is not paid back as rakeback.",
-    "faq2q": "Is there a deadline to claim?",
-    "faq2a": "No. Unclaimed rakeback stays on your account until you take it.",
-    "faq3q": "Which games count?",
-    "faq3a": "All of them — originals, slots, roulette, keno and the card tables."
+    "howTitle": "Programme terms",
+    "how1": "Your tier is determined by your lifetime wagering across all games. Once attained, a tier is retained.",
+    "how2": "Rakeback equals your tier’s rate multiplied by your net cash losses: total stakes, less total returns, less any bonus funds lost.",
+    "how3": "Rakeback accrues as rounds are settled and may be claimed once it reaches $1. Claimed funds are credited to your main balance and may be wagered or withdrawn.",
+    "how4": "On promotion, the new rate applies to your entire net loss, not only to losses incurred after the promotion.",
+    "exampleTitle": "Worked example",
+    "example": "A Gold member (3%) with net losses of $2,000 has accrued $60 of rakeback. On promotion to Platinum (4%), the same losses accrue $80, and the additional $20 becomes available to claim.",
+    "faqTitle": "Frequently asked questions",
+    "faq1q": "Do bonus funds count towards the programme?",
+    "faq1a": "Wagers placed with bonus funds count towards your tier. Bonus funds that are lost are excluded from rakeback.",
+    "faq2q": "Does unclaimed rakeback expire?",
+    "faq2a": "No. Unclaimed rakeback remains on your account until you claim it.",
+    "faq3q": "Which games are eligible?",
+    "faq3a": "All games: originals, slots, roulette, keno and card tables.",
+    "kicker": "Loyalty programme",
+    "cardWagered": "From {amount} wagered",
+    "cardPer1000": "{amount} per $1,000 of net losses"
   },
   "feed": {
     "liveTitle": "Live Bets",
     "liveSubtitle": "Real-time action from the tables and crash rounds.",
     "liveEmpty": "No live bets yet.",
-    "jackpots": "Jackpots",
-    "jackpotsAria": "Jackpots and recent winners",
     "playersOnline": "Players with a live connection right now",
     "colGame": "Game",
     "colPayout": "Payout"
@@ -903,7 +935,10 @@
     "perk5Body": "Invited players, depositors and what you can claim update as rounds settle.",
     "perk6Title": "No application",
     "perk6Body": "Every account is a partner account. Your link works the moment you register.",
-    "negotiated": "by agreement"
+    "negotiated": "by agreement",
+    "flow1": "You share your link",
+    "flow2": "Your players play",
+    "flow3": "You receive your share"
   },
   "legal": {
     "updatedLabel": "Last updated"
@@ -977,7 +1012,7 @@
   },
   "bonuses": {
     "title": "Bonuses",
-    "subtitle": "Your first three deposits each get a bonus on top, credited to your balance the moment the deposit confirms.",
+    "subtitle": "Your first three deposits each get a bonus on top, and every Friday depositors get free bonus money. Everything below applies before you pay in.",
     "first": "1st deposit",
     "second": "2nd deposit",
     "third": "3rd deposit",
@@ -995,7 +1030,22 @@
     "ruleMin": "The minimum withdrawal is {amount}, in every cryptocurrency.",
     "ruleAbuse": "Multiple accounts or deposit-and-withdraw cycles without play forfeit bonuses.",
     "depositCta": "Deposit and get +{percent}",
-    "loadError": "Could not load your bonuses."
+    "loadError": "Could not load your bonuses.",
+    "bigRate": "+{percent}",
+    "exampleMax": "Deposit ${deposit} → get ${bonus}, the most this bonus pays",
+    "wagerLine": "Wager {times}× the bonus to turn it into cash",
+    "wagerMax": "At the maximum: ${amount} of bets",
+    "autoCredit": "Credited automatically when the deposit confirms",
+    "weeklyTitle": "Friday bonus",
+    "weeklyAmount": "${amount} bonus money",
+    "weeklyWho": "For every player who has made a deposit. Same {times}× wagering.",
+    "weeklyIn": "Next payout in",
+    "d": "d",
+    "h": "h",
+    "m": "m",
+    "balanceTitle": "Your bonus money",
+    "balanceNote": "Playable now, not withdrawable until wagered.",
+    "progressTitle": "Wagering left"
   },
   "freeMoney": {
     "tag": "Giveaway",
@@ -1029,7 +1079,8 @@
     "ruleWinner": "The winner is announced on this page and contacted through their account.",
     "ruleCash": "The winner may choose the car or its cash equivalent.",
     "ruleAge": "Open to verified players aged 18 and over where permitted by local law.",
-    "ruleAbuse": "Multiple accounts or wagering without genuine play void all tickets."
+    "ruleAbuse": "Multiple accounts or wagering without genuine play void all tickets.",
+    "winnersTitle": "Promotion winners"
   },
   "result": {
     "win": "You win!",
@@ -1130,7 +1181,7 @@
     "hand_TRIPS": "Three of a kind",
     "hand_STRAIGHT": "Straight",
     "hand_FLUSH": "Flush",
-    "hand_PAIR": "Pair (6s+)",
+    "hand_PAIR": "Pair (10s+)",
     "hand_HIGH": "High card",
     "kind_COLOR": "Colour",
     "kind_SUIT": "Suit",
@@ -1147,15 +1198,27 @@
     "shoeNote": "Dealt from a continuous shoe: every card is drawn fresh from a full deck.",
     "house": "House",
     "houseWins": "House takes it",
-    "ruleBaccarat": "House rule: a hand won by 3 points or fewer goes to the house, and a tie beats Player and Banker bets.",
-    "ruleDragonTiger": "House rule: the higher card must win by 5 ranks or more — closer than that, the house takes it.",
-    "ruleAndarBahar": "House rule: a match within the first 10 cards dealt goes to the house.",
-    "ruleCardFlip": "House rule: 8, 9, 10, J, Q, K and A are house cards — when one turns up, every bet loses.",
-    "rulePoker": "A pair pays from sixes up; a lower pair counts as a high card."
+    "ruleBaccarat": "House rule: a hand won by 4 points or fewer goes to the house, and a tie beats Player and Banker bets.",
+    "ruleDragonTiger": "House rule: the higher card must win by 6 ranks or more — closer than that, the house takes it.",
+    "ruleAndarBahar": "House rule: a match within the first 14 cards dealt goes to the house.",
+    "ruleCardFlip": "House rule: 6 through K and A are house cards — when one turns up, every bet loses.",
+    "rulePoker": "A pair pays from tens up; a lower pair counts as a high card.",
+    "hit": "Hit",
+    "stand": "Stand",
+    "double": "Double",
+    "dealer": "Dealer",
+    "you": "You",
+    "ruleBlackjack": "One deck, reshuffled every hand. Dealer stands on 17. House rules: the dealer wins all ties, and a dealer 22 also beats you. No split.",
+    "outcome_NATURAL": "Blackjack!",
+    "outcome_WIN": "You win",
+    "outcome_LOSE": "Dealer wins",
+    "outcome_BUST": "Bust",
+    "outcome_TIE": "Tie — dealer wins",
+    "rtpLabel": "RTP about {rtp}%"
   },
   "tournaments": {
     "title": "Tournaments",
-    "lede": "Every week the players who wager the most share a prize pool. No sign-up: any settled bet in any game counts.",
+    "lede": "Weekly cash races and prize tournaments. No sign-up: any settled bet in any game counts.",
     "raceName": "Weekly Race",
     "pool": "Prize pool",
     "endsIn": "Ends in",
@@ -1182,6 +1245,112 @@
     "rulesTitle": "Rules",
     "rule1": "Prizes are paid after the week closes and the results are checked.",
     "rule2": "Bets placed with self-referred or duplicate accounts are excluded.",
-    "rule3": "Major may void points from play that breaks the house rules."
+    "rule3": "Major may void points from play that breaks the house rules.",
+    "mainPrize": "Main prize",
+    "prizeHow1": "Every settled bet scores its stake in USD as points — $1 wagered is 1 point.",
+    "prizeHow2": "All games count, wins and losses alike.",
+    "prizeHow3": "The period runs on calendar dates in UTC, and the board resets when it closes.",
+    "prizeHow4": "The top {winners} at the close win, provided they have scored at least {min} points.",
+    "prizeRule": "The prize is delivered by arrangement with the winner. If delivery to the winner’s country is not possible, its value is paid in USDT.",
+    "list": {
+      "weekly-race": {
+        "name": "Weekly Race",
+        "lede": "The top 100 players of the week share the prize pool."
+      },
+      "car": {
+        "name": "Car Tournament",
+        "prize": "Sports car",
+        "lede": "A sports car for the top player of the calendar quarter."
+      },
+      "macbook": {
+        "name": "MacBook Tournament",
+        "prize": "MacBook Pro",
+        "lede": "A MacBook Pro for the top player of the calendar month."
+      },
+      "iphone": {
+        "name": "iPhone Tournament",
+        "prize": "iPhone Pro",
+        "lede": "An iPhone Pro for each of the top three players of the calendar month."
+      }
+    }
+  },
+  "rules_ui": {
+    "open": "Game rules",
+    "close": "Close",
+    "crash1": "Your round's crash point is fixed by a provably fair generator before the round starts.",
+    "crash2": "Tap the stage to tilt the rocket and fire its engine. That only changes the picture: it does not change the multiplier or the crash point.",
+    "crash3": "Cash out any time before the crash. Long-run return: 85%.",
+    "avia1": "Your flight's result is fixed by a provably fair generator at take-off.",
+    "avia2": "Tap during the flight to tilt the plane. That only changes the picture: it does not change the result or what you collect.",
+    "avia3": "Long-run return: 88%.",
+    "highway1": "Where your run ends is fixed by a provably fair generator before the car moves.",
+    "highway2": "Steering only changes the picture. Dodging does not extend the run, and no lane is safer.",
+    "highway3": "The multiplier grows with distance. Cash out any time before the end. Long-run return: 90%, the same at every cash-out point.",
+    "blackjack1": "The deck is shuffled by a provably fair generator when you bet. Your decisions choose how many cards are taken from it.",
+    "blackjack2": "Dealer stands on all 17s. The dealer wins all ties, and a dealer total of exactly 22 also beats you. Blackjack pays 2.5×, a win pays 2.25×, double on your first two cards. No split or insurance.",
+    "blackjack3": "Long-run return with good play: about 88%."
+  },
+  "highway": {
+    "cash": "Cash out {amount}",
+    "left": "Left",
+    "right": "Right",
+    "note": "Steering is for fun: the end of the run was set before the start."
+  },
+  "missions": {
+    "title": "Daily missions",
+    "streak": "Play streak: {days} day(s). Resets if you skip a day.",
+    "rounds": "Play {target} rounds",
+    "games": "Play {target} different games",
+    "wager": "Wager ${target}"
+  },
+  "messenger": {
+    "title": "Messenger",
+    "yourAddress": "Your address",
+    "newChat": "Username or address",
+    "open": "Open",
+    "empty": "No chats yet. Share your address or enter someone's.",
+    "placeholder": "Message",
+    "send": "Send",
+    "ttl": "Disappears",
+    "ttlOff": "Never",
+    "ttl60": "1 minute",
+    "ttl3600": "1 hour",
+    "ttl86400": "1 day",
+    "ttl604800": "1 week",
+    "safety": "Safety number",
+    "safetyHint": "Compare it with the other person outside this app. If it matches, nobody swapped keys.",
+    "unreadable": "Can't be read on this device",
+    "notFound": "No one with that address has turned on the messenger yet.",
+    "keyChanged": "Their key changed. Check the safety number and send again.",
+    "failed": "Could not send.",
+    "notSupported": "This browser can't run the encryption the messenger needs.",
+    "expires": "disappears {when}",
+    "about": "How it works",
+    "landing": {
+      "title": "A private messenger, open to everyone",
+      "lede": "Personal chats you can encrypt, read and delete without handing the server your words. You only need an email or Telegram account to sign up, never a phone number.",
+      "h1": "What it does today",
+      "f1": "End-to-end encryption",
+      "f1b": "Each message is encrypted in your browser and decrypted in the other person's. The server stores only ciphertext and can't read it.",
+      "f2": "No phone number",
+      "f2b": "Sign up with an email or a Telegram login. Your address is a generated handle, or an @username if you have one.",
+      "f3": "Disappearing messages",
+      "f3b": "Choose 1 minute, 1 hour, 1 day or 1 week. When the time is up the message is deleted from the server.",
+      "f4": "Safety numbers",
+      "f4b": "Compare a short number with the other person to confirm that nobody swapped your keys.",
+      "h2": "Compared with Telegram",
+      "c1": "Telegram's regular chats are cloud chats: encrypted in transit but readable by Telegram's servers. End-to-end encryption there is only in Secret Chats, which you start separately. Here every personal chat is end-to-end encrypted.",
+      "c2": "Telegram requires a phone number to register. Here none is asked for.",
+      "h3": "What it doesn't do yet",
+      "l1": "Your key lives on one device. A new browser or cleared site data means a new key, and older messages can't be read there.",
+      "l2": "The server still knows who messaged whom and when, and it knows your account. Only the content is hidden.",
+      "l3": "No calls, group chats or attachments yet.",
+      "l4": "The encryption code hasn't had an independent audit.",
+      "cta": "Open the messenger"
+    },
+    "secure": "End-to-end encrypted",
+    "pickTitle": "Start a conversation",
+    "pickText": "Enter a handle or @username on the left. Messages are encrypted in your browser before they are sent.",
+    "loadFailed": "Could not load your chats. Check your connection and try again."
   }
 }

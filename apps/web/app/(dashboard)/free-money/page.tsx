@@ -23,7 +23,21 @@ interface GiveawayStatus {
 
 const STYLE_ID = 'mj-free-money-styles';
 
+interface PastDraw {
+  id: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  winners: Array<{ place: number; id: string; prize: string }>;
+}
+
 const CSS = `
+.fm__draw { padding: 12px 0; border-top: 1px solid var(--mj-line); }
+.fm__draw h3 { margin: 0 0 4px; font-size: 15px; }
+.fm__draw p { margin: 0 0 8px; font-size: 12.5px; color: var(--mj-muted); }
+.fm__draw ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fm__draw li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.fm__draw code { font-family: var(--mj-num); color: var(--mj-muted); }
 .fm { display: flex; flex-direction: column; gap: 24px; max-width: 1080px; margin: 0 auto; }
 
 .fm__hero { position: relative; min-height: 460px; overflow: hidden; border-radius: 20px;
@@ -151,6 +165,17 @@ export default function FreeMoneyPage() {
   const { token } = useGameSocket();
   const clock = useCountdown(DRAW_AT);
   const [giveaway, setGiveaway] = useState<GiveawayStatus | null>(null);
+  const [draws, setDraws] = useState<PastDraw[]>([]);
+
+  useEffect(() => {
+    let live = true;
+    apiJson<{ draws: PastDraw[] }>(`${API_URL}/api/giveaway/winners`)
+      .then((body) => live && setDraws(body.draws))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!token) return;
@@ -291,6 +316,29 @@ export default function FreeMoneyPage() {
           </div>
         </div>
       </section>
+
+      {draws.length > 0 && (
+        <section className="fm__panel">
+          <h2 className="fm__h2">{t('freeMoney.winnersTitle')}</h2>
+          {draws.map((draw) => (
+            <div className="fm__draw" key={draw.id}>
+              <h3>{draw.title}</h3>
+              <p>
+                {new Date(draw.startsAt).toLocaleDateString(locale)} –{' '}
+                {new Date(draw.endsAt).toLocaleDateString(locale)}
+              </p>
+              <ul>
+                {draw.winners.map((winner) => (
+                  <li key={winner.place}>
+                    <code>{winner.id}</code>
+                    <span>{winner.prize}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="fm__panel" id="fm-rules">
         <h2 className="fm__h2">{t('freeMoney.rulesTitle')}</h2>

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
-import { JackpotDock } from '@/components/feed/JackpotDock';
+import { BigWins } from '@/components/feed/BigWins';
+import { HomeDock } from '@/components/feed/HomeDock';
 import { GameGrid } from '@/components/games/GameGrid';
 import { BannerCarousel } from '@/components/home/BannerCarousel';
+import { HomeFacts, HomeHero } from '@/components/home/HomeHero';
 import { HomeIntro } from '@/components/home/HomeIntro';
 import { BottomDock } from '@/components/nav/BottomDock';
 import { GameLaunchModal } from '@/components/modals/GameLaunchModal';
@@ -30,16 +32,23 @@ export function HomeView() {
     <>
       <div className="home__layout">
         <div className="home__main">
-          {category === 'all' && <BannerCarousel />}
+          {category === 'all' && <HomeHero />}
           <GameGrid
             category={category}
             onLaunch={setLaunching}
             onCategoryChange={setCategory}
           />
-          <HomeIntro placement="footer" />
+          {category === 'all' && (
+            <>
+              <BannerCarousel />
+              <BigWins />
+              <HomeFacts />
+            </>
+          )}
+          <HomeIntro />
         </div>
 
-        <JackpotDock />
+        <HomeDock />
       </div>
 
       <BottomDock category={category} onCategoryChange={setCategory} />

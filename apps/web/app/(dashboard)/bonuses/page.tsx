@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { GiftIcon, TimerIcon } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { apiJson } from '@/lib/api';
 import { openPanel } from '@/lib/appPanels';
-import { useInjectedStyles } from '@/lib/useInjectedStyles';
+import { formatDecimalString } from '@/lib/decimal';
 import { consumedAsSessionExpiry } from '@/lib/sessionExpiry';
+import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 interface BonusStatus {
   ladder: Array<{ deposit: number; rate: number; claimed: boolean; amount: string | null }>;
@@ -14,57 +16,72 @@ interface BonusStatus {
   wagerMultiplier: number;
   nextRate: number | null;
   wageringRemaining: string;
+  bonusBalance: string;
   minWithdrawal: string;
+  weekly: { amount: string; nextAt: string };
+}
+
+interface Missions {
+  streak: number;
+  missions: Array<{ id: string; target: number; progress: number; done: boolean }>;
 }
 
 const STYLE_ID = 'mj-bonuses-styles';
-
 const CSS = `
-.bon { display: flex; flex-direction: column; gap: 20px; max-width: 980px; margin: 0 auto; }
-.bon__head h1 { margin: 0 0 6px; }
-.bon__head p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--mj-muted); }
-.bon__ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 760px) { .bon__ladder { grid-template-columns: 1fr; } }
-.bon__card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px;
-  background: var(--neu-surface); box-shadow: var(--neu-raised); }
-.bon__card--next { outline: 2px solid var(--mj-accent); outline-offset: -2px; }
-.bon__card--done { box-shadow: var(--neu-pressed); }
-.bon__step { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--mj-dim); }
-.bon__rate { font-family: var(--mj-display); font-size: 34px; font-weight: 800; line-height: 1.1;
+.bon-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.bon-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--mj-panel);
+  border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg); }
+.bon-card--next { border: 2px solid var(--mj-gold); }
+.bon-card--done { opacity: .7; }
+.bon-step { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-dim); }
+.bon-rate { font-family: var(--mj-display); font-size: 44px; font-weight: 700; line-height: 1;
   color: var(--mj-gold); }
-.bon__what { font-size: 13px; color: var(--mj-muted); }
-.bon__state { align-self: flex-start; padding: 2px 10px; font-size: 11px; font-weight: 800;
-  border-radius: var(--mj-r-pill); color: var(--mj-muted); box-shadow: var(--neu-pressed); }
-.bon__state--next { color: var(--mj-on-accent); background: var(--mj-accent-deep); box-shadow: none; }
-.bon__state--done { color: var(--mj-pos-soft); }
-.bon__panel { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px;
-  background: var(--neu-surface); box-shadow: var(--neu-raised); }
-.bon__panel h2 { margin: 0; font-size: 16px; }
-.bon__rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;
-  font-size: 13px; line-height: 1.55; color: var(--mj-muted); }
-.bon__wager { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px; border-radius: 12px; box-shadow: var(--neu-pressed); font-size: 13px; }
-.bon__wager b { font-family: var(--mj-num); color: var(--mj-gold); }
-.bon__cta { align-self: flex-start; height: 48px; padding: 0 24px; font: inherit; font-size: 15px;
-  font-weight: 800; color: var(--mj-on-accent); background: var(--mj-accent-deep); border: 0;
-  border-radius: 12px; cursor: pointer; box-shadow: var(--neu-raised-sm); }
-.bon__cta:hover { background: var(--mj-accent-mid); }
-.bon__cta:focus-visible { outline: none; box-shadow: var(--mj-ring); }
-.bon__err { color: var(--mj-red); font-size: 13px; }
+.bon-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--mj-muted); }
+.bon-card p b { color: var(--mj-text); }
+.bon-state { margin-top: auto; padding-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--mj-text); }
+.bon-card .info__cta { align-self: flex-start; }
+.bon-weekly { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.bon-weekly b.bon-amount { display: block; font-family: var(--mj-display); font-size: 26px; color: var(--mj-gold); }
+.bon-clock span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mj-dim); }
+.bon-clock b { font-family: var(--mj-num); font-size: 22px; color: var(--mj-text); }
+.bon-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bon-mine b { display: block; font-family: var(--mj-num); font-size: 22px; color: var(--mj-text); }
+.bon-mine span { font-size: 12.5px; color: var(--mj-muted); }
+.bon-mission { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13.5px;
+  color: var(--mj-muted); border-top: 1px solid var(--mj-line); }
+.bon-mission b { font-family: var(--mj-num); color: var(--mj-text); }
+.bon-mission--done b { color: #22c55e; }
+@media (max-width: 760px) { .bon-ladder { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .bon-weekly { grid-template-columns: minmax(0, 1fr); } }
 `;
 
 const ORDINAL_KEYS = ['bonuses.first', 'bonuses.second', 'bonuses.third'] as const;
+const whole = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+function useCountdown(at: string | null) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const minutes = at ? Math.max(0, Math.floor((new Date(at).getTime() - now) / 60_000)) : 0;
+  return { d: Math.floor(minutes / 1440), h: Math.floor((minutes % 1440) / 60), m: minutes % 60 };
+}
 
 export default function BonusesPage() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
   const [status, setStatus] = useState<BonusStatus | null>(null);
   const [failed, setFailed] = useState(false);
+  const [missions, setMissions] = useState<Missions | null>(null);
+  const clock = useCountdown(status?.weekly.nextAt ?? null);
 
   const load = useCallback(async () => {
     try {
       setStatus(await apiJson<BonusStatus>('api/bonuses/me'));
+      setMissions(await apiJson<Missions>('api/missions/me'));
       setFailed(false);
     } catch (err) {
       if (consumedAsSessionExpiry(err)) return;
@@ -77,64 +94,118 @@ export default function BonusesPage() {
   }, [load]);
 
   const nextIndex = status ? status.ladder.findIndex((s) => !s.claimed) : -1;
-  const wagerLeft = status ? Number(status.wageringRemaining) : 0;
+  const cap = status ? Number(status.cap) : 0;
 
   return (
-    <div className="bon">
-      <header className="bon__head">
-        <h1>{t('bonuses.title')}</h1>
-        <p>{t('bonuses.subtitle')}</p>
-      </header>
+    <div className="doc" style={{ maxWidth: 980 }}>
+      <h1 className="info__title">{t('bonuses.title')}</h1>
+      <p className="info__lede">{t('bonuses.subtitle')}</p>
 
-      {failed && <p className="bon__err">{t('bonuses.loadError')}</p>}
+      {failed && <p className="info__lede">{t('bonuses.loadError')}</p>}
 
       {status && (
         <>
-          <div className="bon__ladder">
+          <div className="bon-ladder">
             {status.ladder.map((step, i) => {
               const state = step.claimed ? 'done' : i === nextIndex ? 'next' : 'locked';
+              const percent = `${Math.round(step.rate * 100)}%`;
               return (
-                <div key={step.deposit} className={`bon__card bon__card--${state}`}>
-                  <span className="bon__step">{t(ORDINAL_KEYS[i] ?? 'bonuses.first')}</span>
-                  <span className="bon__rate">+{Math.round(step.rate * 100)}%</span>
-                  <span className="bon__what">
-                    {t('bonuses.ofDeposit', { cap: `$${status.cap}` })}
+                <div key={step.deposit} className={`bon-card bon-card--${state}`}>
+                  <span className="bon-step">
+                    <GiftIcon size={14} />
+                    {t(ORDINAL_KEYS[i] ?? 'bonuses.first')}
                   </span>
-                  <span className={`bon__state bon__state--${state}`}>
-                    {state === 'done'
-                      ? step.amount
-                        ? t('bonuses.received', { amount: `$${step.amount}` })
-                        : t('bonuses.used')
-                      : state === 'next'
-                        ? t('bonuses.next')
+                  <span className="bon-rate">{t('bonuses.bigRate', { percent })}</span>
+                  <p>{t('bonuses.ofDeposit', { cap: `$${status.cap}` })}</p>
+                  <p>
+                    <b>
+                      {t('bonuses.exampleMax', {
+                        deposit: whole(Math.ceil((cap / step.rate) * 100) / 100),
+                        bonus: whole(cap),
+                      })}
+                    </b>
+                  </p>
+                  <p>
+                    {t('bonuses.wagerLine', { times: status.wagerMultiplier })}.{' '}
+                    {t('bonuses.wagerMax', { amount: whole(cap * status.wagerMultiplier) })}.
+                  </p>
+                  <p>{t('bonuses.autoCredit')}.</p>
+                  {state === 'next' ? (
+                    <button type="button" className="info__cta" onClick={() => openPanel('deposit')}>
+                      {t('bonuses.depositCta', { percent })}
+                    </button>
+                  ) : (
+                    <span className="bon-state">
+                      {state === 'done'
+                        ? step.amount
+                          ? t('bonuses.received', { amount: `$${step.amount}` })
+                          : t('bonuses.used')
                         : t('bonuses.locked')}
-                  </span>
+                    </span>
+                  )}
                 </div>
               );
             })}
           </div>
 
-          <section className="bon__panel">
-            {wagerLeft > 0 && (
-              <div className="bon__wager" role="status">
-                <span>{t('bonuses.wagerLeft')}</span>
-                <b>${status.wageringRemaining}</b>
-              </div>
-            )}
+          <section className="info__section bon-weekly">
+            <div>
+              <h2>{t('bonuses.weeklyTitle')}</h2>
+              <b className="bon-amount">
+                {t('bonuses.weeklyAmount', { amount: formatDecimalString(status.weekly.amount, 0) })}
+              </b>
+              <p style={{ marginTop: 6 }}>{t('bonuses.weeklyWho', { times: status.wagerMultiplier })}</p>
+            </div>
+            <div className="bon-clock">
+              <span>
+                <TimerIcon size={12} /> {t('bonuses.weeklyIn')}
+              </span>
+              <b>
+                {clock.d}
+                {t('bonuses.d')} {clock.h}
+                {t('bonuses.h')} {clock.m}
+                {t('bonuses.m')}
+              </b>
+            </div>
+          </section>
+
+          <section className="info__section bon-mine">
+            <div>
+              <h2>{t('bonuses.balanceTitle')}</h2>
+              <b>${formatDecimalString(status.bonusBalance, 2)}</b>
+              <span>{t('bonuses.balanceNote')}</span>
+            </div>
+            <div>
+              <h2>{t('bonuses.progressTitle')}</h2>
+              <b>${formatDecimalString(status.wageringRemaining, 2)}</b>
+              <span>{t('bonuses.wagerLeft')}</span>
+            </div>
+          </section>
+
+          {missions && (
+            <section className="info__section">
+              <h2>{t('missions.title')}</h2>
+              <p>{t('missions.streak', { days: missions.streak })}</p>
+              {missions.missions.map((m) => (
+                <div key={m.id} className={m.done ? 'bon-mission bon-mission--done' : 'bon-mission'}>
+                  <span>{t(`missions.${m.id}`, { target: m.target })}</span>
+                  <b>
+                    {Math.floor(m.progress)} / {m.target}
+                  </b>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <section className="info__section">
             <h2>{t('bonuses.rulesTitle')}</h2>
-            <ul className="bon__rules">
+            <ul className="info__list">
               <li>{t('bonuses.ruleCredit')}</li>
               <li>{t('bonuses.ruleCap', { cap: `$${status.cap}` })}</li>
               <li>{t('bonuses.ruleWager', { times: status.wagerMultiplier })}</li>
-              <li>{t('bonuses.ruleWeekly', { times: status.wagerMultiplier })}</li>
               <li>{t('bonuses.ruleMin', { amount: `$${status.minWithdrawal}` })}</li>
               <li>{t('bonuses.ruleAbuse')}</li>
             </ul>
-            {status.nextRate !== null && (
-              <button type="button" className="bon__cta" onClick={() => openPanel('deposit')}>
-                {t('bonuses.depositCta', { percent: `${Math.round(status.nextRate * 100)}%` })}
-              </button>
-            )}
           </section>
         </>
       )}

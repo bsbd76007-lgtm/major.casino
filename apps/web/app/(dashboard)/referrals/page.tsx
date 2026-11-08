@@ -9,6 +9,7 @@ import { useRtpMap } from '@/hooks/useGameRtp';
 import { CATALOGUE } from '@/lib/gameCatalogue';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
 import { API_URL } from '@/lib/token';
+import { revshareArt } from '@/lib/art/illustrations';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 interface ReferralSummary {
@@ -33,6 +34,12 @@ const AVERAGE_EDGE = 0.08;
 
 const STYLE_ID = 'mj-referrals-styles';
 const CSS = `
+.refx-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; margin: 0 0 16px;
+  padding: 0 0 0 28px; overflow: hidden; background: #0f1433; border: 1px solid #232a5c; border-radius: var(--mj-r-lg); }
+.refx-hero h1 { margin: 0 0 8px; color: #fff; }
+.refx-hero p { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(255, 255, 255, .8); }
+.refx-hero__art svg { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .refx-hero { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 0; } }
 .refx-link { display: flex; gap: 8px; flex-wrap: wrap; }
 .refx-input { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-family: var(--mj-num); font-size: 13.5px;
   color: var(--mj-text); background: var(--mj-sunken); border: 1px solid var(--mj-line); border-radius: var(--mj-r); }
@@ -173,8 +180,13 @@ export default function ReferralsPage() {
 
   return (
     <div className="doc">
-      <h1 className="info__title">{t('referrals.headTitle')}</h1>
-      <p className="info__lede">{t('referrals.headSub', { percent: percentLabel })}</p>
+      <header className="refx-hero">
+        <div>
+          <h1 className="info__title">{t('referrals.headTitle')}</h1>
+          <p>{t('referrals.headSub', { percent: percentLabel })}</p>
+        </div>
+        <span className="refx-hero__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: revshareArt() }} />
+      </header>
 
       {status.kind === 'loading' && token && <p className="info__lede">{t('referrals.loadingDashboard')}</p>}
       {status.kind === 'error' && (

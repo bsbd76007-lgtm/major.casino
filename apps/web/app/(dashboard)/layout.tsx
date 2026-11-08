@@ -17,7 +17,7 @@ import { Sidebar } from '@/components/nav/Sidebar';
 import { ProvablyFairModal } from '@/components/games/ProvablyFairModal';
 import { SupportChat } from '@/components/support/SupportChat';
 import { Toaster } from '@/components/ui/Toaster';
-import { GameIntro, HomeIntro } from '@/components/home/HomeIntro';
+import { GameIntro } from '@/components/home/HomeIntro';
 
 import { subscribeToPanels } from '@/lib/appPanels';
 
@@ -87,11 +87,11 @@ function DashboardChrome({ children }: { children: ReactNode }) {
       <div className="shell">
         <Sidebar open={isNavOpen} onClose={() => setIsNavOpen(false)} />
         <main className={inGame ? 'dash__main dash__main--game' : 'dash__main'}>
-          {token ? (
+          {/* The home page is public: it has its own sign-in buttons. */}
+          {token || pathname === '/' ? (
             children
           ) : (
             <>
-              {pathname === '/' && <HomeIntro />}
               {inGame && <GameIntro slug={pathname.split('/')[2] ?? ''} />}
               <SignInGate />
             </>

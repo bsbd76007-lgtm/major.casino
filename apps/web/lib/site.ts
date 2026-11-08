@@ -30,5 +30,9 @@ export const SOCIAL_PROFILES = [
   'https://www.tiktok.com/@major_casino',
 ] as const;
 
+// Social links are off for now. Set NEXT_PUBLIC_SHOW_SOCIALS=true to bring them
+// all back: the footer icons and link, and the sameAs list in the JSON-LD.
+export const SHOW_SOCIALS = process.env.NEXT_PUBLIC_SHOW_SOCIALS === 'true';
+
 // The old Vercel production host. Requests for it are sent to SITE_URL.
 export const LEGACY_HOST = 'frigat-master.vercel.app';

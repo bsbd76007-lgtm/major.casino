@@ -12,6 +12,7 @@ import {
   SLOTS_SYMBOLS,
 } from '@major/shared';
 
+import { CountUp, countUpMs } from '@/components/games/CountUp';
 import { RoundResult } from '@/components/games/RoundResult';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer } from '@/components/games/StageFx';
@@ -28,6 +29,7 @@ import {
   isDecimalString,
   multiplyDecimal,
   safeDecimal,
+  STAKE_DECIMALS,
   sanitizeDecimalInput,
   toFixedDecimal,
   toUnits,
@@ -62,6 +64,8 @@ export type { SlotSounds, SlotSpinResponse } from './slotMachine/choreography';
 
 
 type Phase = 'IDLE' | 'SPINNING' | 'RESULT';
+
+const BIG_WIN_MULTIPLIER = 10;
 
 const INSUFFICIENT = 'Not enough balance for this bet';
 
@@ -435,6 +439,14 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
         <div className="slot__screen">
           <canvas ref={canvasRef} className="slot__canvas" />
+          {phase === 'RESULT' && result && result.multiplier >= BIG_WIN_MULTIPLIER && (
+            <div className="slot__bigwin" role="status">
+              <span>{t('result.bigWin')}</span>
+              <b>
+                <CountUp value={result.totalWin} durationMs={countUpMs(true)} /> {wallet.currency}
+              </b>
+            </div>
+          )}
         </div>
 
         {phase === 'RESULT' && result && (
@@ -471,7 +483,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
               value={bet}
               disabled={busy}
               aria-invalid={betError !== null}
-              onChange={(e) => setBet(sanitizeDecimalInput(e.target.value))}
+              onChange={(e) => setBet(sanitizeDecimalInput(e.target.value, STAKE_DECIMALS))}
               onBlur={() => adjust(bet === '' ? BET_LIMITS.min : bet)}
             />
           </div>

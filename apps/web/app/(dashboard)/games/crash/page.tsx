@@ -185,6 +185,7 @@ export default function CrashPage() {
       title={t('games.crash.name')}
       subtitle={t('games.crash.subtitle')}
       history={history}
+      rules={['rules_ui.crash1', 'rules_ui.crash2', 'rules_ui.crash3']}
       stage={
         <>
           <CrashCanvas

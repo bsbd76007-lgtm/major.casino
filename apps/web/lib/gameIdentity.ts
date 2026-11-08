@@ -10,7 +10,15 @@ export type GameEngineType =
   | 'LIMBO'
   | 'KENO'
   | 'CHICKEN'
-  | 'SLOTS';
+  | 'SLOTS'
+  | 'AVIA'
+  | 'BACCARAT'
+  | 'DRAGON_TIGER'
+  | 'ANDAR_BAHAR'
+  | 'THREE_CARD_POKER'
+  | 'CARD_FLIP'
+  | 'BLACKJACK'
+  | 'HIGHWAY';
 
 interface GameIdentity {
   slug: GameSlug;
@@ -28,6 +36,14 @@ const IDENTITY: Record<GameEngineType, GameIdentity> = {
   KENO: { slug: 'keno', name: 'Keno' },
   CHICKEN: { slug: 'chicken', name: 'Chicken Road' },
   SLOTS: { slug: 'slots', name: 'Slots' },
+  AVIA: { slug: 'avia-masters', name: 'Avia Masters' },
+  BACCARAT: { slug: 'baccarat', name: 'Baccarat' },
+  DRAGON_TIGER: { slug: 'dragon-tiger', name: 'Dragon Tiger' },
+  ANDAR_BAHAR: { slug: 'andar-bahar', name: 'Andar Bahar' },
+  THREE_CARD_POKER: { slug: 'three-card-poker', name: 'Three Card Poker' },
+  CARD_FLIP: { slug: 'card-flip', name: 'Card Flip' },
+  BLACKJACK: { slug: 'blackjack', name: 'Blackjack' },
+  HIGHWAY: { slug: 'highway', name: 'Highway' },
 };
 
 const UNKNOWN: GameIdentity = { slug: 'crash', name: 'Unknown' };

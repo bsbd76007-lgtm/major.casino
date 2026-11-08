@@ -1,5 +1,6 @@
 'use client';
 
+import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -296,7 +297,7 @@ export default function DepositModal({ open }: { open: boolean }) {
           className="wal__input"
           inputMode="decimal"
           value={amount}
-          onChange={(event) => setAmount(event.target.value.trim())}
+          onChange={(event) => setAmount(sanitizeDecimalInput(event.target.value, STAKE_DECIMALS))}
           aria-invalid={amount.length > 0 && !amountValid}
         />
         <div className="wal__quick">

@@ -1,5 +1,6 @@
 import type { ChickenMode } from '@major/shared';
 import type { MinesLayout } from '../engines/mines.engine';
+import type { BlackjackHandState } from '../engines/blackjack.engine';
 import type { SeedContext } from '../types/engine.types';
 
 export interface MinesState {
@@ -35,7 +36,33 @@ export interface CrashBet {
   settled: boolean;
 }
 
+export interface BlackjackState {
+  userId: string;
+  // One stake per bet transaction: the opening bet, then any double.
+  bets: Array<{ transactionId: string; amount: string }>;
+  currency: string;
+  seed: SeedContext;
+  hand: BlackjackHandState;
+  // Cleared the moment a move starts settling, so a double-tap cannot act twice.
+  active: boolean;
+}
+
+export interface HighwayState {
+  userId: string;
+  betTransactionId: string;
+  amount: string;
+  currency: string;
+  seed: SeedContext;
+  endAt: number;
+  startedAt: number;
+  roundId: string;
+  timer: ReturnType<typeof setTimeout> | null;
+  settled: boolean;
+}
+
 class GameStateStore {
+  readonly blackjack = new Map<string, BlackjackState>();
+  readonly highway = new Map<string, HighwayState>();
   private mines = new Map<string, MinesState>();
   private crashBets = new Map<string, CrashBet>();
   private chicken = new Map<string, ChickenState>();

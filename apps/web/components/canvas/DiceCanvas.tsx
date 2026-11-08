@@ -84,7 +84,7 @@ export function DiceCanvas({
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h }: CanvasFrame) => {
-        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.7, emblem: { x: 0.5, y: 0.38 } });
+        const { floorY: streetY } = drawStage(ctx, width, h, { floor: 0.7 });
         const now = performance.now();
 
         const pad = Math.min(width * 0.08, 44);

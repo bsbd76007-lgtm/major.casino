@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useStoredToken } from '@/hooks/useStoredToken';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { apiJson } from '@/lib/api';
+import { revshareArt, revshareFlowArt } from '@/lib/art/illustrations';
 import { formatDecimalString } from '@/lib/decimal';
 import { consumedAsSessionExpiry } from '@/lib/sessionExpiry';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -28,7 +29,13 @@ const PERKS = [1, 2, 3, 4, 5, 6] as const;
 
 const STYLE_ID = 'mj-partner-styles';
 const CSS = `
-.rvs-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; }
+.rvs-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) 300px; align-items: center; gap: 24px; }
+.rvs-hero__art { overflow: hidden; border-radius: var(--mj-r-lg); }
+.rvs-hero__art svg { display: block; width: 100%; height: auto; }
+.rvs-banner { margin: 0 0 16px; overflow: hidden; border-radius: var(--mj-r-lg); }
+.rvs-banner svg { display: block; width: 100%; height: auto; }
+.rvs-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -8px 0 16px; text-align: center;
+  font-size: 13px; font-weight: 700; color: var(--mj-muted); }
 .rvs-rate { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 160px;
   padding: 16px 20px; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
 .rvs-rate__kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
@@ -41,8 +48,10 @@ const CSS = `
 .rvs-share { font-family: var(--mj-num); font-weight: 700; color: var(--mj-gold);
   padding: 2px 8px; border: 1px solid var(--mj-gold); border-radius: var(--mj-r); }
 .rvs-share--muted { color: var(--mj-text); border-color: var(--mj-line-2); font-family: inherit; }
+@media (max-width: 1100px) { .rvs-hero { grid-template-columns: auto minmax(0, 1fr); } .rvs-hero__art { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .rvs-hero { grid-template-columns: 1fr; }
+  .rvs-flow { font-size: 12px; }
   .rvs-perks { grid-template-columns: minmax(0, 1fr); }
 }
 `;
@@ -105,6 +114,7 @@ export default function PartnerProgramPage() {
           <h1 className="info__title">{t('partner.title')}</h1>
           <p style={{ margin: 0 }}>{t('partner.lede')}</p>
         </div>
+        <div className="rvs-hero__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: revshareArt() }} />
       </section>
 
       <ul className="rvs-perks">
@@ -115,6 +125,13 @@ export default function PartnerProgramPage() {
           </li>
         ))}
       </ul>
+
+      <div className="rvs-banner" aria-hidden="true" dangerouslySetInnerHTML={{ __html: revshareFlowArt() }} />
+      <div className="rvs-flow">
+        <span>{t('partner.flow1')}</span>
+        <span>{t('partner.flow2')}</span>
+        <span>{t('partner.flow3')}</span>
+      </div>
 
       <section className="info__section">
         <h2>{t('partner.commissionTitle')}</h2>

@@ -120,8 +120,11 @@ export function formatDecimalString(
   return `${sign}${groupedInt}${decimalSeparator}${truncated}`;
 }
 
-export function sanitizeDecimalInput(input: string): string {
-  let next = input.replace(/[^\d.]/g, '');
+// Cleans what a player types into a money or multiplier field. Both separators
+// are accepted, because the iOS decimal keypad in many locales only offers a
+// comma; the result always uses a dot and holds at most `maxDecimals` places.
+export function sanitizeDecimalInput(input: string, maxDecimals: number = DECIMAL_SCALE): string {
+  let next = input.replace(/,/g, '.').replace(/[^\d.]/g, '');
   if (next.startsWith('.')) next = `0${next}`;
 
   const firstDot = next.indexOf('.');
@@ -132,7 +135,10 @@ export function sanitizeDecimalInput(input: string): string {
 
   const [intPart, fracPart] = next.split('.');
   if (fracPart !== undefined) {
-    next = `${intPart}.${fracPart.slice(0, DECIMAL_SCALE)}`;
+    next = maxDecimals > 0 ? `${intPart}.${fracPart.slice(0, maxDecimals)}` : intPart;
   }
   return next;
 }
+
+// A stake has cents, nothing finer.
+export const STAKE_DECIMALS = 2;

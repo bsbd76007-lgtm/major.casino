@@ -291,3 +291,12 @@ export function TrophyIcon(props: UiIconProps) {
     </Glyph>
   );
 }
+
+export function MessageIcon(props: UiIconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 9h8M8 12.5h5" />
+    </Glyph>
+  );
+}

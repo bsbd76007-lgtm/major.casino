@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
+import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { sfx } from '@/lib/sound';
@@ -29,6 +30,7 @@ import {
   money,
   unlockLane,
   multiplierAt,
+  CAR_SPEED,
   randomBetween,
   type Geometry,
   type Phase,
@@ -76,8 +78,6 @@ export type { CarColour } from './chickenRoad/draw';
 
 interface Car {
   t: number;
-  speed: number;
-  fleeing: boolean;
   doomed: boolean;
   colour: CarColour;
 }
@@ -91,11 +91,10 @@ interface LaneTraffic {
 
 const QUICK_BETS = [1, 5, 10, 25, 100] as const;
 
-const FLEE_BOOST = 3.2;
 // How long the chicken stands frozen in the lane before the car arrives.
-const DOOM_FREEZE_MS = 650;
-// Share of a safe hop by which cars in the landing lane must be clear of it.
-const RUSH_SHARE = 0.4;
+const DOOM_FREEZE_MS = 500;
+// How long the hit plays before the board resets.
+const HIT_MS = 420;
 
 export default function ChickenRoad() {
   const { t } = useLanguage();
@@ -198,8 +197,6 @@ export default function ChickenRoad() {
   const makeCar = useCallback(
     (dir: 1 | -1, overrides: Partial<Car> = {}): Car => ({
       t: spawnPoint(dir),
-      speed: randomBetween(modeRef.current.speed),
-      fleeing: false,
       doomed: false,
       colour: randomCarColour(),
       ...overrides,
@@ -247,7 +244,8 @@ export default function ChickenRoad() {
 
         traffic.cars.sort((a, b) => (dir > 0 ? b.t - a.t : a.t - b.t));
 
-        if (closed) {
+        // A lane the doomed car is coming down stays empty ahead of it.
+        if (closed || doomedRef.current?.lane === l) {
           traffic.nextSpawnAt = now + randomBetween(modeRef.current.gap) * 1000;
         } else if (now >= traffic.nextSpawnAt) {
           const entry = spawnPoint(dir);
@@ -262,11 +260,9 @@ export default function ChickenRoad() {
 
         let limit: number | null = null;
         for (const car of traffic.cars) {
-          const speed = car.speed * (car.fleeing ? FLEE_BOOST : 1);
-          let next = car.t + dir * speed * dt;
+          let next = car.t + dir * CAR_SPEED * dt;
 
-          const holdAtGate =
-            closed && !car.doomed && !car.fleeing && !ahead(car.t, stopLine);
+          const holdAtGate = closed && !car.doomed && !ahead(car.t, stopLine);
           const bound = holdAtGate
             ? limit === null
               ? stopLine
@@ -285,7 +281,11 @@ export default function ChickenRoad() {
 
         const exit = 1 + carHalf + 0.05;
         const entry = -(carHalf + 0.05);
-        traffic.cars = traffic.cars.filter((car) => car.t > entry - 0.1 && car.t < exit);
+        // The doomed car starts far up the road, out of sight, so it can arrive
+        // at the same speed as all the others.
+        traffic.cars = traffic.cars.filter(
+          (car) => (car.doomed || car.t > entry - 0.1) && car.t < exit
+        );
       }
     },
     [ensureLane, makeCar, spawnPoint]
@@ -312,7 +312,8 @@ export default function ChickenRoad() {
       amount: Number.isFinite(betRef.current) ? betRef.current.toFixed(2) : null,
       currency: 'USD',
     });
-    visualLaneRef.current = 0;
+    // The chicken stays where it was hit until the short hit has played; the
+    // draw loop then returns the board to the start.
     setLaneBoth(0);
   }, [setPhaseBoth, setLaneBoth]);
 
@@ -342,26 +343,18 @@ export default function ChickenRoad() {
       setHopping(true);
 
       const traffic = ensureLane(to, now);
-      const { carHalf, chickenHalf } = geomRef.current;
-      // Signed distance past the chicken's landing spot, along the traffic.
-      const past = (car: Car) => (car.t - LAYOUT.chickenY) * traffic.dir;
 
       if (!survived) {
-        // A lost step: no barrier drops, the chicken lands and freezes in the
-        // lane, and a car comes out of the tunnel — not out of thin air — and
-        // reaches it a beat after it has landed.
-        const hidden = LAYOUT.tunnelY - traffic.dir * carHalf;
-        const distance = Math.abs(LAYOUT.chickenY - hidden) - (carHalf + chickenHalf);
+        // A lost step looks like any other hop, except that no barrier drops:
+        // the chicken lands and stands there, and the next car through the
+        // tunnel hits it at the speed every car drives. Cars already out of
+        // the tunnel are past the spot by the time it lands; those still
+        // inside are replaced by this one, timed to arrive after the pause.
+        const { carHalf, chickenHalf } = geomRef.current;
         const arriveMs = HOP_MS + DOOM_FREEZE_MS;
-        const speed = distance / (arriveMs / 1000);
-        // Anything already between the tunnel and the chicken clears out.
-        for (const car of traffic.cars) {
-          if (past(car) > -(distance + carHalf + chickenHalf)) car.fleeing = true;
-        }
+        traffic.cars = traffic.cars.filter((car) => car.t > LAYOUT.tunnelY);
         traffic.cars.push({
-          t: hidden,
-          speed,
-          fleeing: false,
+          t: LAYOUT.chickenY - (carHalf + chickenHalf) - CAR_SPEED * (arriveMs / 1000),
           doomed: true,
           colour: randomCarColour(),
         });
@@ -369,24 +362,10 @@ export default function ChickenRoad() {
         return;
       }
 
-      // The barrier drops as the chicken takes off: hidden traffic waits
-      // behind it, and every visible car still short of the landing spot
-      // floors it, all at one speed so none queues behind a slower one, and
-      // is past the spot before the chicken is over the lane.
+      // The barrier drops as the chicken takes off. Traffic behind it stops;
+      // cars already past it clear the landing spot within the hop, because
+      // CAR_SPEED covers that distance in HOP_MS.
       gateClosedAtRef.current.set(to, now);
-      const clear = carHalf + chickenHalf;
-      const hidden = LAYOUT.tunnelY - traffic.dir * carHalf;
-      // Cars already past the spot rush too, or a slow one ahead would hold
-      // a rushing one back inside it.
-      const rushing = traffic.cars.filter(
-        (car) => !car.doomed && (car.t - hidden) * traffic.dir > 0
-      );
-      const rushSecs = (HOP_MS * RUSH_SHARE) / 1000;
-      const needed = Math.max(0, ...rushing.map((car) => (clear - past(car)) / rushSecs));
-      for (const car of rushing) {
-        car.fleeing = true;
-        car.speed = Math.max(car.speed, needed / FLEE_BOOST);
-      }
 
       landingTimerRef.current = setTimeout(() => {
         landingTimerRef.current = null;
@@ -677,7 +656,22 @@ export default function ChickenRoad() {
       }
       standing.push({
         t: LAYOUT.chickenY,
-        paint: () => drawChickenSmooth(ctx, chickenX, chickenY, chickenDrawH, now / 1000),
+        paint: () => {
+          const hitAt = crashAtRef.current;
+          if (hitAt === null) {
+            drawChickenSmooth(ctx, chickenX, chickenY, chickenDrawH, now / 1000);
+            return;
+          }
+          // Hit: flattened at once, gone a moment later.
+          const k = Math.min(1, (now - hitAt) / HIT_MS);
+          ctx.save();
+          ctx.globalAlpha = 1 - k;
+          ctx.translate(chickenX, chickenY);
+          ctx.scale(1.25, 0.3);
+          ctx.translate(-chickenX, -chickenY);
+          drawChickenSmooth(ctx, chickenX, chickenY, chickenDrawH, 0);
+          ctx.restore();
+        },
       });
       standing.sort((a, b) => a.t - b.t);
       for (const item of standing) item.paint();
@@ -697,8 +691,10 @@ export default function ChickenRoad() {
       }
 
       if (crashAtRef.current !== null) {
-        const age = now - crashAtRef.current;
-        if (age >= 700) crashAtRef.current = null;
+        if (now - crashAtRef.current >= HIT_MS) {
+          crashAtRef.current = null;
+          visualLaneRef.current = 0;
+        }
       }
     },
     [crash, stepTraffic]
@@ -849,15 +845,13 @@ export default function ChickenRoad() {
               <input
                 id="chr-bet"
                 className="chr__input"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min={GAME_CONFIG.minBet}
-                max={GAME_CONFIG.maxBet}
-                step={1}
+                autoComplete="off"
                 value={betText}
                 disabled={isPlaying}
                 aria-invalid={betError !== null}
-                onChange={(e) => setBetText(e.target.value)}
+                onChange={(e) => setBetText(sanitizeDecimalInput(e.target.value, STAKE_DECIMALS))}
               />
             </div>
             <button

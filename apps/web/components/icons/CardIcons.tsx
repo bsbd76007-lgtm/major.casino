@@ -130,3 +130,25 @@ export function CardFlipIcon(props: GameIconProps) {
     </Svg>
   );
 }
+
+export function BlackjackIcon(props: GameIconProps) {
+  return (
+    <Svg {...props}>
+      <ellipse cx="24" cy="42" rx="15" ry="2.4" fill="#000" opacity=".25" />
+      <Card x={18} y={25} rotate={-10} index="A" pip={SPADE} red={false} />
+      <Card x={30} y={24} rotate={9} index="K" pip={HEART} red />
+    </Svg>
+  );
+}
+
+export function HighwayIcon(props: GameIconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="8" y="4" width="32" height="40" rx="3" fill="#20232c" />
+      <path d="M18.6 6v36M29.4 6v36" stroke="#d9d9d9" strokeWidth="1.4" strokeDasharray="4 4" />
+      <rect x="20.5" y="27" width="7" height="12" rx="2" fill="#e23b3b" />
+      <rect x="22" y="30" width="4" height="4" rx="1" fill="#9fc6ff" />
+      <path d="M13.5 8v9M11 14l2.5 4 2.5-4" stroke="#ffb020" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import type { GameType } from '@major/shared/types';
 
 import { GameHistoryBar } from '@/components/games/GameHistoryBar';
+import { GameRules } from '@/components/games/GameRules';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
@@ -17,6 +18,8 @@ export interface GameShellProps {
   stage: ReactNode;
   panel: ReactNode;
   history?: Parameters<typeof GameHistoryBar>[0]['entries'];
+  // Locale keys for the lines behind the "?" button.
+  rules?: readonly string[];
 }
 
 export function GameShell({
@@ -26,6 +29,7 @@ export function GameShell({
   stage,
   panel,
   history,
+  rules,
 }: GameShellProps) {
   const { historyFor, socket, setFairnessOpen } = useGameSocket();
   const entries = history ?? historyFor(gameType);
@@ -39,6 +43,7 @@ export function GameShell({
       <div className="game__head">
         <h1 className="game__title">{title}</h1>
         {subtitle && <span className="game__sub">{subtitle}</span>}
+        {rules && <GameRules lines={rules} />}
         <SoundToggle />
       </div>
 

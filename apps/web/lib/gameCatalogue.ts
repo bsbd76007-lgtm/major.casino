@@ -47,7 +47,9 @@ export type GameEngineType =
   | 'DRAGON_TIGER'
   | 'ANDAR_BAHAR'
   | 'THREE_CARD_POKER'
-  | 'CARD_FLIP';
+  | 'CARD_FLIP'
+  | 'BLACKJACK'
+  | 'HIGHWAY';
 
 export const CATALOGUE: readonly CatalogueEntry[] = [
   {
@@ -100,6 +102,8 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     categories: ['new', 'instant', 'gravity'],
     badge: 'new',
   },
+  { slug: 'blackjack', engine: 'BLACKJACK', categories: ['cards', 'top'], badge: 'new' },
+  { slug: 'highway', engine: 'HIGHWAY', categories: ['new', 'instant', 'gravity'], badge: 'new' },
   { slug: 'baccarat', engine: 'BACCARAT', categories: ['cards'], badge: 'new' },
   { slug: 'dragon-tiger', engine: 'DRAGON_TIGER', categories: ['cards'] },
   { slug: 'andar-bahar', engine: 'ANDAR_BAHAR', categories: ['cards'] },

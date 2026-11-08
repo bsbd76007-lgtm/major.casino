@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { WEEKLY_RACE, raceWeekEnd } from '@major/shared/tournament';
+import { PRIZE_TOURNAMENTS, TOURNAMENT_IDS, WEEKLY_RACE, tournamentWindow } from '@major/shared/tournament';
 
 import { TetherMark } from '@/components/icons/TetherMark';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { TournamentArt } from '@/components/tournaments/TournamentArt';
+import { TournamentPicture } from '@/components/tournaments/TournamentPicture';
 import { apiJson } from '@/lib/api';
 import { formatDecimalString } from '@/lib/decimal';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -18,16 +18,25 @@ interface Standings {
   you: { place: number | null; points: string } | null;
 }
 
-// A photo dropped at this path replaces the drawn cup.
-const PHOTO = '/tournaments/weekly-race.jpg';
 const REFRESH_MS = 30_000;
 
 const STYLE_ID = 'mj-tournaments-styles';
 const CSS = `
+.trn-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+.trn-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; font: inherit; text-align: left;
+  color: var(--mj-text); background: var(--mj-panel); border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg);
+  cursor: pointer; transition: border-color var(--mj-t); }
+.trn-card:hover { border-color: var(--mj-line-2); }
+.trn-card[aria-pressed="true"] { border-color: var(--mj-gold); }
+.trn-card:focus-visible { outline: 2px solid var(--mj-accent); outline-offset: 2px; }
+.trn-card__media { aspect-ratio: 16 / 10; overflow: hidden; }
+.trn-pic, .trn-pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trn-card__body { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
+.trn-card__body b { font-size: 14px; }
+.trn-card__body small { font-size: 12.5px; color: var(--mj-gold); }
 .trn-hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: center; }
 .trn-hero h2 { display: flex; align-items: center; gap: 8px; }
-.trn-media { aspect-ratio: 16 / 11; overflow: hidden; background: #0f5c45; border-radius: var(--mj-r-lg); }
-.trn-media img, .trn-media svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trn-media { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--mj-r-lg); }
 .trn-stats { display: flex; gap: 24px; flex-wrap: wrap; margin: 12px 0 16px; }
 .trn-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--mj-dim); }
@@ -35,7 +44,11 @@ const CSS = `
 .trn-board { max-height: 460px; overflow-y: auto; }
 .trn-you td { color: var(--mj-text) !important; background: color-mix(in srgb, var(--mj-accent-deep) 14%, transparent); }
 .trn-num { font-family: var(--mj-num); text-align: right !important; }
-@media (max-width: 760px) { .trn-hero { grid-template-columns: minmax(0, 1fr); } .trn-media { order: -1; } }
+@media (max-width: 760px) {
+  .trn-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trn-hero { grid-template-columns: minmax(0, 1fr); }
+  .trn-media { order: -1; }
+}
 `;
 
 function useCountdown(end: Date) {
@@ -52,14 +65,22 @@ function useCountdown(end: Date) {
 export default function TournamentsPage() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
+  const [selected, setSelected] = useState<string>(WEEKLY_RACE.id);
   const [standings, setStandings] = useState<Standings | null>(null);
-  const [hasPhoto, setHasPhoto] = useState(true);
-  const countdown = useCountdown(standings ? new Date(standings.endsAt) : raceWeekEnd());
+  const prize = PRIZE_TOURNAMENTS.find((entry) => entry.id === selected);
+  const countdown = useCountdown(tournamentWindow(selected)?.endsAt ?? new Date());
+
+  // The home page links straight to one tournament as ?t=<id>.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('t');
+    if (wanted && (TOURNAMENT_IDS as readonly string[]).includes(wanted)) setSelected(wanted);
+  }, []);
 
   useEffect(() => {
     let active = true;
+    setStandings(null);
     const load = () =>
-      apiJson<Standings>('api/tournaments/weekly-race')
+      apiJson<Standings>(`api/tournaments/${selected}`)
         .then((body) => {
           if (active) setStandings(body);
         })
@@ -70,27 +91,49 @@ export default function TournamentsPage() {
       active = false;
       window.clearInterval(id);
     };
-  }, []);
+  }, [selected]);
 
   const pool = formatDecimalString(WEEKLY_RACE.prizePool, 0);
+  const prizeLabel = (id: string) =>
+    id === WEEKLY_RACE.id ? `${pool} ${WEEKLY_RACE.currency}` : t(`tournaments.list.${id}.prize`);
+  const minWager = prize ? formatDecimalString(prize.minWager, 0) : '';
 
   return (
     <div className="doc">
       <h1 className="info__title">{t('tournaments.title')}</h1>
       <p className="info__lede">{t('tournaments.lede')}</p>
 
+      <div className="trn-list">
+        {TOURNAMENT_IDS.map((id) => (
+          <button
+            type="button"
+            key={id}
+            className="trn-card"
+            aria-pressed={selected === id}
+            onClick={() => setSelected(id)}
+          >
+            <div className="trn-card__media">
+              <TournamentPicture id={id} className="trn-pic" />
+            </div>
+            <div className="trn-card__body">
+              <b>{t(`tournaments.list.${id}.name`)}</b>
+              <small>{prizeLabel(id)}</small>
+            </div>
+          </button>
+        ))}
+      </div>
+
       <section className="info__section trn-hero">
         <div>
           <h2>
-            <TetherMark size={22} />
-            {t('tournaments.raceName')} · {pool} {WEEKLY_RACE.currency}
+            {!prize && <TetherMark size={22} />}
+            {t(`tournaments.list.${selected}.name`)}
           </h2>
+          <p>{t(`tournaments.list.${selected}.lede`)}</p>
           <div className="trn-stats">
             <div className="trn-stat">
-              <span>{t('tournaments.pool')}</span>
-              <b>
-                {pool} {WEEKLY_RACE.currency}
-              </b>
+              <span>{t(prize ? 'tournaments.mainPrize' : 'tournaments.pool')}</span>
+              <b>{prizeLabel(selected)}</b>
             </div>
             <div className="trn-stat">
               <span>{t('tournaments.endsIn')}</span>
@@ -117,11 +160,7 @@ export default function TournamentsPage() {
           </Link>
         </div>
         <div className="trn-media">
-          {hasPhoto ? (
-            <img src={PHOTO} alt="" onError={() => setHasPhoto(false)} />
-          ) : (
-            <TournamentArt />
-          )}
+          <TournamentPicture id={selected} className="trn-pic" />
         </div>
       </section>
 
@@ -167,7 +206,17 @@ export default function TournamentsPage() {
               </tr>
             </thead>
             <tbody>
-              {WEEKLY_RACE.prizes.map((band) => (
+              {prize && (
+                <tr>
+                  <td>
+                    {prize.winners === 1 ? 1 : t('tournaments.placeRange', { from: 1, to: prize.winners })}
+                  </td>
+                  <td className="trn-num">
+                    <b>{t(`tournaments.list.${prize.id}.prize`)}</b>
+                  </td>
+                </tr>
+              )}
+              {!prize && WEEKLY_RACE.prizes.map((band) => (
                 <tr key={band.from}>
                   <td>
                     {band.from === band.to
@@ -190,7 +239,7 @@ export default function TournamentsPage() {
         <h2>{t('tournaments.howTitle')}</h2>
         <ul className="info__list">
           {[1, 2, 3, 4].map((n) => (
-            <li key={n}>{t(`tournaments.how${n}`)}</li>
+            <li key={n}>{t(`tournaments.${prize ? 'prizeHow' : 'how'}${n}`, { min: minWager, winners: prize?.winners ?? 0 })}</li>
           ))}
         </ul>
       </section>
@@ -201,6 +250,7 @@ export default function TournamentsPage() {
           {[1, 2, 3].map((n) => (
             <li key={n}>{t(`tournaments.rule${n}`)}</li>
           ))}
+          {prize && <li>{t('tournaments.prizeRule')}</li>}
         </ul>
       </section>
     </div>

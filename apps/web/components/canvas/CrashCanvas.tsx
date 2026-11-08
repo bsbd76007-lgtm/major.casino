@@ -112,6 +112,8 @@ export function CrashCanvas({
   const reducedMotion = usePrefersReducedMotion();
 
   const particlesRef = useRef<Particle[]>([]);
+  // Last tap on the stage: tilts the rocket and flares the engine. Display only.
+  const kickRef = useRef<{ at: number; side: 1 | -1 } | null>(null);
   const crashedAtRef = useRef<number | null>(null);
   const cashedAtRef = useRef<number | null>(null);
 
@@ -276,7 +278,17 @@ export function CrashCanvas({
           }
 
           if (!ended) {
-            drawRocket(ctx, top, reducedMotion ? 1 : 0.75 + Math.sin(time / 70) * 0.25);
+            {
+              const kick = kickRef.current;
+              const age = kick ? (performance.now() - kick.at) / KICK_MS : 1;
+              const k = age < 1 ? 1 - age : 0;
+              drawRocket(
+                ctx,
+                top,
+                (reducedMotion ? 1 : 0.75 + Math.sin(time / 70) * 0.25) + k * 0.9,
+                (kick?.side ?? 1) * k * 0.45
+              );
+            }
           } else if (cashed) {
             ctx.beginPath();
             ctx.arc(head.x, head.y, 6, 0, Math.PI * 2);
@@ -364,14 +376,19 @@ export function CrashCanvas({
     <canvas
       ref={canvasRef}
       className={className}
-      style={{ display: 'block', width: '100%', height, borderRadius: 12 }}
+      style={{ display: 'block', width: '100%', height, borderRadius: 12, touchAction: 'manipulation' }}
       role="img"
       aria-label={label}
+      onPointerDown={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        kickRef.current = { at: performance.now(), side: event.clientY < box.top + box.height / 2 ? -1 : 1 };
+      }}
     />
   );
 }
 
 const GAIN_COUNT_MS = 900;
+const KICK_MS = 500;
 const GAIN_POP_MS = 260;
 
 function drawCashoutGain(
@@ -437,7 +454,8 @@ function brandMark(): Path2D[] {
 function drawRocket(
   ctx: CanvasRenderingContext2D,
   top: ReadonlyArray<{ x: number; y: number }>,
-  pulse: number
+  pulse: number,
+  tilt = 0
 ): void {
   const head = top[top.length - 1];
   const prev = top[Math.max(0, top.length - 6)];
@@ -447,7 +465,7 @@ function drawRocket(
 
   ctx.save();
   ctx.translate(head.x, head.y);
-  ctx.rotate(angle);
+  ctx.rotate(angle + tilt);
   // Drawn with the nose at the curve's head, so the hull trails behind it.
   ctx.translate(-L * 0.55, 0);
 

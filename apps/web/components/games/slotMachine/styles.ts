@@ -31,6 +31,11 @@ export const CSS = `
   border: 2px solid var(--mj-gold-deep);
   box-shadow: 0 0 0 4px #07090d, 0 0 0 5px rgba(224,176,85,.28); }
 .slot__canvas { display: block; width: 100%; height: 100%; }
+.slot__bigwin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex;
+  flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; white-space: nowrap;
+  background: #0d1016; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
+.slot__bigwin span { font-family: var(--mj-display); font-size: 14px; color: var(--mj-gold); text-transform: uppercase; }
+.slot__bigwin b { font-family: var(--mj-num); font-size: 28px; color: #fff; }
 
 
 .slot__panel { display: flex; flex-direction: column; gap: 16px; width: 100%;

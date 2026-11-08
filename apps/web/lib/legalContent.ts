@@ -15,8 +15,15 @@ export interface LegalDocument {
 
 export type LocalisedDocument = { en: LegalDocument; ru: LegalDocument };
 
-const CONTACT_EN = `Write to ${OPERATOR.supportEmail} for account and payment questions, or to ${OPERATOR.privacyEmail} for anything about your personal data.`;
-const CONTACT_RU = `По вопросам аккаунта и платежей пишите на ${OPERATOR.supportEmail}, по вопросам персональных данных — на ${OPERATOR.privacyEmail}.`;
+const REGISTERED = Boolean(OPERATOR.legalName && OPERATOR.jurisdiction && OPERATOR.registrationNumber);
+
+const SUPPORT_EN = OPERATOR.supportEmail ? `to ${OPERATOR.supportEmail}` : 'to us through the support chat';
+const SUPPORT_RU = OPERATOR.supportEmail ? `на ${OPERATOR.supportEmail}` : 'нам через чат поддержки';
+const PRIVACY_EN = OPERATOR.privacyEmail ? `to ${OPERATOR.privacyEmail}` : 'to us through the support chat';
+const PRIVACY_RU = OPERATOR.privacyEmail ? `на ${OPERATOR.privacyEmail}` : 'нам через чат поддержки';
+
+const CONTACT_EN = `Write ${SUPPORT_EN} for account and payment questions, or ${PRIVACY_EN} for anything about your personal data.`;
+const CONTACT_RU = `По вопросам аккаунта и платежей пишите ${SUPPORT_RU}, по вопросам персональных данных — ${PRIVACY_RU}.`;
 
 export const PRIVACY_POLICY: LocalisedDocument = {
   en: {
@@ -27,7 +34,9 @@ export const PRIVACY_POLICY: LocalisedDocument = {
         id: 'controller',
         heading: 'Who is responsible for your data',
         paragraphs: [
-          `${OPERATOR.legalName} (trading as ${OPERATOR.tradingName}), registered in ${OPERATOR.jurisdiction} under number ${OPERATOR.registrationNumber}, is the data controller for the information described here.`,
+          REGISTERED
+            ? `${OPERATOR.legalName} (trading as ${OPERATOR.tradingName}), registered in ${OPERATOR.jurisdiction} under number ${OPERATOR.registrationNumber}, is the data controller for the information described here.`
+            : `${OPERATOR.tradingName} is the data controller for the information described here.`,
           CONTACT_EN,
         ],
       },
@@ -106,7 +115,7 @@ export const PRIVACY_POLICY: LocalisedDocument = {
         paragraphs: [
           'Depending on where you live, you can ask us to give you a copy of your data, correct it, delete it, restrict or object to how we use it, or send it to another provider in a portable form.',
           'Deletion has a limit worth stating plainly: we cannot erase financial records we are legally required to retain, and we cannot erase the seed and outcome history that makes past rounds independently verifiable — removing it would destroy the evidence that the games were fair.',
-          `Write to ${OPERATOR.privacyEmail} and we will respond within one month. If you are not satisfied, you can complain to the data protection authority where you live.`,
+          `Write ${PRIVACY_EN} and we will respond within one month. If you are not satisfied, you can complain to the data protection authority where you live.`,
         ],
       },
       {
@@ -143,7 +152,9 @@ export const PRIVACY_POLICY: LocalisedDocument = {
         id: 'controller',
         heading: 'Кто отвечает за ваши данные',
         paragraphs: [
-          `${OPERATOR.legalName} (торговая марка ${OPERATOR.tradingName}), зарегистрированная в юрисдикции ${OPERATOR.jurisdiction} под номером ${OPERATOR.registrationNumber}, является оператором персональных данных, описанных здесь.`,
+          REGISTERED
+            ? `${OPERATOR.legalName} (торговая марка ${OPERATOR.tradingName}), зарегистрированная в юрисдикции ${OPERATOR.jurisdiction} под номером ${OPERATOR.registrationNumber}, является оператором персональных данных, описанных здесь.`
+            : `${OPERATOR.tradingName} является оператором персональных данных, описанных здесь.`,
           CONTACT_RU,
         ],
       },
@@ -222,7 +233,7 @@ export const PRIVACY_POLICY: LocalisedDocument = {
         paragraphs: [
           'В зависимости от страны проживания вы можете запросить копию своих данных, их исправление или удаление, ограничение или возражение против обработки, а также передачу другому провайдеру в машиночитаемом виде.',
           'У удаления есть предел, о котором стоит сказать прямо: мы не можем стереть финансовые записи, которые обязаны хранить по закону, и не можем стереть историю зерен и результатов, которая позволяет независимо проверить прошлые раунды — её удаление уничтожило бы доказательство честности игр.',
-          `Напишите на ${OPERATOR.privacyEmail}, и мы ответим в течение месяца. Если ответ вас не устроит, вы вправе обратиться в надзорный орган по защите данных по месту жительства.`,
+          `Напишите ${PRIVACY_RU}, и мы ответим в течение месяца. Если ответ вас не устроит, вы вправе обратиться в надзорный орган по защите данных по месту жительства.`,
         ],
       },
       {
@@ -262,7 +273,9 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         id: 'who',
         heading: 'Who you are contracting with',
         paragraphs: [
-          `These terms are between you and ${OPERATOR.legalName}, registered in ${OPERATOR.jurisdiction} under number ${OPERATOR.registrationNumber}. Opening an account means you accept them.`,
+          REGISTERED
+            ? `These terms are between you and ${OPERATOR.legalName}, registered in ${OPERATOR.jurisdiction} under number ${OPERATOR.registrationNumber}. Opening an account means you accept them.`
+            : `These terms are between you and ${OPERATOR.tradingName}. Opening an account means you accept them.`,
         ],
       },
       {
@@ -347,8 +360,10 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         id: 'law',
         heading: 'Governing law and disputes',
         paragraphs: [
-          `These terms are governed by the law of ${OPERATOR.jurisdiction}, and its courts have jurisdiction over any dispute.`,
-          `Raise a complaint with us first at ${OPERATOR.supportEmail}. We will acknowledge it and give you a reasoned answer.`,
+          OPERATOR.jurisdiction
+            ? `These terms are governed by the law of ${OPERATOR.jurisdiction}, and its courts have jurisdiction over any dispute.`
+            : 'These terms are governed by the law of the place where the operator is registered, and its courts have jurisdiction over any dispute.',
+          `Raise a complaint first by writing ${SUPPORT_EN}. We will acknowledge it and give you a reasoned answer.`,
         ],
       },
       {
@@ -368,7 +383,9 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         id: 'who',
         heading: 'С кем вы заключаете договор',
         paragraphs: [
-          `Настоящие условия заключаются между вами и ${OPERATOR.legalName}, зарегистрированной в юрисдикции ${OPERATOR.jurisdiction} под номером ${OPERATOR.registrationNumber}. Открывая аккаунт, вы принимаете их.`,
+          REGISTERED
+            ? `Настоящие условия заключаются между вами и ${OPERATOR.legalName}, зарегистрированной в юрисдикции ${OPERATOR.jurisdiction} под номером ${OPERATOR.registrationNumber}. Открывая аккаунт, вы принимаете их.`
+            : `Настоящие условия заключаются между вами и ${OPERATOR.tradingName}. Открывая аккаунт, вы их принимаете.`,
         ],
       },
       {
@@ -453,8 +470,10 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         id: 'law',
         heading: 'Применимое право и споры',
         paragraphs: [
-          `Настоящие условия регулируются правом юрисдикции ${OPERATOR.jurisdiction}, и её суды рассматривают любые споры.`,
-          `Сначала направьте претензию нам на ${OPERATOR.supportEmail}. Мы подтвердим получение и дадим мотивированный ответ.`,
+          OPERATOR.jurisdiction
+            ? `Настоящие условия регулируются правом юрисдикции ${OPERATOR.jurisdiction}, и её суды рассматривают любые споры.`
+            : 'Настоящие условия регулируются правом места регистрации оператора, и его суды рассматривают любые споры.',
+          `Сначала направьте претензию, написав ${SUPPORT_RU}. Мы подтвердим получение и дадим мотивированный ответ.`,
         ],
       },
       {
@@ -520,7 +539,7 @@ export const REFUND_POLICY: LocalisedDocument = {
         id: 'how',
         heading: 'How to request a refund',
         paragraphs: [
-          `Write to ${OPERATOR.supportEmail} from the email address on the account, with the date, the amount, and the round or transaction reference if you have it.`,
+          `Write ${SUPPORT_EN} from the account in question, with the date, the amount, and the round or transaction reference if you have it.`,
           'We aim to acknowledge within two business days and to reach a decision within fourteen. If we say no, we will tell you why, and you can escalate under the complaints route in the terms.',
         ],
       },
@@ -577,7 +596,7 @@ export const REFUND_POLICY: LocalisedDocument = {
         id: 'how',
         heading: 'Как запросить возврат',
         paragraphs: [
-          `Напишите на ${OPERATOR.supportEmail} с адреса почты, указанного в аккаунте, сообщив дату, сумму и, если он у вас есть, идентификатор раунда или транзакции.`,
+          `Напишите ${SUPPORT_RU} из соответствующего аккаунта, сообщив дату, сумму и, если он у вас есть, идентификатор раунда или транзакции.`,
           'Мы стремимся подтвердить обращение в течение двух рабочих дней и принять решение в течение четырнадцати. При отказе мы объясним причину, и вы сможете обжаловать его в порядке рассмотрения претензий из условий использования.',
         ],
       },

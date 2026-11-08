@@ -84,6 +84,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: '◎',
         hint: 'Cash owed vs reserve',
       },
+      {
+        href: '/admin/draws',
+        label: 'Draws',
+        icon: '✦',
+        hint: 'Hold a draw, publish winners',
+      },
     ],
   },
   {

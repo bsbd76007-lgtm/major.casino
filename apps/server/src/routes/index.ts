@@ -15,6 +15,7 @@ import { registerGameRoutes } from './games';
 import { registerTelegramRoutes } from './telegram.routes';
 import { registerUsernameRoutes } from './username.routes';
 import { registerTournamentRoutes } from './tournament.routes';
+import { registerMessengerRoutes } from './messenger.routes';
 
 export function registerRoutes(app: FastifyInstance) {
   registerHealthRoutes(app);
@@ -36,6 +37,7 @@ export function registerRoutes(app: FastifyInstance) {
   registerGiveawayRoutes(app);
   registerUsernameRoutes(app);
   registerTournamentRoutes(app);
+  registerMessengerRoutes(app);
 
   registerSeedRoutes(app);
 

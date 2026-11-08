@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { apiJson, ApiError } from '@/lib/api';
+import { tierBadge } from '@/lib/art/illustrations';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
 import { API_URL } from '@/lib/token';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -40,8 +41,42 @@ const money = (value: string | number, digits = 2) => formatDecimalString(String
 // 0.005 → "0.5", 0.03 → "3".
 const percent = (rate: number) => String(Math.round(rate * 1000) / 10);
 
+function TierBadge({ index, className }: { index: number; className?: string }) {
+  return (
+    <span
+      className={className}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: tierBadge(TIERS[index].name, index) }}
+    />
+  );
+}
+
 const STYLE_ID = 'mj-vip-styles';
 const CSS = `
+.vipx-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin: 0 0 16px;
+  padding: 28px; background: #12142c; border: 1px solid #262a52; border-radius: var(--mj-r-lg); }
+.vipx-hero__kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--mj-gold); }
+.vipx-hero h1 { margin: 8px 0; color: #fff; }
+.vipx-hero p { max-width: 560px; margin: 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, .78); }
+.vipx-hero__rank { display: flex; align-items: flex-end; gap: 4px; }
+.vipx-hero__rank span { display: block; }
+.vipx-hero__rank svg { display: block; width: 100%; height: auto; }
+.vipx-hero__rank span:nth-child(1) { width: 52px; }
+.vipx-hero__rank span:nth-child(2) { width: 68px; }
+.vipx-hero__rank span:nth-child(3) { width: 88px; }
+.vipx-me { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 20px; }
+.vipx-me__badge svg { display: block; width: 96px; height: auto; }
+.vipx-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.vipx-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px; text-align: center;
+  background: var(--mj-sunken); border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg); }
+.vipx-card--on { border-color: var(--mj-gold); }
+.vipx-card--locked .vipx-card__badge { opacity: .55; }
+.vipx-card__badge svg { display: block; width: 56px; height: auto; margin-bottom: 4px; }
+.vipx-card b { font-family: var(--mj-display); font-size: 15px; color: var(--mj-text); }
+.vipx-card__rate { font-family: var(--mj-num); font-size: 20px; font-weight: 700; color: var(--mj-gold); }
+.vipx-card small { font-size: 12.5px; line-height: 1.4; color: var(--mj-muted); }
+.vipx-card__status { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mj-dim); }
+.vipx-card--on .vipx-card__status { color: var(--mj-gold); }
 .vipx-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .vipx-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--mj-dim); }
@@ -59,12 +94,18 @@ const CSS = `
 .vipx-msg { margin: 0; font-size: 13px; }
 .vipx-msg--ok { color: #22c55e; }
 .vipx-msg--err { color: #ef4444; }
-.vipx-on td { color: var(--mj-text) !important; background: color-mix(in srgb, var(--mj-gold) 10%, transparent); }
-.vipx-num { font-family: var(--mj-num); text-align: right !important; }
 .vipx-faq dt { margin: 12px 0 4px; font-size: 13.5px; font-weight: 700; color: var(--mj-text); }
 .vipx-faq dt:first-child { margin-top: 0; }
 .vipx-faq dd { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--mj-muted); }
-@media (max-width: 640px) { .vipx-stats { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .vipx-hero { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .vipx-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .vipx-stats { grid-template-columns: minmax(0, 1fr); }
+  .vipx-me { grid-template-columns: minmax(0, 1fr); }
+  .vipx-me__badge { display: none; }
+}
 `;
 
 export default function VipPage() {
@@ -125,15 +166,27 @@ export default function VipPage() {
 
   return (
     <div className="doc">
-      <h1 className="info__title">{t('vip.title')}</h1>
-      <p className="info__lede">{t('vip.subtitle')}</p>
+      <header className="vipx-hero">
+        <div>
+          <span className="vipx-hero__kicker">{t('vip.kicker')}</span>
+          <h1 className="info__title">{t('vip.title')}</h1>
+          <p>{t('vip.subtitle')}</p>
+        </div>
+        <div className="vipx-hero__rank">
+          <TierBadge index={4} />
+          <TierBadge index={6} />
+          <TierBadge index={8} />
+        </div>
+      </header>
 
       {!token && <p className="info__lede">{t('vip.signIn')}</p>}
       {token && loading && !data && <p className="info__lede">{t('vip.loading')}</p>}
 
       {data && (
         <section className="info__section">
-          <div className="vipx-stats">
+          <div className="vipx-me">
+          {currentIndex >= 0 && <TierBadge index={currentIndex} className="vipx-me__badge" />}
+          <div className="vipx-stats" style={{ marginBottom: 0 }}>
             <div className="vipx-stat">
               <span>{t('vip.currentTier')}</span>
               <b className="vipx-tier">{data.tier}</b>
@@ -153,6 +206,7 @@ export default function VipPage() {
               <b>${money(data.claimable)}</b>
               <small>{data.currency}</small>
             </div>
+          </div>
           </div>
 
           {data.nextTier && next ? (
@@ -206,44 +260,26 @@ export default function VipPage() {
 
       <section className="info__section">
         <h2>{t('vip.ladder')}</h2>
-        <div className="info__table-wrap">
-          <table className="info__table">
-            <thead>
-              <tr>
-                <th>{t('vip.colTier')}</th>
-                <th className="vipx-num">{t('vip.colWagered')}</th>
-                <th className="vipx-num">{t('vip.colStep')}</th>
-                <th className="vipx-num">{t('vip.colRakeback')}</th>
-                <th className="vipx-num">{t('vip.colPer1000')}</th>
-                {data && <th>{t('vip.colStatus')}</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {TIERS.map((tier, i) => (
-                <tr key={tier.name} className={i === currentIndex ? 'vipx-on' : undefined}>
-                  <td>
-                    <b>{tier.name}</b>
-                  </td>
-                  <td className="vipx-num">${tier.threshold.toLocaleString('en-US')}</td>
-                  <td className="vipx-num">
-                    {i === 0 ? '—' : `+$${(tier.threshold - TIERS[i - 1].threshold).toLocaleString('en-US')}`}
-                  </td>
-                  <td className="vipx-num">{tier.rate > 0 ? `${percent(tier.rate)}%` : '—'}</td>
-                  <td className="vipx-num">{tier.rate > 0 ? `$${money(tier.rate * 1000)}` : '—'}</td>
-                  {data && (
-                    <td>
-                      {i === currentIndex
-                        ? t('vip.tierCurrent')
-                        : i < currentIndex
-                          ? t('vip.tierReached')
-                          : t('vip.tierLocked')}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="vipx-ladder">
+          {TIERS.slice(1).map((tier, offset) => {
+            const i = offset + 1;
+            const state = !data ? '' : i === currentIndex ? 'on' : i > currentIndex ? 'locked' : 'reached';
+            return (
+              <li key={tier.name} className={`vipx-card${state === 'on' || state === 'locked' ? ` vipx-card--${state}` : ''}`}>
+                <TierBadge index={i} className="vipx-card__badge" />
+                <b>{tier.name}</b>
+                <span className="vipx-card__rate">{percent(tier.rate)}%</span>
+                <small>{t('vip.cardWagered', { amount: `$${tier.threshold.toLocaleString('en-US')}` })}</small>
+                <small>{t('vip.cardPer1000', { amount: `$${money(tier.rate * 1000)}` })}</small>
+                {data && (
+                  <span className="vipx-card__status">
+                    {state === 'on' ? t('vip.tierCurrent') : state === 'reached' ? t('vip.tierReached') : t('vip.tierLocked')}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="info__section">

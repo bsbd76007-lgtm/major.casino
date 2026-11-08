@@ -1,5 +1,6 @@
 'use client';
 
+import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { cryptoSpec, isValidCryptoAddress } from '@major/shared/crypto';
@@ -246,7 +247,7 @@ export default function WithdrawModal({
             inputMode="decimal"
             placeholder={`${MIN_WITHDRAWAL}.00`}
             value={amount}
-            onChange={(event) => setAmount(event.target.value.trim())}
+            onChange={(event) => setAmount(sanitizeDecimalInput(event.target.value, STAKE_DECIMALS))}
             onBlur={() => setTouched((prev) => ({ ...prev, amount: true }))}
             aria-invalid={showAmountError || exceedsBalance}
           />

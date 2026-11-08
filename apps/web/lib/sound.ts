@@ -298,8 +298,21 @@ const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode) => void> = {
   },
 };
 
+// Short phone vibrations for the moments that matter. Android browsers honour
+// them; iOS Safari has no vibration API, so there it is simply silent.
+const HAPTICS: Partial<Record<SfxName, number | number[]>> = {
+  bet: 12,
+  cashout: 25,
+  win: [20, 40, 20],
+  bigWin: [30, 50, 30, 50, 60],
+  lose: 40,
+  explode: 60,
+};
+
 export function sfx(name: SfxName): void {
   if (!loadPrefs().sfx) return;
+  const pattern = HAPTICS[name];
+  if (pattern !== undefined && typeof navigator !== 'undefined') navigator.vibrate?.(pattern);
   const ac = audio();
   if (!ac || !sfxBus) return;
   try {

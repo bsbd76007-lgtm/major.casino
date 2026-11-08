@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
-import { WEEKLY_RACE, raceWeekEnd, raceWeekStart, racePrizeFor } from '@major/shared';
+import { PRIZE_TOURNAMENTS, WEEKLY_RACE, raceWeekEnd, raceWeekStart, racePrizeFor, tournamentWindow } from '@major/shared';
 
 import { buildApp } from '../index';
 import { prisma } from '../config/prisma';
@@ -66,5 +66,29 @@ describe('weekly race', () => {
     expect(top.map((e: { points: string }) => e.points)).toEqual(['987654', '876543']);
     expect(JSON.stringify(body)).not.toContain('@test.local');
     expect(JSON.stringify(body)).not.toContain(big);
+  });
+});
+
+describe('prize tournaments', () => {
+  it('run over the calendar month or quarter, UTC', () => {
+    const at = Date.UTC(2026, 10, 5, 15, 30);
+    const month = tournamentWindow('iphone', at)!;
+    expect(month.startsAt.toISOString()).toBe('2026-11-01T00:00:00.000Z');
+    expect(month.endsAt.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    const quarter = tournamentWindow('car', at)!;
+    expect(quarter.startsAt.toISOString()).toBe('2026-10-01T00:00:00.000Z');
+    expect(quarter.endsAt.toISOString()).toBe('2027-01-01T00:00:00.000Z');
+    expect(tournamentWindow('car', Date.UTC(2026, 11, 31, 23))!.endsAt.toISOString()).toBe('2027-01-01T00:00:00.000Z');
+  });
+
+  it('serve a board for every id and 404 for anything else', async () => {
+    for (const { id } of PRIZE_TOURNAMENTS) {
+      const res = await app.inject({ method: 'GET', url: `/api/tournaments/${id}` });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().id).toBe(id);
+      expect(res.json().prizePool).toBeNull();
+    }
+    const missing = await app.inject({ method: 'GET', url: '/api/tournaments/nope' });
+    expect(missing.statusCode).toBe(404);
   });
 });

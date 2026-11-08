@@ -19,6 +19,9 @@ export type ClientActionType =
   | 'SPIN'
   | 'REVEAL_TILE'
   | 'STEP'
+  | 'HIT'
+  | 'STAND'
+  | 'DOUBLE'
   | 'RESUME'
   | 'CHAT';
 

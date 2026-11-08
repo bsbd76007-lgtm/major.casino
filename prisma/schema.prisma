@@ -67,6 +67,8 @@ enum GameType {
   ANDAR_BAHAR
   THREE_CARD_POKER
   CARD_FLIP
+  BLACKJACK
+  HIGHWAY
 }
 
 model User {
@@ -126,6 +128,10 @@ model User {
   auditTargets   AdminAuditLog[] @relation("AuditTargets")
   supportTickets SupportTicket[]
   usernames      ReservedUsername[]
+  promotionWins  PromotionWinner[]
+  messengerKey   MessengerKey?
+  sentMessages   MessengerMessage[] @relation("MessengerSender")
+  receivedMessages MessengerMessage[] @relation("MessengerRecipient")
 
   @@index([telegramId])
   @@index([referredById])
@@ -144,6 +150,69 @@ model ReservedUsername {
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId])
+}
+
+/// A promotion draw that has been held. Rows exist only for draws actually
+/// run, so the public winners list can never show a made-up result.
+model PromotionDraw {
+  id        String   @id @default(cuid())
+  title     String
+  startsAt  DateTime
+  endsAt    DateTime
+  drawnAt   DateTime @default(now())
+  /// Wager in USD that earned one ticket when this draw was held.
+  wagerPerTicket Int
+  ticketsInDraw  Int
+
+  winners PromotionWinner[]
+
+  @@index([drawnAt])
+}
+
+model PromotionWinner {
+  id     String @id @default(cuid())
+  drawId String
+  userId String
+  place  Int
+  prize  String
+
+  draw PromotionDraw @relation(fields: [drawId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([drawId, place])
+  @@index([userId])
+}
+
+/// The public half of a player's messenger key. The private half never leaves
+/// their browser, so the server cannot read what is sent.
+model MessengerKey {
+  userId    String   @id
+  handle    String   @unique
+  publicKey String
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Ciphertext only. senderKey and recipientKey record which public keys it was
+/// encrypted between, so a rotated key doesn't break the sender's own copy.
+model MessengerMessage {
+  id           String    @id @default(cuid())
+  senderId     String
+  recipientId  String
+  senderKey    String
+  recipientKey String
+  ciphertext   String
+  iv           String
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  sender    User @relation("MessengerSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User @relation("MessengerRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([senderId, createdAt])
+  @@index([expiresAt])
 }
 
 model Wallet {

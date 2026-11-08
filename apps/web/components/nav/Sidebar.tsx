@@ -11,6 +11,7 @@ import {
   AtIcon,
   CrownIcon,
   TrophyIcon,
+  MessageIcon,
   GiftIcon,
   GridIcon,
   HeadphonesIcon,
@@ -116,6 +117,13 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onNavigate={onClose}
               icon={<RailIcon name="usernames" />}
               label={t('nav.usernames')}
+            />
+            <RailLink
+              href="/messenger"
+              active={pathname === '/messenger'}
+              onNavigate={onClose}
+              icon={<RailIcon name="messenger" />}
+              label={t('nav.messenger')}
             />
             <RailLink
               href="/referrals"
@@ -228,6 +236,7 @@ const RAIL_ICONS = {
   support: HeadphonesIcon,
   usernames: AtIcon,
   tournaments: TrophyIcon,
+  messenger: MessageIcon,
 } as const;
 
 function RailLink({

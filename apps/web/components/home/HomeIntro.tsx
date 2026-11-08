@@ -4,14 +4,14 @@ import Link from 'next/link';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CATALOGUE } from '@/lib/gameCatalogue';
-import { SITE_NAME, SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
+import { SHOW_SOCIALS, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const STYLE_ID = 'mj-home-intro-styles';
 const CSS = `
 .intro { max-width: 860px; margin: 0 0 24px; }
-.intro h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; }
-.intro h2 { margin: 20px 0 8px; font-size: 16px; }
+.intro h1, .intro h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; }
+.intro h3 { margin: 20px 0 8px; font-size: 16px; }
 .intro p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; color: var(--mj-muted); }
 .intro__games { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .intro__games a { display: inline-block; padding: 6px 12px; font-size: 13px; font-weight: 600;
@@ -19,6 +19,7 @@ const CSS = `
   border-radius: var(--mj-r); }
 .intro__games a:hover { border-color: var(--mj-accent); color: var(--mj-accent); }
 .intro--footer { margin-top: 32px; }
+.intro--footer h2 { font-size: 18px; }
 @media (max-width: 640px) { .intro h1 { font-size: 20px; } }
 `;
 
@@ -29,7 +30,7 @@ const JSON_LD = JSON.stringify([
     name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/major-icon.png`,
-    sameAs: SOCIAL_PROFILES,
+    ...(SHOW_SOCIALS ? { sameAs: SOCIAL_PROFILES } : {}),
   },
   {
     '@context': 'https://schema.org',
@@ -39,23 +40,23 @@ const JSON_LD = JSON.stringify([
   },
 ]);
 
-// What a visitor — or a crawler — reads on the home page before signing in.
+// The long description at the foot of the home page, for visitors and crawlers.
 // It renders inside the client tree but is part of the server-rendered HTML,
-// since nothing in it waits on the session.
-export function HomeIntro({ placement = 'top' }: { placement?: 'top' | 'footer' }) {
+// since nothing in it waits on the session. The page's h1 is in HomeHero.
+export function HomeIntro() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
 
   return (
-    <section className={placement === 'footer' ? 'intro intro--footer' : 'intro'}>
+    <section className="intro intro--footer">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
-      <h1>{t('home.intro.title')}</h1>
+      <h2>{t('home.intro.about')}</h2>
       <p>{t('home.intro.p1')}</p>
       <p>{t('home.intro.p2')}</p>
       <p>
         {t('home.intro.p3')} <Link href="/architecture">{t('home.intro.howLink')}</Link>
       </p>
-      <h2>{t('home.intro.gamesHeading')}</h2>
+      <h3>{t('home.intro.gamesHeading')}</h3>
       <ul className="intro__games">
         {CATALOGUE.map((game) => (
           <li key={game.slug}>

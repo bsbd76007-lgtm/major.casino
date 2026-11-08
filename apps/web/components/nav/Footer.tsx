@@ -1,5 +1,6 @@
 'use client';
 
+import { SHOW_SOCIALS } from '@/lib/site';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -66,7 +67,7 @@ const COLUMNS: readonly FooterColumn[] = [
     links: [
       { key: 'footer.revshare', href: '/partner-program' },
       { key: 'footer.referralDashboard', href: '/referrals' },
-      { key: 'footer.telegram', href: TELEGRAM_URL, external: true },
+      ...(SHOW_SOCIALS ? [{ key: 'footer.telegram', href: TELEGRAM_URL, external: true }] : []),
     ],
   },
 ] as const;
@@ -148,22 +149,24 @@ export function Footer() {
           </p>
 
           <div className="foot__meta">
-            <ul className="foot__social" aria-label={t('footer.followUs')}>
-              {SOCIALS.map((social) => (
-                <li key={social.name}>
-                  <a
-                    className="foot__social-link"
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={social.name}
-                    title={social.name}
-                  >
-                    <SocialIcon path={social.path} />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {SHOW_SOCIALS && (
+              <ul className="foot__social" aria-label={t('footer.followUs')}>
+                {SOCIALS.map((social) => (
+                  <li key={social.name}>
+                    <a
+                      className="foot__social-link"
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      aria-label={social.name}
+                      title={social.name}
+                    >
+                      <SocialIcon path={social.path} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>

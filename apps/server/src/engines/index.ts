@@ -10,8 +10,10 @@ import * as slots from './slots.engine';
 import * as chicken from './chicken.engine';
 import * as avia from './avia.engine';
 import * as cards from './cards.engine';
+import * as blackjack from './blackjack.engine';
+import * as highway from './highway.engine';
 
-export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards };
+export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards, blackjack, highway };
 
 import type { EngineResult, SeedContext } from '../types/engine.types';
 

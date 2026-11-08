@@ -13,7 +13,8 @@ export type AdminAction =
   | 'CASH_RESERVE_UPDATED'
   | 'ADMIN_SESSION_OPENED'
   | 'ADMIN_SESSION_FAILED'
-  | 'SESSIONS_REVOKED';
+  | 'SESSIONS_REVOKED'
+  | 'PROMOTION_DRAWN';
 
 export interface AuditParams {
   adminId: string;

@@ -86,7 +86,7 @@ export function LimboCanvas({
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h }: CanvasFrame) => {
-        drawStage(ctx, width, h, { emblem: { x: 0.5, y: 0.4 } });
+        drawStage(ctx, width, h);
 
 
         const achieved = round?.achievedMultiplier ?? 1;

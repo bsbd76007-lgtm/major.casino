@@ -157,7 +157,10 @@ export function RoulettePoster({ name }: PosterProps) {
     const a0 = (i * Math.PI) / 8;
     const a1 = ((i + 1) * Math.PI) / 8;
     const R = 132;
-    return `M0 0 L ${R * Math.cos(a0)} ${R * Math.sin(a0)} A ${R} ${R} 0 0 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)} Z`;
+    // Rounded: Node and the browser disagree on the last digits of sin and cos,
+    // which breaks hydration of this server-rendered path.
+    const n = (value: number) => value.toFixed(2);
+    return `M0 0 L ${n(R * Math.cos(a0))} ${n(R * Math.sin(a0))} A ${R} ${R} 0 0 1 ${n(R * Math.cos(a1))} ${n(R * Math.sin(a1))} Z`;
   };
   return (
     <Ground fill="#14904a" name={name}>
@@ -529,6 +532,36 @@ export function CardFlipPoster({ name }: PosterProps) {
   );
 }
 
+export function BlackjackPoster({ name }: PosterProps) {
+  return (
+    <Ground fill="#14532d" name={name}>
+      <PosterCard x={150} y={246} rotate={-12} rank="A" suit="S" />
+      <PosterCard x={250} y={236} rotate={10} rank="K" suit="H" />
+    </Ground>
+  );
+}
+
+export function HighwayPoster({ name }: PosterProps) {
+  return (
+    <svg viewBox="0 0 400 600" className="tile__poster" role="img" aria-label={name} preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="600" fill="#20232c" />
+      {[67, 133, 200, 267, 333].map((x) => (
+        <path key={x} d={`M${x} 0V430`} stroke="#6a6a76" strokeWidth="4" strokeDasharray="26 26" />
+      ))}
+      <g transform="translate(200 330)">
+        <rect x="-26" y="-48" width="52" height="96" rx="12" fill="#e23b3b" />
+        <rect x="-18" y="-26" width="36" height="26" rx="5" fill="#9fc6ff" />
+      </g>
+      <g transform="translate(100 120)">
+        <path d="M0 62 14 24V-20L0-44-14-20V24Z" fill="#f2f3f7" />
+        <path d="M0-44-14-20H14Z" fill="#e23b3b" />
+        <path d="M-10 26-5 56H5L10 26Z" fill="#ffb020" />
+      </g>
+      <Lockup name={name} />
+    </svg>
+  );
+}
+
 export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element> = {
   crash: CrashPoster,
   mines: MinesPoster,
@@ -546,4 +579,6 @@ export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element>
   'andar-bahar': AndarBaharPoster,
   'three-card-poker': ThreeCardPoster,
   'card-flip': CardFlipPoster,
+  blackjack: BlackjackPoster,
+  highway: HighwayPoster,
 };

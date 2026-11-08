@@ -19,24 +19,22 @@ export interface TrafficMode {
   label: string;
   difficulty: number;
   gap: readonly [number, number];
-  speed: readonly [number, number];
 }
 
 export const TRAFFIC_MODES: readonly TrafficMode[] = [
-  mode('low', [1.7, 2.7], [0.64, 0.92]),
-  mode('medium', [1.1, 1.9], [0.78, 1.1]),
-  mode('high', [0.7, 1.2], [0.98, 1.4]),
-  mode('extreme', [0.4, 0.8], [1.22, 1.75]),
-  mode('hardcore', [0.25, 0.55], [1.5, 2.15]),
+  mode('low', [1.7, 2.7]),
+  mode('medium', [1.1, 1.9]),
+  mode('high', [0.7, 1.2]),
+  mode('extreme', [0.4, 0.8]),
+  mode('hardcore', [0.25, 0.55]),
 ] as const;
 
 function mode(
   id: ChickenMode,
-  gap: readonly [number, number],
-  speed: readonly [number, number]
+  gap: readonly [number, number]
 ): TrafficMode {
   const difficulty = CHICKEN.modes[id].hazard;
-  return { id, label: `${Math.round(difficulty * 100)}%`, difficulty, gap, speed };
+  return { id, label: `${Math.round(difficulty * 100)}%`, difficulty, gap };
 }
 
 export const DEFAULT_MODE = TRAFFIC_MODES[1];
@@ -46,6 +44,10 @@ export const PIXEL_SIZE = 1;
 export const COLOR_LEVELS = 0;
 
 export const HOP_MS = 320;
+
+// Every car drives at this one speed, in road depths per second. It is fast
+// enough that a car out of the tunnel clears the landing spot within a hop.
+export const CAR_SPEED = 1.25;
 
 export const LAYOUT = {
   chickenY: 0.6,

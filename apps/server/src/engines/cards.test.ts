@@ -73,13 +73,13 @@ function baccaratOdds() {
 }
 
 describe('card games — paytables hold the configured edge', () => {
-  it('baccarat: player and banker each win about 23% of hands', () => {
+  it('baccarat: player and banker each win about 18% of hands', () => {
     const odds = baccaratOdds();
     const target = 1 - HOUSE_EDGE.BACCARAT;
-    expect(odds.PLAYER).toBeGreaterThan(0.2);
-    expect(odds.PLAYER).toBeLessThan(0.25);
-    expect(odds.BANKER).toBeGreaterThan(0.2);
-    expect(odds.BANKER).toBeLessThan(0.25);
+    expect(odds.PLAYER).toBeGreaterThan(0.15);
+    expect(odds.PLAYER).toBeLessThan(0.2);
+    expect(odds.BANKER).toBeGreaterThan(0.15);
+    expect(odds.BANKER).toBeLessThan(0.2);
     expect(Math.abs(odds.PLAYER * BACCARAT_PAYS.PLAYER - target)).toBeLessThan(0.005);
     expect(Math.abs(odds.BANKER * BACCARAT_PAYS.BANKER - target)).toBeLessThan(0.005);
     expect(Math.abs(odds.TIE * BACCARAT_PAYS.TIE - target)).toBeLessThan(0.005);
@@ -101,12 +101,12 @@ describe('card games — paytables hold the configured edge', () => {
     }
   });
 
-  it('dragon tiger: the higher card must win by five ranks', () => {
+  it('dragon tiger: the higher card must win by six ranks', () => {
     let dragon = 0;
-    for (let a = 1; a <= 13; a++) for (let b = 1; b <= 13; b++) if (a - b > 4) dragon += 1;
-    expect(dragon).toBe(36);
+    for (let a = 1; a <= 13; a++) for (let b = 1; b <= 13; b++) if (a - b > 5) dragon += 1;
+    expect(dragon).toBe(28);
     const target = 1 - HOUSE_EDGE.DRAGON_TIGER;
-    expect(Math.abs((36 / 169) * DRAGON_TIGER_PAYS.DRAGON - target)).toBeLessThan(0.005);
+    expect(Math.abs((28 / 169) * DRAGON_TIGER_PAYS.DRAGON - target)).toBeLessThan(0.005);
     expect(Math.abs((13 / 169) * DRAGON_TIGER_PAYS.TIE - target)).toBeLessThan(0.005);
   });
 
@@ -117,14 +117,14 @@ describe('card games — paytables hold the configured edge', () => {
       for (let card = 0; card < 52; card++) if (cardFlipWins(bet, card)) wins += 1;
       return wins / 52;
     };
-    expect(rate({ kind: 'COLOR', value: 'RED' })).toBeCloseTo(12 / 52, 6);
+    expect(rate({ kind: 'COLOR', value: 'RED' })).toBeCloseTo(8 / 52, 6);
     expect(rate({ kind: 'COLOR', value: 'RED' }) * CARD_FLIP_PAYS.COLOR).toBeCloseTo(flip, 2);
     expect(rate({ kind: 'SUIT', value: 'S' }) * CARD_FLIP_PAYS.SUIT).toBeCloseTo(flip, 2);
-    expect(rate({ kind: 'RANK', value: 7 }) * CARD_FLIP_PAYS.RANK).toBeCloseTo(flip, 2);
-    expect(rate({ kind: 'CARD', value: 20 }) * CARD_FLIP_PAYS.CARD).toBeCloseTo(flip, 2);
+    expect(rate({ kind: 'RANK', value: 3 }) * CARD_FLIP_PAYS.RANK).toBeCloseTo(flip, 2);
+    expect(rate({ kind: 'CARD', value: 12 }) * CARD_FLIP_PAYS.CARD).toBeCloseTo(flip, 2);
   });
 
-  it('andar bahar: a match in the first ten cards goes to the house', () => {
+  it('andar bahar: a match in the first fourteen cards goes to the house', () => {
     const q = 12 / 13;
     let pAndar = 0;
     let pBahar = 0;
@@ -167,8 +167,8 @@ describe('card games — paytables hold the configured edge', () => {
       TRIPS: 52,
       STRAIGHT: 720,
       FLUSH: 1096,
-      PAIR: 2592,
-      HIGH: 17592,
+      PAIR: 1440,
+      HIGH: 18744,
     });
     let ev = 0;
     for (const hand of Object.keys(tally) as PokerHand[]) ev += tally[hand] * PAIR_PLUS_PAYS[hand];

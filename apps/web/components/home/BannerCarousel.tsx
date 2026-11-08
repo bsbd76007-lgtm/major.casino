@@ -11,7 +11,7 @@ import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const STYLE_ID = 'mj-banner-carousel-styles';
 const CSS = `
-.bnr { position: relative; margin: 0 0 24px; }
+.bnr { position: relative; margin: 24px 0; }
 .bnr__track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px;
   overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
   scrollbar-width: none; border-radius: var(--mj-r-lg); }
@@ -60,7 +60,7 @@ const CSS = `
 @media (hover: none) { .bnr__arrow { display: none; } }
 
 @media (max-width: 640px) {
-  .bnr { margin-bottom: 20px; }
+  .bnr { margin: 20px 0; }
   .bnr__slide { aspect-ratio: 16 / 8; min-height: 150px; }
   .bnr__title { font-size: 17px; }
   .bnr__text { font-size: 12.5px; }

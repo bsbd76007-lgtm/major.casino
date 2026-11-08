@@ -9,6 +9,7 @@ import { RoundResult } from '@/components/games/RoundResult';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
+import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
 import { EDGE } from '@/lib/verify';
 
 const MIN_TARGET = 1.01;
@@ -150,7 +151,7 @@ export default function LimboPage() {
               spellCheck={false}
               value={targetInput}
               disabled={busy}
-              onChange={(event) => setTargetInput(event.target.value.replace(/[^\d.]/g, ''))}
+              onChange={(event) => setTargetInput(sanitizeDecimalInput(event.target.value, STAKE_DECIMALS))}
               onBlur={() => setTargetInput(target.toFixed(2))}
             />
           </div>

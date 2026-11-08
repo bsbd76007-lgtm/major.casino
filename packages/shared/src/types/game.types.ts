@@ -14,7 +14,9 @@ export type GameType =
   | 'DRAGON_TIGER'
   | 'ANDAR_BAHAR'
   | 'THREE_CARD_POKER'
-  | 'CARD_FLIP';
+  | 'CARD_FLIP'
+  | 'BLACKJACK'
+  | 'HIGHWAY';
 
 export type UserRole = 'USER' | 'ADMIN';
 

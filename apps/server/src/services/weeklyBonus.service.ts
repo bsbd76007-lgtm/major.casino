@@ -137,3 +137,14 @@ export function startWeeklyBonus(
   const timer = setInterval(() => void tick(), CHECK_EVERY_MS);
   return () => clearInterval(timer);
 }
+
+// What the bonuses page shows: the amount and the next time it is paid.
+export function weeklyBonusInfo(now = new Date()) {
+  const next = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), WEEKLY_BONUS_HOUR_UTC)
+  );
+  let days = (WEEKLY_BONUS_DAY - now.getUTCDay() + 7) % 7;
+  if (days === 0 && now >= next) days = 7;
+  next.setUTCDate(next.getUTCDate() + days);
+  return { amount: new D(config.weeklyBonusAmount || '0').toFixed(2), nextAt: next.toISOString() };
+}

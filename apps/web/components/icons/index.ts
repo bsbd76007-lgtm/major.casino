@@ -15,8 +15,10 @@ import { AviaIcon } from '@/components/icons/AviaIcon';
 import {
   AndarBaharIcon,
   BaccaratIcon,
+  BlackjackIcon,
   CardFlipIcon,
   DragonTigerIcon,
+  HighwayIcon,
   ThreeCardIcon,
 } from '@/components/icons/CardIcons';
 export type { GameIconProps } from '@/components/icons/types';
@@ -34,8 +36,10 @@ export { AviaIcon } from '@/components/icons/AviaIcon';
 export {
   AndarBaharIcon,
   BaccaratIcon,
+  BlackjackIcon,
   CardFlipIcon,
   DragonTigerIcon,
+  HighwayIcon,
   ThreeCardIcon,
 } from '@/components/icons/CardIcons';
 
@@ -55,7 +59,9 @@ export type GameSlug =
   | 'dragon-tiger'
   | 'andar-bahar'
   | 'three-card-poker'
-  | 'card-flip';
+  | 'card-flip'
+  | 'blackjack'
+  | 'highway';
 
 export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   crash: CrashIcon,
@@ -74,4 +80,6 @@ export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   'andar-bahar': AndarBaharIcon,
   'three-card-poker': ThreeCardIcon,
   'card-flip': CardFlipIcon,
+  blackjack: BlackjackIcon,
+  highway: HighwayIcon,
 };

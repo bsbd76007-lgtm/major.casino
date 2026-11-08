@@ -15,18 +15,19 @@ export interface OperatorDetails {
   minimumAge: number;
 }
 
-const PLACEHOLDER = '[TO BE COMPLETED]';
-
+// Company details go here when they are ready. Left empty, the documents read
+// as Major Casino with contact through the support chat; filled in, the legal
+// name, registration and emails appear in them on their own.
 export const OPERATOR: OperatorDetails = {
-  legalName: PLACEHOLDER,
+  legalName: '',
   tradingName: 'Major Casino',
-  registrationNumber: PLACEHOLDER,
-  address: [PLACEHOLDER],
-  jurisdiction: PLACEHOLDER,
+  registrationNumber: '',
+  address: [],
+  jurisdiction: '',
   licenceAuthority: '',
   licenceNumber: '',
-  supportEmail: PLACEHOLDER,
-  privacyEmail: PLACEHOLDER,
+  supportEmail: '',
+  privacyEmail: '',
   dpoName: '',
   
   siteUrl: SITE_URL,
