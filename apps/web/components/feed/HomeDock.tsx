@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 
-import { TOURNAMENT_IDS, WEEKLY_RACE } from '@major/shared/tournament';
+import { TOURNAMENT_IDS } from '@major/shared/tournament';
 
 import LiveBetsFeed from '@/components/feed/LiveBetsFeed';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { TournamentPicture } from '@/components/tournaments/TournamentPicture';
-import { formatDecimalString } from '@/lib/decimal';
+import { TournamentPicture } from '@/components/freeMoney/TournamentPicture';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const STYLE_ID = 'mj-home-dock-styles';
@@ -33,14 +32,12 @@ export function HomeDock() {
         <h2 className="dock__title">{t('tournaments.title')}</h2>
         <div className="dock__trn">
           {TOURNAMENT_IDS.map((id) => (
-            <Link key={id} className="dock__trn-row" href={`/tournaments?t=${id}`}>
+            <Link key={id} className="dock__trn-row" href={`/free-money?t=${id}#tournaments`}>
               <TournamentPicture id={id} className="dock__trn-pic" />
               <span style={{ minWidth: 0 }}>
                 <b>{t(`tournaments.list.${id}.name`)}</b>
                 <small>
-                  {id === WEEKLY_RACE.id
-                    ? `${formatDecimalString(WEEKLY_RACE.prizePool, 0)} ${WEEKLY_RACE.currency}`
-                    : t(`tournaments.list.${id}.prize`)}
+                  {t(`tournaments.list.${id}.prize`)}
                 </small>
               </span>
             </Link>

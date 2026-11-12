@@ -2,17 +2,16 @@
 
 import Link from 'next/link';
 
-import { CrownIcon, GiftIcon, MessageIcon, ShieldCheckIcon, TrophyIcon, CoinsIcon, GridIcon, ZapIcon } from '@/components/icons/ui';
+import { CrownIcon, GiftIcon, ShieldCheckIcon, TrophyIcon, CoinsIcon, GridIcon, ZapIcon } from '@/components/icons/ui';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CATALOGUE } from '@/lib/gameCatalogue';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const LINKS = [
-  { key: 'tournaments', href: '/tournaments', Icon: TrophyIcon },
+  { key: 'tournaments', href: '/free-money#tournaments', Icon: TrophyIcon },
   { key: 'vip', href: '/vip', Icon: CrownIcon },
   { key: 'bonuses', href: '/bonuses', Icon: GiftIcon },
-  { key: 'messenger', href: '/about-messenger', Icon: MessageIcon },
 ] as const;
 
 const STYLE_ID = 'mj-home-hero-styles';
@@ -70,7 +69,7 @@ export function HomeHero() {
           <div className="hero__cta">
             {token ? (
               <>
-                <Link className="hero__btn" href="/tournaments">
+                <Link className="hero__btn" href="/free-money#tournaments">
                   {t('home.hero.tournaments')}
                 </Link>
                 <Link className="hero__btn hero__btn--ghost" href="/architecture">

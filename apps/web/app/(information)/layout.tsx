@@ -9,7 +9,6 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 
 const NAV = [
   { href: '/architecture', label: 'How it works' },
-  { href: '/about-messenger', label: 'Messenger' },
   { href: '/promotions', label: 'Promotions' },
   { href: '/partner-program', label: 'Partner program' },
   { href: '/rules', label: 'Rules' },

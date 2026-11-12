@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GIVEAWAY } from '@major/shared/constants';
 
+import { PrizeTournaments } from '@/components/freeMoney/PrizeTournaments';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { apiJson } from '@/lib/api';
@@ -289,6 +290,8 @@ export default function FreeMoneyPage() {
           </div>
         </div>
       </section>
+
+      <PrizeTournaments />
 
       <section className="fm__panel">
         <h2 className="fm__h2">{t('freeMoney.prizeTitle')}</h2>

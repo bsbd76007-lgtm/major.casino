@@ -16,7 +16,6 @@ export interface EngineResult {
 export type ClientActionType =
   | 'BET'
   | 'CASHOUT'
-  | 'COLLIDE'
   | 'SPIN'
   | 'REVEAL_TILE'
   | 'STEP'

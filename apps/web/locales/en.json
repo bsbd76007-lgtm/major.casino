@@ -21,10 +21,7 @@
     "expandMenu": "Expand menu",
     "collapseMenu": "Collapse menu",
     "bonuses": "Bonuses",
-    "freeMoney": "Free Money",
-    "usernames": "Usernames",
-    "tournaments": "Tournaments",
-    "messenger": "Messenger"
+    "freeMoney": "Free Money"
   },
   "header": {
     "provablyFair": "Provably Fair",
@@ -77,11 +74,6 @@
       "label": "Promotions",
       "prev": "Previous slide",
       "next": "Next slide",
-      "tournament": {
-        "title": "Tournament · 50 000 USDT",
-        "text": "Every bet climbs the leaderboard. The top 100 players share a 50,000 USDT prize pool.",
-        "cta": "Join the tournament"
-      },
       "vip": {
         "title": "VIP club",
         "text": "Higher tiers pay more rakeback, and every bet counts toward the next level.",
@@ -118,9 +110,7 @@
       "vipTitle": "VIP Club",
       "vipText": "Rakeback of up to 7%",
       "bonusesTitle": "Bonuses",
-      "bonusesText": "Deposit bonuses and weekly offers",
-      "messengerTitle": "Messenger",
-      "messengerText": "End-to-end encrypted chats"
+      "bonusesText": "Deposit bonuses and weekly offers"
     },
     "facts": {
       "fairTitle": "Provably fair",
@@ -200,20 +190,10 @@
       "name": "Avia Masters",
       "blurb": "Fly the deck run, grab multipliers, land before you ditch."
     },
-    "baccarat": {
-      "name": "Baccarat",
-      "blurb": "Bet on Player, Banker or Tie. The hand closest to nine wins.",
-      "subtitle": "Player 4.86× · Banker 5.15× · Tie 9.22×"
-    },
     "dragon-tiger": {
       "name": "Dragon Tiger",
       "blurb": "One card each. Higher card takes it.",
       "subtitle": "Dragon or Tiger 5.31× · Tie 11.44×"
-    },
-    "andar-bahar": {
-      "name": "Andar Bahar",
-      "blurb": "Which side gets the match first?",
-      "subtitle": "Andar 5.18× · Bahar 5.62×"
     },
     "three-card-poker": {
       "name": "Three Card Poker",
@@ -229,11 +209,6 @@
       "name": "Blackjack",
       "blurb": "Hit, stand or double against the dealer.",
       "subtitle": "Win 2.25× · Blackjack 2.5×"
-    },
-    "highway": {
-      "name": "Highway",
-      "blurb": "Six lanes, rising multiplier. Cash out before the end of the road.",
-      "subtitle": "Cash out any time"
     }
   },
   "footer": {
@@ -1107,73 +1082,13 @@
     "effects": "Sound effects",
     "music": "Background music"
   },
-  "usernames": {
-    "title": "Take your @name before the messenger opens",
-    "lede": "Major is building its own messenger for players, with chats, game rooms and tips sent straight from your balance. Every account will be found by its @username, and each name can only belong to one account.",
-    "scarcity": "Short names run out first. There are only 456,976 four-letter combinations, and the good ones are a small part of them.",
-    "searchLabel": "Find a username",
-    "placeholder": "yourname",
-    "available": "@{name} is free",
-    "taken": "@{name} is already taken",
-    "buy": "Buy for ${price}",
-    "buying": "Buying…",
-    "bought": "@{name} is yours",
-    "signIn": "Sign in to buy",
-    "deposit": "Top up balance",
-    "noFunds": "Not enough balance for this name",
-    "problem_too_short": "At least 4 characters",
-    "problem_too_long": "At most 32 characters",
-    "problem_bad_start": "Must start with a letter",
-    "problem_bad_end": "Can’t end with an underscore",
-    "problem_bad_chars": "Only a–z, 0–9 and _",
-    "problem_double_underscore": "No double underscores",
-    "problem_reserved": "This name is reserved",
-    "pricesTitle": "Prices",
-    "priceShort": "4 characters",
-    "priceShortNote": "The rarest names",
-    "priceStandard": "5 characters and more",
-    "priceStandardNote": "Any length up to 32",
-    "oneTime": "one payment, yours to keep",
-    "rulesTitle": "Same rules as Telegram",
-    "rule1": "Latin letters, digits and underscores",
-    "rule2": "Starts with a letter, doesn’t end with _",
-    "rule3": "From 4 to 32 characters",
-    "rule4": "Not case-sensitive: @Alex and @alex are the same name",
-    "teaserTitle": "What the messenger will look like",
-    "teaserLede": "A first look at what is being built. Your name is your address in it.",
-    "feature1Title": "Chats and channels",
-    "feature1Body": "Private chats with players and channels for the games you play.",
-    "feature2Title": "Tips in a message",
-    "feature2Body": "Send money from your balance right inside a chat.",
-    "feature3Title": "Win cards",
-    "feature3Body": "Share a big win as a card your friends can open.",
-    "feature4Title": "A short name stands out",
-    "feature4Body": "A four-letter @name is the first thing people notice.",
-    "chatOnline": "online",
-    "chatMsg1": "saw your crash run, 38× is insane",
-    "chatMsg2": "haha just luck. tournament tonight?",
-    "chatMsg3": "in. sending you the entry",
-    "chatTip": "Tip · 25.00 USD",
-    "chatInput": "Message",
-    "mineTitle": "Your usernames",
-    "mineEmpty": "You haven’t bought a name yet.",
-    "boughtFor": "bought for ${price}",
-    "note": "A username is a reservation of a name in the Major messenger. It is not a financial product, and nothing here promises that its value will grow.",
-    "kicker": "Major Messenger · usernames",
-    "chatWin": "Big win · Crash · 38.40×"
-  },
   "cards": {
     "deal": "Deal",
     "dealing": "Dealing…",
     "yourBet": "Your bet",
-    "player": "Player",
-    "banker": "Banker",
     "tie": "Tie",
     "dragon": "Dragon",
     "tiger": "Tiger",
-    "andar": "Andar",
-    "bahar": "Bahar",
-    "joker": "Joker",
     "cardsDealt": "{count} cards dealt",
     "paytable": "Pair Plus paytable",
     "hand_STRAIGHT_FLUSH": "Straight flush",
@@ -1197,9 +1112,7 @@
     "shoeNote": "Dealt from a continuous shoe: every card is drawn fresh from a full deck.",
     "house": "House",
     "houseWins": "House takes it",
-    "ruleBaccarat": "House rule: a hand won by 4 points or fewer goes to the house, and a tie beats Player and Banker bets.",
     "ruleDragonTiger": "House rule: the higher card must win by 6 ranks or more. If the gap is smaller, the house wins.",
-    "ruleAndarBahar": "House rule: a match within the first 14 cards dealt goes to the house.",
     "ruleCardFlip": "House rule: 6 through K and A are house cards. When one turns up, every bet loses.",
     "rulePoker": "A pair pays from tens up; a lower pair counts as a high card.",
     "hit": "Hit",
@@ -1216,10 +1129,8 @@
     "rtpLabel": "RTP about {rtp}%"
   },
   "tournaments": {
-    "title": "Tournaments",
-    "lede": "Weekly cash races and prize tournaments. No sign-up: any settled bet in any game counts.",
-    "raceName": "Weekly Race",
-    "pool": "Prize pool",
+    "title": "Prize tournaments",
+    "lede": "Win a car, a MacBook or an iPhone. No sign-up: any settled bet in any game counts.",
     "endsIn": "Ends in",
     "play": "Play now",
     "days": "d",
@@ -1233,16 +1144,12 @@
     "player": "Player",
     "points": "Points",
     "you": "you",
-    "boardEmpty": "No bets this week yet. The first one takes the lead.",
+    "boardEmpty": "No bets in this period yet. The first one takes the lead.",
     "yourPlace": "Your place: {place} · {points} points",
-    "yourPoints": "You have {points} points this week and are not in the top 100 yet.",
+    "yourPoints": "You have {points} points in this period and are not in the top 100 yet.",
     "howTitle": "How it works",
-    "how1": "Every settled bet scores its stake in USD as points: $1 wagered is 1 point.",
-    "how2": "All games count, wins and losses alike.",
-    "how3": "The week runs Monday 00:00 to Sunday 23:59 UTC; the board resets every Monday.",
-    "how4": "The top 100 at the close share the pool as shown above.",
     "rulesTitle": "Rules",
-    "rule1": "Prizes are paid after the week closes and the results are checked.",
+    "rule1": "Prizes are awarded after the period closes and the results are checked.",
     "rule2": "Bets placed with self-referred or duplicate accounts are excluded.",
     "rule3": "Major may void points from play that breaks the house rules.",
     "mainPrize": "Main prize",
@@ -1252,10 +1159,6 @@
     "prizeHow4": "The top {winners} at the close win, provided they have scored at least {min} points.",
     "prizeRule": "The prize is delivered by arrangement with the winner. If delivery to the winner’s country is not possible, its value is paid in USDT.",
     "list": {
-      "weekly-race": {
-        "name": "Weekly Race",
-        "lede": "The top 100 players of the week share the prize pool."
-      },
       "car": {
         "name": "Car Tournament",
         "prize": "Sports car",
@@ -1282,17 +1185,9 @@
     "avia1": "Your flight's result is fixed by a provably fair generator at take-off.",
     "avia2": "Tap during the flight to tilt the plane. That only changes the picture: it does not change the result or what you collect.",
     "avia3": "Long-run return: 88%.",
-    "highway1": "The furthest your run can go is fixed by a provably fair generator before the car moves.",
-    "highway2": "Steer around the traffic and the rockets aimed at you. Hit either one and the run ends and the bet is lost.",
-    "highway3": "The multiplier grows with distance. Cash out any time before the end. Long-run return without a collision: 90%, the same at every cash-out point.",
     "blackjack1": "The deck is shuffled by a provably fair generator when you bet. Your decisions choose how many cards are taken from it.",
     "blackjack2": "Dealer stands on all 17s. The dealer wins all ties, and a dealer total of exactly 22 also beats you. Blackjack pays 2.5×, a win pays 2.25×, double on your first two cards. No split or insurance.",
     "blackjack3": "Long-run return with good play: about 88%."
-  },
-  "highway": {
-    "left": "Left",
-    "right": "Right",
-    "note": "Hit a car or a rocket and the bet is lost. Steer with the arrow keys, the buttons or a swipe."
   },
   "missions": {
     "title": "Daily missions",
@@ -1300,54 +1195,5 @@
     "rounds": "Play {target} rounds",
     "games": "Play {target} different games",
     "wager": "Wager ${target}"
-  },
-  "messenger": {
-    "title": "Messenger",
-    "yourAddress": "Your address",
-    "newChat": "Username or address",
-    "empty": "No chats yet. Share your address or enter someone's.",
-    "placeholder": "Message",
-    "send": "Send",
-    "ttl": "Disappears",
-    "ttlOff": "Never",
-    "ttl60": "1 minute",
-    "ttl3600": "1 hour",
-    "ttl86400": "1 day",
-    "ttl604800": "1 week",
-    "safety": "Safety number",
-    "safetyHint": "Compare it with the other person outside this app. If it matches, nobody swapped keys.",
-    "unreadable": "Can't be read on this device",
-    "notFound": "No one with that address has turned on the messenger yet.",
-    "keyChanged": "Their key changed. Check the safety number and send again.",
-    "failed": "Could not send.",
-    "notSupported": "This browser can't run the encryption the messenger needs.",
-    "expires": "disappears {when}",
-    "about": "How it works",
-    "landing": {
-      "title": "A private messenger, open to everyone",
-      "lede": "Personal chats you can encrypt, read and delete without handing the server your words. You only need an email or Telegram account to sign up, never a phone number.",
-      "h1": "What it does today",
-      "f1": "End-to-end encryption",
-      "f1b": "Each message is encrypted in your browser and decrypted in the other person's. The server stores only ciphertext and can't read it.",
-      "f2": "No phone number",
-      "f2b": "Sign up with an email or a Telegram login. Your address is a generated handle, or an @username if you have one.",
-      "f3": "Disappearing messages",
-      "f3b": "Choose 1 minute, 1 hour, 1 day or 1 week. When the time is up the message is deleted from the server.",
-      "f4": "Safety numbers",
-      "f4b": "Compare a short number with the other person to confirm that nobody swapped your keys.",
-      "h2": "Compared with Telegram",
-      "c1": "Telegram's regular chats are cloud chats: encrypted in transit but readable by Telegram's servers. End-to-end encryption there is only in Secret Chats, which you start separately. Here every personal chat is end-to-end encrypted.",
-      "c2": "Telegram requires a phone number to register. Here none is asked for.",
-      "h3": "What it doesn't do yet",
-      "l1": "Your key lives on one device. A new browser or cleared site data means a new key, and older messages can't be read there.",
-      "l2": "The server still knows who messaged whom and when, and it knows your account. Only the content is hidden.",
-      "l3": "No calls, group chats or attachments yet.",
-      "l4": "The encryption code hasn't had an independent audit.",
-      "cta": "Open the messenger"
-    },
-    "secure": "End-to-end encrypted",
-    "pickTitle": "Start a conversation",
-    "pickText": "Enter a handle or @username on the left. Messages are encrypted in your browser before they are sent.",
-    "loadFailed": "Could not load your chats. Check your connection and try again."
   }
 }

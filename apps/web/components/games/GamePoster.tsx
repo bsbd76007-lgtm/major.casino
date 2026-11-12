@@ -680,27 +680,6 @@ function PosterCard({
   );
 }
 
-export function BaccaratPoster({ name }: PosterProps) {
-  return (
-    <Ground
-      fill="#0b5a3f"
-      plate="#04291c"
-      name={name}
-      backdrop={
-        <g fill="none" stroke="#e8b34a" strokeWidth="4">
-          <ellipse cx="200" cy="230" rx="240" ry="176" strokeOpacity="0.7" />
-          <ellipse cx="200" cy="230" rx="192" ry="134" strokeOpacity="0.4" />
-        </g>
-      }
-    >
-      <PosterCard x={136} y={226} rotate={-13} scale={1.28} rank="9" suit="D" />
-      <PosterCard x={254} y={214} rotate={10} scale={1.28} rank="K" suit="S" />
-      <ChipStack x={74} y={388} count={4} fill="#d81b3c" alt="#a4122c" />
-      <ChipStack x={336} y={392} count={6} fill="#1f57d6" alt="#143fa3" />
-    </Ground>
-  );
-}
-
 export function DragonTigerPoster({ name }: PosterProps) {
   const scales: [number, number][] = [];
   for (let row = 0; row < 8; row++) {
@@ -746,28 +725,6 @@ export function DragonTigerPoster({ name }: PosterProps) {
           VS
         </text>
       </g>
-    </Ground>
-  );
-}
-
-export function AndarBaharPoster({ name }: PosterProps) {
-  return (
-    <Ground
-      fill="#4a1d7d"
-      plate="#230b42"
-      name={name}
-      backdrop={
-        <g transform="translate(200 218)">
-          {Array.from({ length: 16 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 22.5})`} d="M0 -220 C 44 -170 44 -120 0 -80 C -44 -120 -44 -170 0 -220 Z" fill="#6a2eb0" />
-          ))}
-          <circle r="108" fill="none" stroke="#e8b34a" strokeWidth="6" />
-        </g>
-      }
-    >
-      <PosterCard x={92} y={268} rotate={-16} scale={1.05} back />
-      <PosterCard x={308} y={268} rotate={16} scale={1.05} back />
-      <PosterCard x={200} y={224} scale={1.42} rank="A" suit="S" />
     </Ground>
   );
 }
@@ -833,69 +790,6 @@ export function BlackjackPoster({ name }: PosterProps) {
   );
 }
 
-function Palm({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} fill="#120828">
-      <path d="M-5 0 C -2 -60 6 -110 22 -152 L30 -148 C 18 -106 12 -60 8 0 Z" />
-      <path d="M26 -150 C 0 -180 -40 -176 -62 -146 C -36 -160 -6 -160 26 -150 Z" />
-      <path d="M26 -150 C 4 -148 -22 -128 -30 -96 C -12 -122 6 -138 26 -150 Z" />
-      <path d="M26 -150 C 44 -186 84 -188 108 -158 C 80 -170 54 -168 26 -150 Z" />
-      <path d="M26 -150 C 54 -146 80 -126 86 -94 C 70 -120 50 -138 26 -150 Z" />
-      <path d="M26 -150 C 20 -180 28 -200 48 -212 C 42 -192 38 -172 26 -150 Z" />
-    </g>
-  );
-}
-
-export function HighwayPoster({ name }: PosterProps) {
-  return (
-    <Ground
-      fill="#120a3a"
-      plate="#0a0522"
-      name={name}
-      backdrop={
-        <>
-          <rect y="70" width="400" height="60" fill="#2a1460" />
-          <rect y="130" width="400" height="50" fill="#54206f" />
-          <rect y="180" width="400" height="50" fill="#a13a72" />
-          <circle cx="200" cy="160" r="104" fill="#ffb347" />
-          <g fill="#a13a72">
-            <rect x="90" y="176" width="220" height="7" />
-            <rect x="90" y="196" width="220" height="10" />
-            <rect x="90" y="218" width="220" height="12" />
-          </g>
-          <rect y="228" width="400" height="210" fill="#1c1040" />
-          <path d="M178 228 H222 L400 436 H0 Z" fill="#2d2850" />
-          <path d="M178 228 H184 L24 436 H0 Z M222 228 H216 L376 436 H400 Z" fill="#ffcf5c" />
-          <g fill="#f3f4f8">
-            <path d="M198 240 H202 L203 262 H197 Z" />
-            <path d="M196 282 H204 L206 322 H194 Z" />
-            <path d="M193 362 H207 L211 436 H189 Z" />
-          </g>
-          <Palm x={54} y={286} />
-          <Palm x={346} y={286} flip />
-        </>
-      }
-    >
-      <g transform="translate(200 346)">
-        <ellipse cy="62" rx="142" ry="16" fill="#000000" fillOpacity="0.45" />
-        <rect x="-128" y="20" width="46" height="48" rx="10" fill="#0a0a14" />
-        <rect x="82" y="20" width="46" height="48" rx="10" fill="#0a0a14" />
-        <path d="M-92 -22 L-62 -86 H62 L92 -22 Z" fill="#a4122c" />
-        <path d="M-78 -24 L-54 -76 H54 L78 -24 Z" fill="#17244d" />
-        <path d="M-78 -24 L-54 -76 H-16 L-54 -24 Z" fill="#2c4178" />
-        <path d="M-136 -6 C -130 -24 -112 -28 -92 -28 H92 C 112 -28 130 -24 136 -6 L142 38 C 142 50 134 54 124 54 H-124 C -134 54 -142 50 -142 38 Z" fill="#e01e37" />
-        <path d="M-142 24 H142 L142 38 C 142 50 134 54 124 54 H-124 C -134 54 -142 50 -142 38 Z" fill="#a4122c" />
-        <rect x="-126" y="-12" width="76" height="20" rx="6" fill="#ffe9a8" />
-        <rect x="50" y="-12" width="76" height="20" rx="6" fill="#ffe9a8" />
-        <rect x="-118" y="-7" width="60" height="10" rx="3" fill="#ff3b4f" />
-        <rect x="58" y="-7" width="60" height="10" rx="3" fill="#ff3b4f" />
-        <rect x="-36" y="-8" width="72" height="26" rx="4" fill="#f4f6fb" />
-        <Mark x={0} y={5} size={24} fill="#14161f" />
-      </g>
-    </Ground>
-  );
-}
-
 export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element> = {
   crash: CrashPoster,
   mines: MinesPoster,
@@ -908,11 +802,8 @@ export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element>
   chicken: ChickenPoster,
   slots: SlotsPoster,
   'avia-masters': AviaPoster,
-  baccarat: BaccaratPoster,
   'dragon-tiger': DragonTigerPoster,
-  'andar-bahar': AndarBaharPoster,
   'three-card-poker': ThreeCardPoster,
   'card-flip': CardFlipPoster,
   blackjack: BlackjackPoster,
-  highway: HighwayPoster,
 };

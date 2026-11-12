@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { TetherMark } from '@/components/icons/TetherMark';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { BANNERS, BANNER_INTERVAL_MS, type Banner } from '@/lib/banners';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -26,7 +25,6 @@ const CSS = `
 .bnr__mark { position: absolute; right: -12px; bottom: -28px; font-family: var(--mj-display);
   font-size: 168px; font-weight: 800; line-height: 1; letter-spacing: -.04em;
   color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.22); white-space: nowrap; }
-.bnr__usdt { flex: none; }
 .bnr__tag { position: absolute; top: 16px; right: 16px; padding: 4px 8px; font-size: 11px;
   font-weight: 800;color: var(--bnr-tone);
   background: #fff; border-radius: 2px; }
@@ -103,7 +101,6 @@ function Slide({ banner, index }: { banner: Banner; index: number }) {
       )}
       <span className="bnr__plate">
         <span className="bnr__title">
-          {banner.id === 'tournament' && <TetherMark size={22} className="bnr__usdt" />}
           {t(banner.titleKey)}
         </span>
         <span className="bnr__text">{t(banner.textKey)}</span>

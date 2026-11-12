@@ -7,7 +7,6 @@ import { useStoredToken } from '@/hooks/useStoredToken';
 export type ClientActionType =
   | 'BET'
   | 'CASHOUT'
-  | 'COLLIDE'
   | 'SPIN'
   | 'REVEAL_TILE'
   | 'STEP'

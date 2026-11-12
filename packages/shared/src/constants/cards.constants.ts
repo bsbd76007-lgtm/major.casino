@@ -5,7 +5,7 @@
 // provably fair float in [0, 1) for that cursor, so the server engine and a
 // browser verifier deal the same cards from the same seed.
 //
-// Baccarat, Dragon Tiger, Andar Bahar and Card Flip deal from an endless
+// Dragon Tiger and Card Flip deal from an endless
 // shoe (every card drawn independently, as from a continuous shuffler);
 // Three Card Poker deals three distinct cards from one shuffled deck.
 // Every payout below is priced off those exact odds, not chosen by feel.
@@ -37,76 +37,6 @@ export function shoeCard(draw: CardDraw, cursor: number): number {
   return Math.min(51, Math.floor(draw(cursor) * 52));
 }
 
-// --- Baccarat --------------------------------------------------------------
-
-export type BaccaratBet = 'PLAYER' | 'BANKER' | 'TIE';
-export type BaccaratOutcome = BaccaratBet | 'HOUSE';
-
-// House rule: a hand won by four points or fewer goes to the house, and a
-// tie beats Player and Banker bets. Exact odds for an endless shoe: player
-// 0.180733, banker 0.170763, tie 0.095426.
-export const BACCARAT_HOUSE_MARGIN = 4;
-export const BACCARAT_PAYS: Record<BaccaratBet, number> = {
-  PLAYER: 4.86,
-  BANKER: 5.15,
-  TIE: 9.22,
-};
-
-function baccaratValue(card: number): number {
-  const rank = cardRank(card);
-  return rank >= 10 ? 0 : rank;
-}
-
-export interface BaccaratHand {
-  player: number[];
-  banker: number[];
-  playerTotal: number;
-  bankerTotal: number;
-  winner: BaccaratOutcome;
-}
-
-export function dealBaccarat(draw: CardDraw): BaccaratHand {
-  let cursor = 0;
-  const next = () => shoeCard(draw, cursor++);
-  const player = [next()];
-  const banker = [next()];
-  player.push(next());
-  banker.push(next());
-  const total = (cards: number[]) => cards.reduce((sum, c) => sum + baccaratValue(c), 0) % 10;
-
-  let pt = total(player);
-  let bt = total(banker);
-  if (pt < 8 && bt < 8) {
-    let third: number | null = null;
-    if (pt <= 5) {
-      const card = next();
-      player.push(card);
-      third = baccaratValue(card);
-      pt = total(player);
-    }
-    const bankerDraws =
-      third === null
-        ? bt <= 5
-        : bt <= 2 ||
-          (bt === 3 && third !== 8) ||
-          (bt === 4 && third >= 2 && third <= 7) ||
-          (bt === 5 && third >= 4 && third <= 7) ||
-          (bt === 6 && (third === 6 || third === 7));
-    if (bankerDraws) {
-      banker.push(next());
-      bt = total(banker);
-    }
-  }
-  const margin = Math.abs(pt - bt);
-  const winner: BaccaratOutcome =
-    margin === 0 ? 'TIE' : margin <= BACCARAT_HOUSE_MARGIN ? 'HOUSE' : pt > bt ? 'PLAYER' : 'BANKER';
-  return { player, banker, playerTotal: pt, bankerTotal: bt, winner };
-}
-
-export function baccaratMultiplier(bet: BaccaratBet, winner: BaccaratOutcome): number {
-  return bet === winner ? BACCARAT_PAYS[bet] : 0;
-}
-
 // --- Dragon Tiger -----------------------------------------------------------
 
 export type DragonTigerBet = 'DRAGON' | 'TIGER' | 'TIE';
@@ -131,42 +61,6 @@ export function dealDragonTiger(draw: CardDraw) {
   const winner: DragonTigerOutcome =
     gap === 0 ? 'TIE' : gap <= DRAGON_TIGER_HOUSE_MARGIN ? 'HOUSE' : d > t ? 'DRAGON' : 'TIGER';
   return { dragon, tiger, winner };
-}
-
-// --- Andar Bahar -----------------------------------------------------------
-
-export type AndarBaharBet = 'ANDAR' | 'BAHAR';
-export type AndarBaharOutcome = AndarBaharBet | 'HOUSE';
-
-// A joker card is turned, then cards go Andar, Bahar, Andar… until one
-// matches its rank. House rule: a match within the first fourteen cards dealt
-// goes to the house. Andar then wins 0.169564 of the time, Bahar 0.156521.
-export const ANDAR_BAHAR_HOUSE_CARDS = 14;
-export const ANDAR_BAHAR_PAYS: Record<AndarBaharBet, number> = {
-  ANDAR: 5.18,
-  BAHAR: 5.62,
-};
-
-// A match comes within a few dozen cards; the cap only bounds the loop
-// (the chance of reaching it is below 1e-13).
-export const ANDAR_BAHAR_MAX_CARDS = 400;
-
-export function dealAndarBahar(draw: CardDraw) {
-  const joker = shoeCard(draw, 0);
-  const rank = cardRank(joker);
-  const andar: number[] = [];
-  const bahar: number[] = [];
-  let winner: AndarBaharOutcome = 'BAHAR';
-  for (let i = 0; i < ANDAR_BAHAR_MAX_CARDS; i += 1) {
-    const card = shoeCard(draw, i + 1);
-    const side: AndarBaharBet = i % 2 === 0 ? 'ANDAR' : 'BAHAR';
-    (side === 'ANDAR' ? andar : bahar).push(card);
-    if (cardRank(card) === rank) {
-      winner = i < ANDAR_BAHAR_HOUSE_CARDS ? 'HOUSE' : side;
-      break;
-    }
-  }
-  return { joker, andar, bahar, winner };
 }
 
 // --- Three Card Poker (Pair Plus) ------------------------------------------

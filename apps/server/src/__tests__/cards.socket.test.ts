@@ -22,9 +22,7 @@ const isResult = (game: string) => (f: Frame) => f.type === 'GAME_RESULT' && f.d
 const isError = (f: Frame) => f.type === 'ERROR';
 
 const ROUNDS: Array<[string, Record<string, unknown>]> = [
-  ['BACCARAT', { bet: 'BANKER' }],
   ['DRAGON_TIGER', { bet: 'DRAGON' }],
-  ['ANDAR_BAHAR', { bet: 'ANDAR' }],
   ['THREE_CARD_POKER', {}],
   ['CARD_FLIP', { bet: { kind: 'COLOR', value: 'RED' } }],
 ];
@@ -48,7 +46,7 @@ describe('card games over the socket', () => {
 
   it('refuses a malformed bet without taking the stake', async () => {
     const userId = await seedPlayer('100');
-    const p = await connect(port, userId, 'BACCARAT');
+    const p = await connect(port, userId, 'DRAGON_TIGER');
     p.send('BET', { amount: '10.00', currency: 'USD', params: { bet: 'EVERYTHING' } });
     const error = await p.next(isError);
     expect(error.data.code).toBe('BAD_PARAMS');

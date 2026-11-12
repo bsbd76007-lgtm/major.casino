@@ -11,9 +11,8 @@ import * as chicken from './chicken.engine';
 import * as avia from './avia.engine';
 import * as cards from './cards.engine';
 import * as blackjack from './blackjack.engine';
-import * as highway from './highway.engine';
 
-export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards, blackjack, highway };
+export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards, blackjack };
 
 import type { EngineResult, SeedContext } from '../types/engine.types';
 
@@ -32,12 +31,8 @@ export const INSTANT_ENGINES = {
     keno.play(p as unknown as keno.KenoParams, s),
   SLOTS: (p: Record<string, unknown>, s: SeedContext): EngineResult => slots.spin(p, s),
   AVIA: (p: Record<string, unknown>, s: SeedContext): EngineResult => avia.play(p, s),
-  BACCARAT: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
-    cards.playBaccarat(p as unknown as Parameters<typeof cards.playBaccarat>[0], s),
   DRAGON_TIGER: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
     cards.playDragonTiger(p as unknown as Parameters<typeof cards.playDragonTiger>[0], s),
-  ANDAR_BAHAR: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
-    cards.playAndarBahar(p as unknown as Parameters<typeof cards.playAndarBahar>[0], s),
   THREE_CARD_POKER: (p: Record<string, unknown>, s: SeedContext): EngineResult => cards.playThreeCard(p, s),
   CARD_FLIP: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
     cards.playCardFlip(p as unknown as Parameters<typeof cards.playCardFlip>[0], s),

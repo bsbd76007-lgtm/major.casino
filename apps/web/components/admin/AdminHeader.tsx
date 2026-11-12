@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { ADMIN_NAV_OPEN_EVENT } from '@/components/admin/AdminSidebar';
 import { adminJson } from '@/lib/adminClient';
 
 const THEME_KEY = 'major.admin.theme';
@@ -131,6 +132,16 @@ export function AdminHeader({
 
   return (
     <header className="adm-head">
+      {/* Phones and tablets only (see admin.css): opens the sidebar drawer. */}
+      <button
+        type="button"
+        className="adm-head__menu"
+        aria-label="Open menu"
+        aria-controls="adm-side"
+        onClick={() => window.dispatchEvent(new CustomEvent(ADMIN_NAV_OPEN_EVENT))}
+      >
+        ☰
+      </button>
       <form className="adm-head__search" onSubmit={submit} role="search">
         <span className="adm-head__search-icon" aria-hidden="true">
           ⌕

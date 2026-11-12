@@ -10,6 +10,12 @@ import { writeStoredToken } from '@/lib/token';
 
 const COLLAPSE_KEY = 'major.admin.sidebarCollapsed';
 
+/** Fired by the header's menu button to open the sidebar as a drawer. */
+export const ADMIN_NAV_OPEN_EVENT = 'admin:nav-open';
+
+// Matches the breakpoint in admin.css where the sidebar becomes a drawer.
+const NARROW_QUERY = '(max-width: 820px)';
+
 export interface AdminNavItem {
   href: string;
   label: string;
@@ -87,7 +93,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         href: '/admin/draws',
         label: 'Draws',
-        icon: '✦',
+        icon: '◇',
         hint: 'Hold a draw, publish winners',
       },
       {
@@ -119,8 +125,40 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 
 export function AdminSidebar({ adminId }: { adminId?: string | null }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedPref, setCollapsed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // In the mobile drawer there is room for labels, so the desktop
+  // "collapsed" preference does not apply there.
+  const collapsed = collapsedPref && !narrow;
+
+  useEffect(() => {
+    const query = window.matchMedia(NARROW_QUERY);
+    const sync = () => {
+      setNarrow(query.matches);
+      if (!query.matches) setDrawerOpen(false);
+    };
+    sync();
+    query.addEventListener('change', sync);
+    const open = () => setDrawerOpen(true);
+    window.addEventListener(ADMIN_NAV_OPEN_EVENT, open);
+    return () => {
+      query.removeEventListener('change', sync);
+      window.removeEventListener(ADMIN_NAV_OPEN_EVENT, open);
+    };
+  }, []);
+
+  // Close the drawer after navigating, and on Escape.
+  useEffect(() => setDrawerOpen(false), [pathname]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
 
   useEffect(() => {
     try {
@@ -150,25 +188,39 @@ export function AdminSidebar({ adminId }: { adminId?: string | null }) {
     }
   };
 
+  const classes = ['adm-side', collapsed && 'adm-side--collapsed', drawerOpen && 'adm-side--open']
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <aside
-      className={collapsed ? 'adm-side adm-side--collapsed' : 'adm-side'}
-      data-collapsed={collapsed ? 'true' : 'false'}
-    >
+    <>
+    {drawerOpen && <div className="adm-side__scrim" aria-hidden="true" onClick={() => setDrawerOpen(false)} />}
+    <aside id="adm-side" className={classes} data-collapsed={collapsed ? 'true' : 'false'}>
       <div className="adm-side__brand">
         <Link href="/admin/dashboard" className="adm-side__mark">
           <span className="adm-side__word">{collapsed ? 'M' : 'Major'}</span>
         </Link>
         {!collapsed && <span className="adm-side__tag">Admin</span>}
-        <button
-          type="button"
-          className="adm-side__toggle"
-          onClick={toggle}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? '»' : '«'}
-        </button>
+        {narrow ? (
+          <button
+            type="button"
+            className="adm-side__toggle"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close menu"
+          >
+            ✕
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="adm-side__toggle"
+            onClick={toggle}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+          >
+            {collapsed ? '»' : '«'}
+          </button>
+        )}
       </div>
 
       <nav className="adm-side__nav" aria-label="Admin sections">
@@ -222,6 +274,7 @@ export function AdminSidebar({ adminId }: { adminId?: string | null }) {
         </button>
       </div>
     </aside>
+    </>
   );
 }
 

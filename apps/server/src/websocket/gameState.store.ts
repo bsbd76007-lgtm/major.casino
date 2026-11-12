@@ -47,22 +47,8 @@ export interface BlackjackState {
   active: boolean;
 }
 
-export interface HighwayState {
-  userId: string;
-  betTransactionId: string;
-  amount: string;
-  currency: string;
-  seed: SeedContext;
-  endAt: number;
-  startedAt: number;
-  roundId: string;
-  timer: ReturnType<typeof setTimeout> | null;
-  settled: boolean;
-}
-
 class GameStateStore {
   readonly blackjack = new Map<string, BlackjackState>();
-  readonly highway = new Map<string, HighwayState>();
   private mines = new Map<string, MinesState>();
   private crashBets = new Map<string, CrashBet>();
   private chicken = new Map<string, ChickenState>();

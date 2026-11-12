@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { WEEKLY_RACE, tournamentWindow } from '@major/shared';
+import { tournamentWindow } from '@major/shared';
 
 import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
@@ -52,8 +52,6 @@ export function registerTournamentRoutes(app: FastifyInstance) {
       id: req.params.id,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
-      prizePool: req.params.id === WEEKLY_RACE.id ? WEEKLY_RACE.prizePool : null,
-      currency: WEEKLY_RACE.currency,
       entries: entries.map(({ userId: _userId, ...rest }) => rest),
       you,
     };

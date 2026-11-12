@@ -63,7 +63,7 @@ export function PromoCodeForm({ ranks, cap }: { ranks: string[]; cap: string }) 
         <p style={{ margin: 0 }}>
           Revshare points added per rank. Leave a rank blank to exclude it. A player&apos;s total stops at {cap}%.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        <div className="adm-grid3">
           {ranks.map((rank) => (
             <label key={rank}>
               {rank}

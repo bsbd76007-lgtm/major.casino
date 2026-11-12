@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
-import { PRIZE_TOURNAMENTS, WEEKLY_RACE, raceWeekEnd, raceWeekStart, racePrizeFor, tournamentWindow } from '@major/shared';
+import { PRIZE_TOURNAMENTS, tournamentWindow } from '@major/shared';
 
 import { buildApp } from '../index';
 import { prisma } from '../config/prisma';
@@ -36,39 +36,6 @@ async function wager(userId: string, amount: string, at = new Date()) {
   });
 }
 
-describe('weekly race', () => {
-  it('pays out exactly the advertised pool across the top 100', () => {
-    let total = 0;
-    for (let place = 1; place <= WEEKLY_RACE.places; place++) total += Number(racePrizeFor(place));
-    expect(total).toBe(Number(WEEKLY_RACE.prizePool));
-    expect(racePrizeFor(101)).toBeNull();
-  });
-
-  it('runs Monday 00:00 to the next Monday, UTC', () => {
-    const start = raceWeekStart(Date.UTC(2026, 10, 5, 15, 30)); // a Thursday
-    expect(start.toISOString()).toBe('2026-11-02T00:00:00.000Z');
-    expect(raceWeekEnd(start).toISOString()).toBe('2026-11-09T00:00:00.000Z');
-    expect(raceWeekStart(start).toISOString()).toBe(start.toISOString());
-  });
-
-  it('ranks this week’s stakes, ignores last week, and never shows an email', async () => {
-    const big = await seedPlayer('0');
-    const small = await seedPlayer('0');
-    await wager(big, '987654');
-    await wager(small, '876543');
-    await wager(small, '500000', new Date(raceWeekStart().getTime() - 60_000));
-
-    const res = await app.inject({ url: '/api/tournaments/weekly-race' });
-    const body = res.json();
-    const places = body.entries.map((e: { points: string }) => Number(e.points));
-    expect([...places].sort((a, b) => b - a)).toEqual(places);
-    const top = body.entries.slice(0, 2);
-    expect(top.map((e: { points: string }) => e.points)).toEqual(['987654', '876543']);
-    expect(JSON.stringify(body)).not.toContain('@test.local');
-    expect(JSON.stringify(body)).not.toContain(big);
-  });
-});
-
 describe('prize tournaments', () => {
   it('run over the calendar month or quarter, UTC', () => {
     const at = Date.UTC(2026, 10, 5, 15, 30);
@@ -86,9 +53,28 @@ describe('prize tournaments', () => {
       const res = await app.inject({ method: 'GET', url: `/api/tournaments/${id}` });
       expect(res.statusCode).toBe(200);
       expect(res.json().id).toBe(id);
-      expect(res.json().prizePool).toBeNull();
     }
-    const missing = await app.inject({ method: 'GET', url: '/api/tournaments/nope' });
-    expect(missing.statusCode).toBe(404);
+    for (const gone of ['nope', 'weekly-race']) {
+      const missing = await app.inject({ method: 'GET', url: `/api/tournaments/${gone}` });
+      expect(missing.statusCode).toBe(404);
+    }
+  });
+
+  it('rank this period’s stakes, ignore the last one, and never show an email', async () => {
+    const big = await seedPlayer('0');
+    const small = await seedPlayer('0');
+    await wager(big, '987654');
+    await wager(small, '876543');
+    const { startsAt } = tournamentWindow('macbook')!;
+    await wager(small, '500000', new Date(startsAt.getTime() - 60_000));
+
+    const res = await app.inject({ url: '/api/tournaments/macbook' });
+    const body = res.json();
+    const places = body.entries.map((e: { points: string }) => Number(e.points));
+    expect([...places].sort((a, b) => b - a)).toEqual(places);
+    const top = body.entries.slice(0, 2);
+    expect(top.map((e: { points: string }) => e.points)).toEqual(['987654', '876543']);
+    expect(JSON.stringify(body)).not.toContain('@test.local');
+    expect(JSON.stringify(body)).not.toContain(big);
   });
 });

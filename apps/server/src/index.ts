@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'http';
 import Fastify from 'fastify';
 import websocket from '@fastify/websocket';
 import cors from '@fastify/cors';
@@ -98,6 +99,24 @@ export async function buildApp(options: { logger?: boolean } = {}) {
   app.get('/ready', async () => {
     await prisma.$queryRaw`SELECT 1`;
     return { status: 'ready' };
+  });
+
+  // Unhandled errors must not reach the client verbatim: a 500 used to echo
+  // Prisma's message (table names, query shape) to anyone who called the route.
+  // Client errors (4xx, e.g. a body over the size limit) keep their message.
+  app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, req, reply) => {
+    const status = err.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+    if (status >= 500) {
+      req.log.error({ err, url: req.url }, 'unhandled error');
+      return reply.code(status).send({ error: 'internal_error' });
+    }
+    // Same shape Fastify's default handler uses for client errors.
+    return reply.code(status).send({
+      statusCode: status,
+      ...(err.code ? { code: err.code } : {}),
+      error: STATUS_CODES[status] ?? 'Error',
+      message: err.message,
+    });
   });
 
   registerSessionGuard(app);

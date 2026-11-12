@@ -30,7 +30,6 @@ function Svg({ size = 40, title, children, ...rest }: GameIconProps & { children
 
 const HEART = 'M0 2.6C-1.6-.6-5.4-.4-5.4 2.6c0 2.6 3 4.4 5.4 6.6 2.4-2.2 5.4-4 5.4-6.6 0-3-3.8-3.2-5.4 0Z';
 const SPADE = 'M0-4.6C-2.6-1.8-5.4.2-5.4 2.8c0 2.2 2.6 3.2 4.4 1.4L-2 8h4l-1-3.8c1.8 1.8 4.4.8 4.4-1.4 0-2.6-2.8-4.6-5.4-7.4Z';
-const DIAMOND = 'M0-5.4 4.4 0 0 5.4-4.4 0Z';
 
 function Card({
   x,
@@ -76,16 +75,6 @@ function CardBack({ x, y, rotate = 0 }: { x: number; y: number; rotate?: number 
   );
 }
 
-export function BaccaratIcon(props: GameIconProps) {
-  return (
-    <Svg {...props}>
-      <ellipse cx="24" cy="41" rx="15" ry="2.6" fill="#000" opacity=".25" />
-      <Card x={17} y={24} rotate={-12} index="9" pip={DIAMOND} red />
-      <Card x={31} y={24} rotate={10} index="K" pip={SPADE} red={false} />
-    </Svg>
-  );
-}
-
 export function DragonTigerIcon(props: GameIconProps) {
   return (
     <Svg {...props}>
@@ -93,16 +82,6 @@ export function DragonTigerIcon(props: GameIconProps) {
       <rect x="25" y="9" width="19" height="30" rx="3" fill="#1f57d6" />
       <Card x={13.5} y={24} index="Q" pip={HEART} red />
       <Card x={34.5} y={24} index="7" pip={SPADE} red={false} />
-    </Svg>
-  );
-}
-
-export function AndarBaharIcon(props: GameIconProps) {
-  return (
-    <Svg {...props}>
-      <CardBack x={14} y={26} rotate={-8} />
-      <CardBack x={34} y={26} rotate={8} />
-      <Card x={24} y={22} index="A" pip={SPADE} red={false} />
     </Svg>
   );
 }
@@ -137,18 +116,6 @@ export function BlackjackIcon(props: GameIconProps) {
       <ellipse cx="24" cy="42" rx="15" ry="2.4" fill="#000" opacity=".25" />
       <Card x={18} y={25} rotate={-10} index="A" pip={SPADE} red={false} />
       <Card x={30} y={24} rotate={9} index="K" pip={HEART} red />
-    </Svg>
-  );
-}
-
-export function HighwayIcon(props: GameIconProps) {
-  return (
-    <Svg {...props}>
-      <rect x="8" y="4" width="32" height="40" rx="3" fill="#20232c" />
-      <path d="M18.6 6v36M29.4 6v36" stroke="#d9d9d9" strokeWidth="1.4" strokeDasharray="4 4" />
-      <rect x="20.5" y="27" width="7" height="12" rx="2" fill="#e23b3b" />
-      <rect x="22" y="30" width="4" height="4" rx="1" fill="#9fc6ff" />
-      <path d="M13.5 8v9M11 14l2.5 4 2.5-4" stroke="#ffb020" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }

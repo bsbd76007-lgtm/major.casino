@@ -12,9 +12,8 @@ import {
   avia,
   cards,
   blackjack,
-  highway,
 } from '../engines';
-import type { BlackjackState, HighwayState } from './gameState.store';
+import type { BlackjackState } from './gameState.store';
 import { AVIA, MINES } from '@major/shared';
 import {
   processBet,
@@ -1350,172 +1349,6 @@ function handleBlackjackResume(ws: WebSocket, userId: string) {
   });
 }
 
-// --- Highway ------------------------------------------------------------------
-
-async function recordHighway(state: HighwayState, payout: string, multiplier: number, cashedOut: boolean, collided = false) {
-  const resultData = { cashedOut, collided, endAt: state.endAt, roundId: state.roundId };
-  return prisma.gameSession.create({
-    data: {
-      userId: state.userId,
-      gameType: 'HIGHWAY',
-      betAmount: new D(state.amount),
-      payout: new D(payout),
-      multiplier,
-      serverSeed: state.seed.serverSeed,
-      clientSeed: state.seed.clientSeed,
-      nonce: state.seed.nonce,
-      resultData: resultData as Prisma.InputJsonValue,
-    },
-    select: { id: true },
-  });
-}
-
-async function settleHighwayCrash(state: HighwayState, collided = false) {
-  if (state.settled) return;
-  state.settled = true;
-  if (state.timer) clearTimeout(state.timer);
-  gameState.highway.delete(state.userId);
-  const balance = await getBalance(state.userId, state.currency);
-  const session = await recordHighway(state, '0', 0, false, collided);
-  accrueAffiliate({
-    gameType: 'HIGHWAY',
-    userId: state.userId,
-    betId: state.betTransactionId,
-    stake: state.amount,
-    currency: state.currency,
-  });
-  sendToUser(state.userId, {
-    type: 'GAME_RESULT',
-    data: {
-      sessionId: session.id,
-      gameType: 'HIGHWAY',
-      betAmount: state.amount,
-      payout: '0',
-      multiplier: 0,
-      win: false,
-      endAt: state.endAt,
-      balance,
-    },
-  });
-}
-
-async function handleHighwayStart(ws: WebSocket, userId: string, payload: Record<string, unknown>) {
-  if (gameState.highway.has(userId)) return fail(ws, 'Your run is still going', 'ROUND_IN_PROGRESS');
-  const amount = String(payload.amount ?? '');
-  const currency = String(payload.currency ?? 'USD');
-
-  const bet = await processBet({ userId, amount, gameType: 'HIGHWAY', currency });
-  const seed = await nextSeedContext(userId);
-  const endAt = highway.computeHighwayEnd(seed);
-  const state: HighwayState = {
-    userId,
-    betTransactionId: bet.transactionId,
-    amount,
-    currency,
-    seed,
-    endAt,
-    startedAt: Date.now(),
-    roundId: `${userId}:${seed.nonce}`,
-    timer: null,
-    settled: false,
-  };
-  gameState.highway.set(userId, state);
-  state.timer = setTimeout(() => {
-    void settleHighwayCrash(state).catch((err) => logError({ err, userId }, 'highway settle failed'));
-  }, highway.highwayMsTo(endAt));
-
-  // endAt is not sent: it would tell the player when the run ends.
-  send(ws, {
-    type: 'BET_ACCEPTED',
-    data: {
-      gameType: 'HIGHWAY',
-      amount,
-      elapsedMs: 0,
-      hashedServerSeed: seed.hashedServerSeed,
-      clientSeed: seed.clientSeed,
-      nonce: seed.nonce,
-      balance: bet.balance,
-    },
-  });
-  send(ws, { type: 'BALANCE', data: { balance: bet.balance } });
-}
-
-async function handleHighwayCashout(ws: WebSocket, userId: string) {
-  const state = gameState.highway.get(userId);
-  if (!state || state.settled) return fail(ws, 'No run in progress', 'NO_ACTIVE_BET');
-
-  const multiplier = highway.highwayMultiplierAt(Date.now() - state.startedAt);
-  if (multiplier >= state.endAt) return fail(ws, 'Too late', 'ALREADY_CRASHED');
-
-  state.settled = true;
-  if (state.timer) clearTimeout(state.timer);
-  gameState.highway.delete(userId);
-
-  const payout = await payoutOf('HIGHWAY', state.amount, multiplier);
-  const credited = await processWin({
-    userId,
-    betId: state.betTransactionId,
-    payoutAmount: payout,
-    currency: state.currency,
-  });
-  accrueAffiliate({
-    gameType: 'HIGHWAY',
-    userId,
-    betId: state.betTransactionId,
-    stake: state.amount,
-    payout,
-    currency: state.currency,
-  });
-  const session = await recordHighway(state, payout, multiplier, true);
-
-  send(ws, {
-    type: 'GAME_RESULT',
-    data: {
-      sessionId: session.id,
-      gameType: 'HIGHWAY',
-      betAmount: state.amount,
-      payout,
-      multiplier,
-      win: true,
-      endAt: state.endAt,
-      balance: credited.balance,
-    },
-  });
-  send(ws, { type: 'BALANCE', data: { balance: credited.balance } });
-
-  const meta = connectionMeta.get(ws);
-  await broadcastLiveBet({
-    userId,
-    username: meta?.username ?? 'player',
-    gameType: 'HIGHWAY',
-    betAmount: state.amount,
-    multiplier,
-    payout,
-  });
-}
-
-// The player's own collision forfeits the run. Traffic only exists on the
-// client, so this is the one frame that can end a round early, and it can only
-// lose the stake: ignoring it leaves the seeded end, never a better result.
-async function handleHighwayCollision(userId: string) {
-  const state = gameState.highway.get(userId);
-  if (state) await settleHighwayCrash(state, true);
-}
-
-function handleHighwayResume(ws: WebSocket, userId: string) {
-  const state = gameState.highway.get(userId);
-  if (!state) return send(ws, { type: 'RESUME_NONE', data: { gameType: 'HIGHWAY' } });
-  send(ws, {
-    type: 'BET_ACCEPTED',
-    data: {
-      gameType: 'HIGHWAY',
-      amount: state.amount,
-      elapsedMs: Date.now() - state.startedAt,
-      resumed: true,
-    },
-  });
-}
-
 async function route(ws: WebSocket, userId: string, msg: ClientMessage, username = 'player') {
   const { type, gameType, payload = {} } = msg;
   const actualGameType = typeof gameType === 'string' ? gameType : '';
@@ -1528,7 +1361,6 @@ async function route(ws: WebSocket, userId: string, msg: ClientMessage, username
       if (actualGameType === 'CHICKEN') return handleChickenStart(ws, userId, payload);
       if (actualGameType === 'CRASH') return handleCrashBet(ws, userId, payload);
       if (actualGameType === 'BLACKJACK') return handleBlackjackStart(ws, userId, payload);
-      if (actualGameType === 'HIGHWAY') return handleHighwayStart(ws, userId, payload);
       if (isInstantGame(actualGameType)) return handleInstantBet(ws, userId, actualGameType, payload);
       return fail(ws, `Unsupported game for ${type}: ${actualGameType}`);
 
@@ -1548,15 +1380,10 @@ async function route(ws: WebSocket, userId: string, msg: ClientMessage, username
 
     case 'RESUME':
       if (gameType === 'BLACKJACK') return handleBlackjackResume(ws, userId);
-      if (gameType === 'HIGHWAY') return handleHighwayResume(ws, userId);
       if (gameType === 'CRASH') return handleCrashResume(ws, userId);
       if (gameType === 'CHICKEN') return handleChickenResume(ws, userId);
       if (gameType === 'MINES') return handleMinesResume(ws, userId);
       return fail(ws, `RESUME is not supported for ${gameType}`);
-
-    case 'COLLIDE':
-      if (gameType !== 'HIGHWAY') return fail(ws, 'COLLIDE is only valid for HIGHWAY');
-      return handleHighwayCollision(userId);
 
     case 'CHAT':
       return handleChat(ws, userId, username, payload);
@@ -1564,7 +1391,6 @@ async function route(ws: WebSocket, userId: string, msg: ClientMessage, username
     case 'CASHOUT':
       if (gameType === 'MINES') return handleMinesCashout(ws, userId, payload);
       if (gameType === 'CRASH') return handleCrashCashout(ws, userId);
-      if (gameType === 'HIGHWAY') return handleHighwayCashout(ws, userId);
       if (gameType === 'CHICKEN') return handleChickenCashout(ws, userId);
       return fail(ws, `CASHOUT not supported for ${gameType}`);
 

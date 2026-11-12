@@ -244,30 +244,12 @@ export function MusicIcon(props: UiIconProps) {
   );
 }
 
-export function AtIcon(props: UiIconProps) {
-  return (
-    <Glyph {...props}>
-      <circle cx="12" cy="12" r="3.6" />
-      <path d="M15.6 8.6v4.6a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7" />
-    </Glyph>
-  );
-}
-
 export function TrophyIcon(props: UiIconProps) {
   return (
     <Glyph {...props}>
       <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
       <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" />
       <path d="M12 13v4M8.5 20h7M10 17h4" />
-    </Glyph>
-  );
-}
-
-export function MessageIcon(props: UiIconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M4 5h16v11H9l-5 4z" />
-      <path d="M8 9h8M8 12.5h5" />
     </Glyph>
   );
 }

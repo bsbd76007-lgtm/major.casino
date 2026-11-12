@@ -145,11 +145,6 @@ export function aviaSafeLandingMaxStake(mode: AviaMode, edge: number): number {
   return Math.floor(((rtp * AVIA.safeLanding.fee) / (value - rtp)) * 100) / 100;
 }
 
-export const HIGHWAY = {
-  growthRatePerSec: 0.14,
-  maxMultiplier: 10_000,
-} as const;
-
 export const CRASH = {
   bettingWindowMs: 5000,
   tickMs: 100,
