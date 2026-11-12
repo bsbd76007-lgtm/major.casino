@@ -42,7 +42,7 @@ function messageForDepositError(err: unknown): string {
     case 'unauthorized':
       return SESSION_EXPIRED;
     case 'payments_unavailable':
-      return 'Deposits are temporarily unavailable — our payment provider is not responding. Nothing was charged; please try again shortly.';
+      return 'Deposits are temporarily unavailable because our payment provider is not responding. Nothing was charged. Please try again shortly.';
     case 'provider_error':
       return 'The payment provider could not open an invoice just now. Please try again in a moment.';
     case 'account_frozen':
@@ -219,7 +219,7 @@ export default function DepositModal({ open }: { open: boolean }) {
               <span className="wal__label">
                 Send exactly
                 {invoice.priceAmount
-                  ? ` — worth $${invoice.priceAmount} ${invoice.priceCurrency ?? 'USD'}`
+                  ? ` (worth $${invoice.priceAmount} ${invoice.priceCurrency ?? 'USD'})`
                   : ''}
               </span>
               <button

@@ -107,7 +107,7 @@ export function RiskForm({ config }: { config: RiskConfig }) {
             aria-pressed={maintenance}
             onClick={() => setMaintenance((v) => !v)}
           >
-            {maintenance ? '● Maintenance ON — betting halted' : '○ Maintenance OFF'}
+            {maintenance ? '● Maintenance on: betting halted' : '○ Maintenance off'}
           </button>
           <input
             className="ainput"
@@ -169,7 +169,7 @@ export function RiskForm({ config }: { config: RiskConfig }) {
         <span>
           {config.updatedAt
             ? `Last changed ${new Date(config.updatedAt).toLocaleString()}`
-            : 'Never changed — platform defaults in effect'}
+            : 'Never changed, platform defaults in effect'}
         </span>
         <button
           type="button"

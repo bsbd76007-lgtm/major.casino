@@ -108,10 +108,6 @@ export async function capPayout(
   return { payout, capped: false };
 }
 
-export async function isMaintenanceMode(): Promise<boolean> {
-  return (await load()).maintenanceMode;
-}
-
 export async function readRiskConfig(): Promise<RiskConfigView> {
   const [config, limits] = await Promise.all([
     prisma.platformConfig.findUnique({ where: { id: 'singleton' } }),

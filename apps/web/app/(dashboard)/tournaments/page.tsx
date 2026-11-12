@@ -38,8 +38,7 @@ const CSS = `
 .trn-hero h2 { display: flex; align-items: center; gap: 8px; }
 .trn-media { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--mj-r-lg); }
 .trn-stats { display: flex; gap: 24px; flex-wrap: wrap; margin: 12px 0 16px; }
-.trn-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.trn-stat span { display: block; font-size: 11px; font-weight: 700; color: var(--mj-dim); }
 .trn-stat b { font-family: var(--mj-num); font-size: 22px; font-weight: 700; color: var(--mj-text); }
 .trn-board { max-height: 460px; overflow-y: auto; }
 .trn-you td { color: var(--mj-text) !important; background: color-mix(in srgb, var(--mj-accent-deep) 14%, transparent); }

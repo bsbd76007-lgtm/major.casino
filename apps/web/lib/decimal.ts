@@ -78,14 +78,6 @@ export function divideDecimal(value: string, divisor: bigint): string {
   return fromUnits(toUnits(value) / divisor);
 }
 
-export function minDecimal(a: string, b: string): string {
-  return compareDecimal(a, b) <= 0 ? a : b;
-}
-
-export function maxDecimal(a: string, b: string): string {
-  return compareDecimal(a, b) >= 0 ? a : b;
-}
-
 export function clampDecimal(value: string, min: string, max: string): string {
   if (compareDecimal(value, min) < 0) return normalizeDecimal(min)!;
   if (compareDecimal(value, max) > 0) return normalizeDecimal(max)!;

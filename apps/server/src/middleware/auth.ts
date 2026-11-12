@@ -202,3 +202,13 @@ export async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
 export async function requireFreshAdmin(req: FastifyRequest, reply: FastifyReply) {
   return guardAdmin(req, reply, STEP_UP_WINDOW_SECONDS);
 }
+
+/** Resolves the signed-in user's id, or sends 401 and returns null. */
+export function requireUser(req: FastifyRequest, reply: FastifyReply): string | null {
+  const identity = identityFromRequest(req);
+  if (!identity) {
+    void reply.code(401).send({ error: 'unauthorized' });
+    return null;
+  }
+  return identity.userId;
+}

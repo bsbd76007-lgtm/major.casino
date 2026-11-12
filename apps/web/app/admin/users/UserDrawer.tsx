@@ -100,7 +100,7 @@ export function UserDrawer({
     setMessage({
       tone: 'ok',
       text: result.replayed
-        ? 'Already applied — this adjustment was a replay, balance unchanged.'
+        ? 'Already applied. This adjustment was a replay and the balance is unchanged.'
         : `Balance is now ${formatDecimalString(String(result.balance), 2)}.`,
     });
     setAmount('');
@@ -233,8 +233,8 @@ export function UserDrawer({
               aria-label="Account role"
               style={{ flex: 1 }}
             >
-              <option value="USER">USER</option>
-              <option value="ADMIN">ADMIN</option>
+              <option value="USER">User</option>
+              <option value="ADMIN">Admin</option>
             </select>
             <button
               type="button"

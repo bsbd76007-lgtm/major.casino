@@ -29,6 +29,16 @@ type Status =
 
 type Notice = { tone: 'ok' | 'err'; text: string } | null;
 
+const PROMO_ERRORS: Record<string, string> = {
+  invalid_code: 'referrals.promoInvalid',
+  expired: 'referrals.promoExpired',
+  exhausted: 'referrals.promoExhausted',
+  already_used: 'referrals.promoUsed',
+  rank_not_eligible: 'referrals.promoRank',
+  at_cap: 'referrals.promoCap',
+  too_many_requests: 'referrals.promoThrottled',
+};
+
 // The estimate's assumed house edge; the per-game table shows the real ones.
 const AVERAGE_EDGE = 0.08;
 
@@ -48,8 +58,7 @@ const CSS = `
   text-decoration: none; }
 .refx-ghost:hover { background: var(--mj-hover-2); }
 .refx-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.refx-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.refx-stat span { display: block; font-size: 11px; font-weight: 700; color: var(--mj-dim); }
 .refx-stat b { display: block; margin: 4px 0 2px; font-family: var(--mj-num); font-size: 22px; font-weight: 700;
   color: var(--mj-text); }
 .refx-stat small { font-size: 12px; color: var(--mj-muted); }
@@ -90,6 +99,9 @@ export default function ReferralsPage() {
   const [link, setLink] = useState('');
   const [players, setPlayers] = useState('10');
   const [wager, setWager] = useState('500');
+  const [promo, setPromo] = useState('');
+  const [promoNotice, setPromoNotice] = useState<Notice>(null);
+  const [redeeming, setRedeeming] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -168,6 +180,41 @@ export default function ReferralsPage() {
       setNotice({ tone: 'err', text: t('referrals.errServer') });
     } finally {
       setClaiming(false);
+    }
+  };
+
+  const redeem = async () => {
+    if (redeeming || !promo.trim()) return;
+    setRedeeming(true);
+    setPromoNotice(null);
+    try {
+      const response = await fetch(`${API_URL}/api/referrals/promocode`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ code: promo }),
+      });
+      const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!response.ok) {
+        const key = PROMO_ERRORS[String(body.error)] ?? 'referrals.promoFailed';
+        setPromoNotice({ tone: 'err', text: t(key) });
+        return;
+      }
+      setPromo('');
+      setPromoNotice({
+        tone: 'ok',
+        text: t('referrals.promoOk', {
+          granted: formatDecimalString(String(body.granted), 2),
+          percent: formatDecimalString(String(body.revSharePercentage), 2),
+        }),
+      });
+      await load();
+    } catch {
+      setPromoNotice({ tone: 'err', text: t('referrals.errServer') });
+    } finally {
+      setRedeeming(false);
     }
   };
 
@@ -256,6 +303,33 @@ export default function ReferralsPage() {
                   })}
                 </small>
               </div>
+            </div>
+          </section>
+
+          <section className="info__section">
+            <h2>{t('referrals.promoTitle')}</h2>
+            <p>{t('referrals.promoNote')}</p>
+            {promoNotice && (
+              <p className={`refx-msg refx-msg--${promoNotice.tone}`} role="alert">
+                {promoNotice.text}
+              </p>
+            )}
+            <div className="refx-link">
+              <input
+                className="refx-input"
+                value={promo}
+                maxLength={32}
+                autoComplete="off"
+                onChange={(event) => setPromo(event.target.value.toUpperCase())}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void redeem();
+                }}
+                placeholder={t('referrals.promoPlaceholder')}
+                aria-label={t('referrals.promoTitle')}
+              />
+              <button type="button" className="info__cta" disabled={redeeming || !promo.trim()} onClick={() => void redeem()}>
+                {redeeming ? t('referrals.promoApplying') : t('referrals.promoApply')}
+              </button>
             </div>
           </section>
 

@@ -52,10 +52,6 @@ export function gameIdentity(gameType: string): GameIdentity {
   return IDENTITY[gameType as GameEngineType] ?? UNKNOWN;
 }
 
-export function gameName(gameType: string): string {
-  return gameIdentity(gameType).name;
-}
-
 export function gameHref(gameType: string): string | null {
   const known = IDENTITY[gameType as GameEngineType];
   return known ? `/games/${known.slug}` : null;

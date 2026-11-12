@@ -16,8 +16,8 @@ import {
   GridIcon,
   HeadphonesIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   UserPlusIcon,
+  CoinsIcon,
 } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { LanguageSwitcher } from '@/components/nav/LanguageSwitcher';
@@ -231,7 +231,7 @@ const RAIL_ICONS = {
   vip: CrownIcon,
   referrals: UserPlusIcon,
   rewards: GiftIcon,
-  giveaway: SparklesIcon,
+  giveaway: CoinsIcon,
   architecture: ShieldCheckIcon,
   support: HeadphonesIcon,
   usernames: AtIcon,

@@ -1,3 +1,4 @@
+import { roundedRect } from '@/lib/canvasShapes';
 import type { PickupSpec } from './config';
 
 export function drawPlane(
@@ -24,7 +25,7 @@ export function drawPlane(
   ctx.fill();
 
   ctx.fillStyle = '#e5e7eb';
-  roundRect(ctx, -L * 0.12, H * 0.25, L * 0.5, H * 0.42, H * 0.2);
+  roundedRect(ctx, -L * 0.12, H * 0.25, L * 0.5, H * 0.42, H * 0.2);
   ctx.fill();
 
   ctx.fillStyle = '#dc2626';
@@ -39,7 +40,7 @@ export function drawPlane(
   ctx.fill();
 
   ctx.fillStyle = '#f3f4f6';
-  roundRect(ctx, -L * 0.18, -H * 1.55, L * 0.56, H * 0.4, H * 0.2);
+  roundedRect(ctx, -L * 0.18, -H * 1.55, L * 0.56, H * 0.4, H * 0.2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(15,23,42,.55)';
   ctx.lineWidth = Math.max(1, scale * 0.12);
@@ -64,28 +65,6 @@ export function drawPlane(
   ctx.stroke();
 
   ctx.restore();
-}
-
-export function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x, y + radius);
-  ctx.closePath();
 }
 
 export function drawCarrier(
@@ -121,7 +100,7 @@ export function drawCarrier(
 
   const islandH = Math.max(10, (seaY - deckY) * 0.5);
   ctx.fillStyle = '#475569';
-  roundRect(ctx, x + width * 0.7, deckY - islandH, width * 0.12, islandH, 2);
+  roundedRect(ctx, x + width * 0.7, deckY - islandH, width * 0.12, islandH, 2);
   ctx.fill();
 }
 
@@ -227,7 +206,7 @@ export function drawSpotTag(
   const h = scale * 2.6;
   const y = deckY - scale * 9;
   ctx.fillStyle = 'rgba(8,17,27,.82)';
-  roundRect(ctx, centreX - w / 2, y - h / 2, w, h, h / 2);
+  roundedRect(ctx, centreX - w / 2, y - h / 2, w, h, h / 2);
   ctx.fill();
   ctx.strokeStyle = colour;
   ctx.lineWidth = 1.5;

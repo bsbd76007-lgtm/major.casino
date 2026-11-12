@@ -55,7 +55,7 @@ const STYLE_ID = 'mj-vip-styles';
 const CSS = `
 .vipx-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin: 0 0 16px;
   padding: 28px; background: #12142c; border: 1px solid #262a52; border-radius: var(--mj-r-lg); }
-.vipx-hero__kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--mj-gold); }
+.vipx-hero__kicker { font-size: 11px; font-weight: 800; color: var(--mj-gold); }
 .vipx-hero h1 { margin: 8px 0; color: #fff; }
 .vipx-hero p { max-width: 560px; margin: 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, .78); }
 .vipx-hero__rank { display: flex; align-items: flex-end; gap: 4px; }
@@ -75,11 +75,10 @@ const CSS = `
 .vipx-card b { font-family: var(--mj-display); font-size: 15px; color: var(--mj-text); }
 .vipx-card__rate { font-family: var(--mj-num); font-size: 20px; font-weight: 700; color: var(--mj-gold); }
 .vipx-card small { font-size: 12.5px; line-height: 1.4; color: var(--mj-muted); }
-.vipx-card__status { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mj-dim); }
+.vipx-card__status { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--mj-dim); }
 .vipx-card--on .vipx-card__status { color: var(--mj-gold); }
 .vipx-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.vipx-stat span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.vipx-stat span { display: block; font-size: 11px; font-weight: 700; color: var(--mj-dim); }
 .vipx-stat b { display: block; margin: 4px 0 2px; font-family: var(--mj-num); font-size: 24px;
   font-weight: 700; color: var(--mj-text); }
 .vipx-stat b.vipx-tier { font-family: var(--mj-display); color: var(--mj-gold); }

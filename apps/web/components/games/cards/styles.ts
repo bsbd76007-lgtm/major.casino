@@ -12,15 +12,14 @@ export const CARD_CSS = `
   padding: 12px; border: 1.5px dashed rgba(255,255,255,.18); border-radius: 8px; }
 .ctable__zone--win { border: 2px solid #22c55e; background: rgba(34,197,94,.08); }
 .ctable__zone--lose { opacity: .7; }
-.ctable__label { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-  color: rgba(255,255,255,.72); }
+.ctable__label { font-size: 11px; font-weight: 800; color: rgba(255,255,255,.72); }
 .ctable__total { min-width: 32px; padding: 2px 8px; font-family: var(--mj-num); font-size: 15px; font-weight: 800;
   text-align: center; color: var(--mj-text); background: var(--mj-panel-2); border-radius: 3px; }
 .ctable__hand { display: flex; gap: 8px; min-height: 130px; }
 .ctable__hand--fan .pcard + .pcard { margin-left: -46px; }
 .ctable__note { margin: 0; font-size: 12px; text-align: center; color: rgba(255,255,255,.55); }
 .ctable__verdict { align-self: center; padding: 6px 12px; font-size: 13px; font-weight: 800;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--mj-text); background: var(--mj-panel-2); border-radius: var(--mj-r); }
+color: var(--mj-text); background: var(--mj-panel-2); border-radius: var(--mj-r); }
 
 .pcard { --w: 92px; display: inline-block; width: var(--w); height: calc(var(--w) * 1.4); flex: none;
   perspective: 600px; }

@@ -9,10 +9,10 @@ import { CATALOGUE } from '@/lib/gameCatalogue';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const LINKS = [
-  { key: 'tournaments', href: '/tournaments', Icon: TrophyIcon, tone: '#0f5c45' },
-  { key: 'vip', href: '/vip', Icon: CrownIcon, tone: '#5a3f0e' },
-  { key: 'bonuses', href: '/bonuses', Icon: GiftIcon, tone: '#5b2340' },
-  { key: 'messenger', href: '/about-messenger', Icon: MessageIcon, tone: '#1b3a7a' },
+  { key: 'tournaments', href: '/tournaments', Icon: TrophyIcon },
+  { key: 'vip', href: '/vip', Icon: CrownIcon },
+  { key: 'bonuses', href: '/bonuses', Icon: GiftIcon },
+  { key: 'messenger', href: '/about-messenger', Icon: MessageIcon },
 ] as const;
 
 const STYLE_ID = 'mj-home-hero-styles';
@@ -21,7 +21,7 @@ const CSS = `
   background: #0c0d1c; border: 1px solid #232642; border-radius: var(--mj-r-lg); }
 .hero__city { display: block; order: 2; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 100%; }
 .hero__body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 24px 28px; }
-.hero__kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #f0cb85; }
+.hero__kicker { font-size: 11px; font-weight: 800; color: #f0cb85; }
 .hero__title { margin: 0; font-family: var(--mj-display); font-size: 25px; font-weight: 700; line-height: 1.2;
   letter-spacing: -.01em; color: #fff; }
 .hero__lede { margin: 0; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, .84); }
@@ -36,7 +36,7 @@ const CSS = `
   color: var(--mj-text); text-decoration: none; background: var(--mj-panel); border: 1px solid var(--mj-line);
   border-radius: var(--mj-r-lg); transition: border-color var(--mj-t); }
 .hub__tile:hover { border-color: var(--mj-line-2); }
-.hub__icon { display: grid; place-items: center; width: 40px; height: 40px; color: #fff; border-radius: var(--mj-r); }
+.hub__icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--mj-accent); }
 .hub__tile b { display: block; font-size: 14px; }
 .hub__tile small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--mj-muted); }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding: 16px 0;
@@ -92,10 +92,10 @@ export function HomeHero() {
       </section>
 
       <nav className="hub" aria-label={t('home.hero.linksAria')}>
-        {LINKS.map(({ key, href, Icon, tone }) => (
+        {LINKS.map(({ key, href, Icon }) => (
           <Link className="hub__tile" href={href} key={key}>
-            <span className="hub__icon" style={{ background: tone }}>
-              <Icon size={20} />
+            <span className="hub__icon">
+              <Icon size={26} />
             </span>
             <span>
               <b>{t(`home.hero.${key}Title`)}</b>

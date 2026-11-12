@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { LimboCanvas, type LimboRound } from '@/components/canvas/LimboCanvas';
+import { LimboCanvas, formatMultiplier, type LimboRound } from '@/components/canvas/LimboCanvas';
 import { BetControls } from '@/components/games/BetControls';
 import { GameShell } from '@/components/games/GameShell';
 import { RoundResult } from '@/components/games/RoundResult';
@@ -20,11 +20,6 @@ const QUICK_TARGETS = [1.5, 2, 5, 10, 100];
 interface Round extends LimboRound {
   payout: string | null;
   settledTarget: number;
-}
-
-function formatMultiplier(n: number): string {
-  if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 0 });
-  return n.toFixed(2);
 }
 
 export default function LimboPage() {

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { Prisma, GameType, TransactionType } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { requireAdmin, requireFreshAdmin } from '../../middleware/auth';
+import { clampTake } from '../../utils/pagination';
 import { pushBalanceToUser } from '../../websocket/socket.server';
 import { auditWithin, isUnknownAdminError } from '../../services/audit.service';
 import {
@@ -13,13 +14,6 @@ import { readRiskConfig, writeRiskConfig } from '../../services/riskConfig.servi
 
 const DECIMAL = /^\d+(\.\d{1,8})?$/;
 const GAME_TYPES = Object.values(GameType);
-
-function clampTake(raw: unknown, fallback = 25): number {
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0) return fallback;
-  return Math.min(Math.floor(n), 100);
-}
-
 
 async function resolveWithdrawal(id: string): Promise<{
   withdrawalId: string | null;

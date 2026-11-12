@@ -62,7 +62,7 @@ const CSS = `
 .mj-pf__list { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }
 .mj-pf__item { display: flex; flex-direction: column; gap: 4px; }
 .mj-pf__key { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
-  letter-spacing: .05em; text-transform: uppercase; color: var(--mj-muted); }
+color: var(--mj-muted); }
 .mj-pf__val { display: flex; align-items: center; gap: 8px; }
 .mj-pf__hint { display: inline-grid; place-items: center; width: 14px; height: 14px;
   font-size: 9.5px; font-weight: 700; letter-spacing: 0; color: var(--mj-muted);
@@ -309,7 +309,7 @@ export function ProvablyFairModal({
         matches === null
           ? 'No commitment available to check this seed against.'
           : matches
-            ? 'Seed commitment is valid — this server seed matches the published hash.'
+            ? 'Seed commitment is valid. This server seed matches the published hash.'
             : 'Seed commitment does NOT match the published hash.'
       );
 

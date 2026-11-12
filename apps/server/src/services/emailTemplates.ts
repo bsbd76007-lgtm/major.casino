@@ -174,7 +174,7 @@ function brandMark(hasLogo: boolean): string {
   if (hasLogo) {
     return `<td width="32" valign="middle" style="width:32px;"><img src="cid:${LOGO_CID}" width="32" height="29" alt="Major Casino" style="display:block;width:32px;height:29px;border:0;outline:none;text-decoration:none;"></td>`;
   }
-  return `<td width="32" height="32" align="center" valign="middle" style="width:32px;height:32px;background-color:${C.mark};border-radius:8px;font-family:${SANS};font-size:18px;font-weight:800;line-height:32px;color:${C.onMark};">F</td>`;
+  return `<td width="32" height="32" align="center" valign="middle" style="width:32px;height:32px;background-color:${C.mark};border-radius:8px;font-family:${SANS};font-size:18px;font-weight:800;line-height:32px;color:${C.onMark};">M</td>`;
 }
 
 export function renderCodeEmail(
@@ -226,14 +226,14 @@ export function renderCodeEmail(
 <table role="presentation" cellspacing="0" cellpadding="0" border="0">
 <tr>
 ${brandMark(logoBytes !== null)}
-<td style="padding-left:12px;font-family:${SANS};font-size:18px;font-weight:800;letter-spacing:4px;color:#ffffff;">MAJOR</td>
+<td style="padding-left:12px;font-family:${SANS};font-size:18px;font-weight:800;color:#ffffff;">Major</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
 <td style="background-color:${C.card};border-left:1px solid ${C.line};border-right:1px solid ${C.line};padding:32px 32px 8px 32px;font-family:${SANS};">
-<p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${C.accentText};">${escapeHtml(copy.eyebrow)}</p>
+<p style="margin:0 0 8px 0;font-size:12px;font-weight:700;color:${C.accentText};">${escapeHtml(copy.eyebrow)}</p>
 <h1 style="margin:0 0 16px 0;font-size:24px;line-height:32px;font-weight:700;color:${C.text};">${escapeHtml(copy.title)}</h1>
 <p style="margin:0 0 24px 0;font-size:16px;line-height:24px;color:${C.text};">${escapeHtml(copy.intro)}</p>
 </td>
@@ -243,7 +243,7 @@ ${brandMark(logoBytes !== null)}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
 <tr>
 <td align="center" style="background-color:${C.codeBg};border:1px solid ${C.line};border-radius:12px;padding:24px 16px;">
-<p style="margin:0 0 8px 0;font-family:${SANS};font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${C.muted};">${escapeHtml(chrome.yourCode)}</p>
+<p style="margin:0 0 8px 0;font-family:${SANS};font-size:12px;font-weight:600;color:${C.muted};">${escapeHtml(chrome.yourCode)}</p>
 <p style="margin:0;font-family:${MONO};font-size:36px;line-height:44px;font-weight:700;letter-spacing:10px;padding-left:10px;color:${C.text};">${escapeHtml(code)}</p>
 </td>
 </tr>
@@ -280,4 +280,46 @@ ${escapeHtml(chrome.footer(year))}
     : [];
 
   return { subject, text, html, attachments };
+}
+
+const ACCOUNT_EXISTS: Record<EmailLocale, { subject: string; lines: (to: string) => string[] }> = {
+  en: {
+    subject: 'You already have a Major Casino account',
+    lines: (to) => [
+      `Someone tried to create a new Major Casino account with ${to}, but this address already has one.`,
+      'If it was you, sign in instead. If you forgot your password, use "Forgot password" on the sign-in page.',
+      'If it was not you, you can ignore this email. Nothing about your account has changed.',
+    ],
+  },
+  ru: {
+    subject: 'У вас уже есть аккаунт Major Casino',
+    lines: (to) => [
+      `Кто-то пытался создать новый аккаунт Major Casino с адресом ${to}, но аккаунт с этим адресом уже существует.`,
+      'Если это были вы, просто войдите. Если вы забыли пароль, воспользуйтесь ссылкой «Забыли пароль» на странице входа.',
+      'Если это были не вы, проигнорируйте это письмо. С вашим аккаунтом ничего не произошло.',
+    ],
+  },
+};
+
+/**
+ * Sent instead of a sign-up code when the address is already registered, so
+ * the sign-up endpoint can answer the same way for new and existing emails.
+ */
+export function renderAccountExistsEmail(params: { to: string; locale?: EmailLocale }): RenderedMail {
+  const copy = ACCOUNT_EXISTS[params.locale ?? 'en'];
+  const lines = copy.lines(params.to);
+  const paragraphs = lines
+    .map((line) => `<p style="margin:0 0 16px 0;font-size:16px;line-height:24px;color:${C.text};">${escapeHtml(line)}</p>`)
+    .join('\n');
+  const html = `<!DOCTYPE html>
+<html lang="${params.locale ?? 'en'}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(copy.subject)}</title></head>
+<body style="margin:0;padding:32px 16px;background-color:${C.page};font-family:${SANS};">
+<div style="max-width:560px;margin:0 auto;background-color:${C.card};border:1px solid ${C.line};border-radius:12px;padding:32px;">
+<h1 style="margin:0 0 16px 0;font-size:22px;line-height:30px;font-weight:700;color:${C.text};">${escapeHtml(copy.subject)}</h1>
+${paragraphs}
+</div>
+</body>
+</html>`;
+  return { subject: copy.subject, text: lines.join('\n\n'), html, attachments: [] };
 }

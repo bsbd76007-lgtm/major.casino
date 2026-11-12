@@ -22,7 +22,7 @@ export function pageMetadata({
   // The home page title already carries the brand; skip the suffix.
   absoluteTitle?: boolean;
 }): Metadata {
-  const fullTitle = absoluteTitle ? title : `${title} — ${SITE_NAME}`;
+  const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

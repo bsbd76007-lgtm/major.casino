@@ -107,12 +107,6 @@ export function formatMultiplier(value: number): string {
   return value.toFixed(2);
 }
 
-export function formatChance(chance: number): string {
-  const pct = chance * 100;
-  if (pct > 0 && pct < 1) return '<1%';
-  return `${Math.round(pct)}%`;
-}
-
 export function randomBetween([min, max]: readonly [number, number]): number {
   return min + Math.random() * (max - min);
 }

@@ -38,7 +38,7 @@ const CSS = `
   padding: 24px; background: var(--mj-panel); border: 2px solid var(--mj-line-2);
   border-radius: var(--mj-r-lg); }
 .usn-kicker { display: inline-block; margin: 0 0 12px; padding: 4px 8px; font-size: 11px; font-weight: 800;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--mj-on-accent);
+color: var(--mj-on-accent);
   background: var(--mj-accent-deep); border-radius: 2px; }
 .usn-hero h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.15; }
 .usn-hero p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: var(--mj-muted); }
@@ -48,8 +48,7 @@ const CSS = `
 .usn-search { display: flex; flex-direction: column; gap: 10px; padding: 20px;
   background: #0b0c10; border: 2px solid var(--mj-accent-deep); border-radius: var(--mj-r-lg);
   box-shadow: 6px 6px 0 #0d2a6b; align-self: start; }
-.usn-search label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--mj-muted); }
+.usn-search label { font-size: 12px; font-weight: 700; color: var(--mj-muted); }
 .usn-field { display: flex; align-items: center; gap: 2px; padding: 0 12px; background: var(--mj-sunken);
   border: 1px solid var(--mj-line); border-radius: var(--mj-r); }
 .usn-field:focus-within { border-color: var(--mj-accent); box-shadow: var(--mj-ring); }

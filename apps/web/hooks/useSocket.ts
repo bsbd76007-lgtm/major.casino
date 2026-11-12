@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameType } from '@major/shared/types';
-import { readStoredToken, subscribeToToken } from '@/lib/token';
+import { useStoredToken } from '@/hooks/useStoredToken';
 
 export type ClientActionType =
   | 'BET'
   | 'CASHOUT'
+  | 'COLLIDE'
   | 'SPIN'
   | 'REVEAL_TILE'
   | 'STEP'
@@ -75,21 +76,11 @@ export interface UseSocketResult<CM extends { type: string } = ClientMessage, SM
   disconnect: () => void;
 }
 
-function buildUrl(url: string, token: string): string {
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}token=${encodeURIComponent(token)}`;
-}
-
-export function useStoredToken(): string | null {
-  const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    setToken(readStoredToken());
-    return subscribeToToken(setToken);
-  }, []);
-
-  return token;
-}
+// The session token is offered as a WebSocket subprotocol next to the fixed
+// protocol name, never in the URL, where proxies and access logs record it.
+// The server only ever echoes WS_PROTOCOL back.
+const WS_PROTOCOL = 'major.v1';
+const socketProtocols = (token: string): string[] => [WS_PROTOCOL, `bearer.${token}`];
 
 export function useSocket(options: UseSocketOptions): UseSocketResult {
   const {
@@ -195,7 +186,7 @@ export function useSocket(options: UseSocketOptions): UseSocketResult {
 
       let socket: WebSocket;
       try {
-        socket = new WebSocket(buildUrl(url, token));
+        socket = new WebSocket(url, socketProtocols(token));
       } catch (err) {
         setStatus('closed');
         setError(err instanceof Error ? err.message : 'Invalid socket URL');

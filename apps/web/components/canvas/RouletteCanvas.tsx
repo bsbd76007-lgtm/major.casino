@@ -435,7 +435,7 @@ export function RouletteCanvas({
         } else {
           ctx.fillStyle = alpha(WHEEL.number, 0.7);
           ctx.font = `700 ${Math.max(10, Math.min(13, outer * 0.07))}px ${FONT.body}`;
-          ctx.fillText(phase === 'SPINNING' ? 'NO MORE BETS' : 'PLACE YOUR BETS', width / 2, readoutY);
+          ctx.fillText(phase === 'SPINNING' ? 'No more bets' : 'Place your bets', width / 2, readoutY);
         }
 
       },

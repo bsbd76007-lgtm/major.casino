@@ -74,7 +74,7 @@ export function LedgerTable({
       </form>
 
       <div className="filters">
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--admin-muted)' }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--admin-muted)' }}>
           Type
         </span>
         <button type="button" className="abtn" aria-pressed={!activeType} onClick={() => setParam('type', null)}>All</button>
@@ -85,7 +85,7 @@ export function LedgerTable({
           </button>
         ))}
 
-        <span style={{ marginLeft: 12, fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--admin-muted)' }}>
+        <span style={{ marginLeft: 12, fontSize: 11, fontWeight: 700, color: 'var(--admin-muted)' }}>
           Status
         </span>
         <button type="button" className="abtn" aria-pressed={!activeStatus} onClick={() => setParam('status', null)}>Any</button>

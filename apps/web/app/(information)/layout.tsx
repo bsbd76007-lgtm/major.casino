@@ -53,7 +53,7 @@ export default function InformationLayout({ children }: { children: ReactNode })
     <>
       <header className="infobar">
         <Link className="infobar__brand" href="/">
-          MAJOR
+          Major
         </Link>
 
         <nav className="infobar__nav" aria-label={t('nav.infoAria')}>

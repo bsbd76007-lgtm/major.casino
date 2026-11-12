@@ -6,9 +6,9 @@ import { CountUp, countUpMs } from '@/components/games/CountUp';
 import { useStageFx } from '@/components/games/StageFx';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import {
+  CoinsIcon,
   CrownIcon,
   FlameIcon,
-  SparklesIcon,
   TrendingDownIcon,
 } from '@/components/icons/ui';
 import { formatDecimalString, fromUnits, isDecimalString, toUnits } from '@/lib/decimal';
@@ -138,7 +138,7 @@ export function RoundResult({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const Icon = win ? (big ? CrownIcon : SparklesIcon) : bust ? FlameIcon : TrendingDownIcon;
+  const Icon = win ? (big ? CrownIcon : CoinsIcon) : bust ? FlameIcon : TrendingDownIcon;
 
   const classes = ['rres', win ? 'rres--win' : 'rres--lose', big ? 'rres--big' : '']
     .filter(Boolean)

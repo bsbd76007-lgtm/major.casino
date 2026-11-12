@@ -58,8 +58,8 @@ export function GameShell({
       {socket.status !== 'open' && (
         <p className="game__banner" role="status" style={{ marginBottom: 14 }}>
           {socket.status === 'unauthorized'
-            ? 'Your session has expired — taking you to sign in…'
-            : `Socket ${socket.status} — bets are queued until the connection is live.`}
+            ? 'Your session has expired. Taking you to sign in…'
+            : `Connection ${socket.status}. Bets are queued until it is live.`}
         </p>
       )}
 

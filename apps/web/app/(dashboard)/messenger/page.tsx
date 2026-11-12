@@ -57,7 +57,7 @@ const CSS = `
 .msg-hero code { font-family: var(--mj-num); color: #fff; }
 .msg-hero__art, .msg-hero__art svg { display: block; width: 100%; height: 146px; }
 .msg-secure { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 11px; font-weight: 800;
-  letter-spacing: .12em; text-transform: uppercase; color: #5fd39a; }
+color: #5fd39a; }
 .msg-avatar { display: grid; flex: none; place-items: center; width: 32px; height: 32px; font-size: 13px; font-weight: 800;
   color: #fff; border-radius: var(--mj-r-pill); }
 .msg-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 8px;

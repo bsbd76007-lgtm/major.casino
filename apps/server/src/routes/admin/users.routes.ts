@@ -2,17 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import { Prisma, Role, TransactionType, TransactionStatus } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { requireAdmin, requireFreshAdmin } from '../../middleware/auth';
+import { clampTake } from '../../utils/pagination';
 import { adjustBalance, InsufficientFundsError } from '../../services/ledger.service';
 import { auditWithin, isUnknownAdminError } from '../../services/audit.service';
 
-const PAGE_SIZE = 25;
 const MAX_REASON = 500;
-
-function clampTake(raw: unknown): number {
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0) return PAGE_SIZE;
-  return Math.min(Math.floor(n), 100);
-}
 
 function totalBalance(wallets: Array<{ balance: Prisma.Decimal }>): string {
   return wallets

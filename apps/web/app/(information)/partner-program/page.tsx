@@ -38,8 +38,7 @@ const CSS = `
   font-size: 13px; font-weight: 700; color: var(--mj-muted); }
 .rvs-rate { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 160px;
   padding: 16px 20px; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
-.rvs-rate__kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--mj-muted); }
+.rvs-rate__kicker { font-size: 11px; font-weight: 700; color: var(--mj-muted); }
 .rvs-rate__num { font-family: var(--mj-display); font-size: 56px; font-weight: 700; line-height: 1;
   letter-spacing: -.03em; color: var(--mj-gold); }
 .rvs-rate__of { font-size: 13px; color: var(--mj-muted); }

@@ -60,15 +60,6 @@ export function SlotMachineIcon(props: UiIconProps) {
   );
 }
 
-export function SparklesIcon(props: UiIconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M11 3.5l1.9 4.6 4.6 1.9-4.6 1.9L11 16.5l-1.9-4.6L4.5 10l4.6-1.9z" />
-      <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
-    </Glyph>
-  );
-}
-
 export function GiftIcon(props: UiIconProps) {
   return (
     <Glyph {...props}>
@@ -119,16 +110,6 @@ export function TrendingDownIcon(props: UiIconProps) {
   );
 }
 
-export function RadioTowerIcon(props: UiIconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M5.8 6.2a8 8 0 0 1 12.4 0M8.5 9a4.5 4.5 0 0 1 7 0" />
-      <circle cx="12" cy="12.5" r="1.8" />
-      <path d="M11 14.2 8.5 21M13 14.2 15.5 21" />
-    </Glyph>
-  );
-}
-
 export function CardsIcon(props: UiIconProps) {
   return (
     <Glyph {...props}>
@@ -145,16 +126,6 @@ export function TimerIcon(props: UiIconProps) {
       <circle cx="12" cy="13.5" r="8" />
       <path d="M12 9.5v4l2.5 2" />
       <path d="M9.5 2h5" />
-    </Glyph>
-  );
-}
-
-export function GlobeIcon(props: UiIconProps) {
-  return (
-    <Glyph {...props}>
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M2.5 12h19" />
-      <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z" />
     </Glyph>
   );
 }

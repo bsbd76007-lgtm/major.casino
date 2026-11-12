@@ -1,33 +1,17 @@
 @font-face {
-  font-family: 'Unbounded';
+  font-family: 'Nunito';
   font-style: normal;
-  font-weight: 200 900;
+  font-weight: 200 1000;
   font-display: swap;
-  src: url('/fonts/unbounded-cyrillic.woff2') format('woff2');
+  src: url('/fonts/nunito-cyrillic.woff2') format('woff2');
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-  font-family: 'Unbounded';
+  font-family: 'Nunito';
   font-style: normal;
-  font-weight: 200 900;
+  font-weight: 200 1000;
   font-display: swap;
-  src: url('/fonts/unbounded-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/fonts/manrope-cyrillic.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  src: url('/fonts/nunito-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -96,8 +80,8 @@ html[data-theme='dark'] {
 
   --mj-input-inset: inset 0 2px 4px rgba(0, 0, 0, .3);
 
-  --mj-display: 'Unbounded', 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --mj-font: 'Manrope', ui-sans-serif, system-ui, -apple-system,
+  --mj-display: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --mj-font: 'Nunito', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', Roboto, sans-serif;
   --mj-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --mj-num: var(--mj-mono);
@@ -230,7 +214,7 @@ h1, h2, h3, h4 {
   box-shadow: 0 0 0 3px rgba(59, 124, 255, .35);
 }
 .dash__balance b { font-size: 15px; font-weight: 700; }
-.dash__balance span { font-size: 10px; letter-spacing: .06em; color: var(--mj-dim); text-transform: uppercase; }
+.dash__balance span { font-size: 10px; color: var(--mj-dim); }
 .dash__btn {
   display: inline-block;
   padding: 4px 8px;
@@ -367,8 +351,6 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid var(--mj-line);
   color: var(--mj-muted);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .06em;
 }
 .feed__columns span:last-child { text-align: right; }
 
@@ -646,8 +628,6 @@ h1, h2, h3, h4 {
 .bdm__seed-label {
   color: #8a8f99;
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .05em;
 }
 
 .bdm__seed-value {
@@ -797,7 +777,6 @@ h1, h2, h3, h4 {
   margin-bottom: 20px;
   font-size: 15px;
   font-weight: 800;
-  letter-spacing: .22em;
   color: var(--mj-accent);
 }
 .auth__title { margin: 0 0 6px; font-size: 21px; font-weight: 700; }
@@ -806,8 +785,6 @@ h1, h2, h3, h4 {
 .auth__label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 .auth__label-row {
@@ -970,8 +947,6 @@ h1, h2, h3, h4 {
   margin-bottom: 16px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 .auth__divider::before,
@@ -1022,7 +997,7 @@ h1, h2, h3, h4 {
 }
 
 .opt { display: flex; flex-direction: column; gap: 6px; }
-.opt__label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--mj-muted); }
+.opt__label { font-size: 11px; font-weight: 600; color: var(--mj-muted); }
 .opt__row { display: flex; gap: 6px; flex-wrap: wrap; }
 .opt__chip {
   flex: 1 1 auto;
@@ -1118,7 +1093,6 @@ h1, h2, h3, h4 {
 .foot__brand {
   font-size: 17px;
   font-weight: 800;
-  letter-spacing: .14em;
   color: var(--mj-accent);
 }
 .foot__tagline {
@@ -1140,8 +1114,6 @@ h1, h2, h3, h4 {
   margin: 0 0 12px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
   color: var(--mj-dim);
 }
 .foot__list { margin: 0; padding: 0; list-style: none; }
@@ -1155,6 +1127,14 @@ h1, h2, h3, h4 {
   transition: color var(--mj-t);
 }
 .foot__link:hover { color: var(--mj-text); }
+.foot__link--btn {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .foot__link:focus-visible {
   outline: 2px solid var(--mj-accent);
   outline-offset: 3px;
@@ -1312,8 +1292,6 @@ h1, h2, h3, h4 {
   margin-bottom: 6px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 
@@ -1416,8 +1394,6 @@ h1, h2, h3, h4 {
 .wal__balance span {
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 .wal__balance b { font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -1503,8 +1479,6 @@ h1, h2, h3, h4 {
   flex-shrink: 0;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
   color: var(--mj-accent);
 }
 .wal__copy code, .wal__addr { font-family: var(--mj-mono); font-size: 12px; }
@@ -1631,8 +1605,6 @@ h1, h2, h3, h4 {
   padding: 2px 4px;
   font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: .07em;
-  text-transform: uppercase;
   border-radius: var(--mj-r);
 }
 .tile__badge--hot { color: #2a1206; background: var(--mj-gold); }
@@ -1795,8 +1767,6 @@ h1, h2, h3, h4 {
   margin: 0 0 10px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 
@@ -1870,8 +1840,6 @@ h1, h2, h3, h4 {
   padding: 2px 6px;
   font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--mj-on-accent);
   background: var(--mj-accent-deep);
   border-radius: var(--mj-r);
@@ -2091,7 +2059,7 @@ h1, h2, h3, h4 {
   white-space: nowrap;
 }
 .presence__count { font-weight: 700; color: var(--mj-text); }
-.presence__label { text-transform: uppercase; font-size: 10.5px; }
+.presence__label { font-size: 10.5px; }
 
 .presence__dot {
   width: 7px;
@@ -2122,20 +2090,6 @@ h1, h2, h3, h4 {
   0%, 100% { opacity: 1; }
   50% { opacity: .55; }
 }
-
-.tile-skel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 16px 12px 14px;
-  background: var(--mj-depth-1);
-  border: 1px solid var(--mj-line);
-  border-radius: var(--mj-r-lg);
-}
-.tile-skel__icon { width: 62px; height: 62px; border-radius: var(--mj-r-lg); }
-.tile-skel__name { width: 64%; height: 13px; }
-.tile-skel__blurb { width: 84%; height: 10px; }
 
 .feed-skel {
   display: grid;
@@ -2418,8 +2372,6 @@ h1, h2, h3, h4 {
   padding: 0 6px;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
   color: var(--mj-dim);
 }
 
@@ -2671,8 +2623,6 @@ h1, h2, h3, h4 {
   font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--mj-muted);
 }
 
@@ -3801,7 +3751,7 @@ html[data-theme='dim'] .auth {
   padding-top: 12px; }
 
 .info__tag { align-self: flex-start; padding: 2px 8px; font-size: 10.5px; font-weight: 800;
-  letter-spacing: .06em; text-transform: uppercase; border-radius: var(--mj-r);
+border-radius: var(--mj-r);
   color: var(--mj-on-accent); background: var(--mj-accent-deep); }
 .info__tag--soon { color: var(--mj-muted); background: var(--mj-hover); }
 
@@ -3819,8 +3769,7 @@ html[data-theme='dim'] .auth {
 .info__table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .info__table th, .info__table td { padding: 8px 10px; text-align: left;
   border-bottom: 1px solid var(--mj-line); }
-.info__table th { font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.info__table th { font-size: 10.5px; font-weight: 700; color: var(--mj-dim); }
 .info__table td { color: var(--mj-muted); }
 .info__table td b { color: var(--mj-text); }
 .info__table tr:last-child td { border-bottom: 0; }

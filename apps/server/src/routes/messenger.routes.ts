@@ -1,7 +1,7 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 
 import { prisma } from '../config/prisma';
-import { identityFromRequest } from '../middleware/auth';
+import { requireUser } from '../middleware/auth';
 import { publicHandle } from './games/bets.routes';
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -28,15 +28,6 @@ function overSendLimit(userId: string): boolean {
 
 const isB64 = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= max && BASE64.test(value);
-
-function requireUser(req: FastifyRequest, reply: FastifyReply): string | null {
-  const identity = identityFromRequest(req);
-  if (!identity) {
-    void reply.code(401).send({ error: 'unauthorized' });
-    return null;
-  }
-  return identity.userId;
-}
 
 async function findByAddress(address: string) {
   const clean = address.trim().replace(/^@/, '').toLowerCase();

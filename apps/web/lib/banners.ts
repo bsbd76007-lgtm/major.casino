@@ -18,7 +18,7 @@ export interface Banner {
 export const BANNERS: readonly Banner[] = [
   {
     id: 'tournament',
-    mark: '100 000',
+    mark: '50 000',
     image: '/banners/tournament.jpg',
     href: '/tournaments',
     tone: '#0f5c45',

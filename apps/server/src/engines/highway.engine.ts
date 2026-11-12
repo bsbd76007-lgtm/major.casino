@@ -3,8 +3,8 @@ import { HIGHWAY, calculateOutcome } from '@major/shared';
 import { HOUSE_EDGE } from '../config/game.config';
 import type { SeedContext } from '../types/engine.types';
 
-// The highway game is a crash curve: the distance at which the run ends comes
-// from the seed before the car moves. Steering is display only.
+// The highway game is a crash curve: the furthest the run can go comes from the
+// seed before the car moves. Hitting traffic can only end it sooner.
 export function computeHighwayEnd(seed: SeedContext): number {
   const u = calculateOutcome(seed.serverSeed, seed.clientSeed, seed.nonce);
   const raw = (1 - HOUSE_EDGE.HIGHWAY) / (1 - u);

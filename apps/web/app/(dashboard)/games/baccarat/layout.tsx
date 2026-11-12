@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Baccarat',
   description:
-    'Bet on Player, Banker or Tie — the hand closest to nine wins. Provably fair, settled on the server before the cards are turned.',
+    'Bet on Player, Banker or Tie. The hand closest to nine wins. Provably fair, settled on the server before the cards are turned.',
   path: '/games/baccarat',
 });
 

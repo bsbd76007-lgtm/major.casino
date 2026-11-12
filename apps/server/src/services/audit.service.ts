@@ -14,7 +14,9 @@ export type AdminAction =
   | 'ADMIN_SESSION_OPENED'
   | 'ADMIN_SESSION_FAILED'
   | 'SESSIONS_REVOKED'
-  | 'PROMOTION_DRAWN';
+  | 'PROMOTION_DRAWN'
+  | 'PROMO_CODE_CREATED'
+  | 'PROMO_CODE_TOGGLED';
 
 export interface AuditParams {
   adminId: string;

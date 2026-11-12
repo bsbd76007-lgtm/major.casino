@@ -84,7 +84,3 @@ export async function sendMail(mail: Mail, log: Logger): Promise<MailerResult> {
   log.info({ to: mail.to, subject: mail.subject }, 'email sent');
   return { delivered: true };
 }
-
-export function isMailerLive(): boolean {
-  return getTransport() !== null;
-}

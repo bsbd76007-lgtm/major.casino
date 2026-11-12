@@ -30,7 +30,7 @@ function subtle(): SubtleCrypto {
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj?.subtle) {
     throw new Error(
-      'Web Crypto is unavailable — verification requires a secure (https) context.'
+      'Web Crypto is unavailable. Verification needs a secure (https) page.'
     );
   }
   return cryptoObj.subtle;

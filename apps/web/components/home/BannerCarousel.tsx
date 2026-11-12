@@ -30,7 +30,7 @@ const CSS = `
 .bnr__art { position: absolute; right: 4%; bottom: 0; height: 92%; width: auto; }
 .bnr__usdt { flex: none; }
 .bnr__tag { position: absolute; top: 16px; right: 16px; padding: 4px 8px; font-size: 11px;
-  font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--bnr-tone);
+  font-weight: 800;color: var(--bnr-tone);
   background: #fff; border-radius: 2px; }
 .bnr__plate { position: absolute; left: 20px; bottom: 20px; max-width: min(440px, calc(100% - 40px));
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;

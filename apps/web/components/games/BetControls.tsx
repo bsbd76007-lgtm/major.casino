@@ -52,8 +52,7 @@ const CSS = `
 .mj-bet { display: flex; flex-direction: column; gap: 10px; width: 100%;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--mj-text); }
-.mj-bet__label { font-size: 12px; font-weight: 600; letter-spacing: .04em;
-  text-transform: uppercase; color: var(--mj-muted); }
+.mj-bet__label { font-size: 12px; font-weight: 600; color: var(--mj-muted); }
 .mj-bet__row { display: flex; gap: 8px; align-items: stretch; }
 .mj-bet__field { position: relative; flex: 1 1 auto; min-width: 0; }
 .mj-bet__input { width: 100%; box-sizing: border-box; padding: 8px 56px 8px 10px;

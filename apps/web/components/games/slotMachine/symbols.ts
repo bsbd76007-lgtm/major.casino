@@ -1,13 +1,14 @@
 import { SLOTS_SYMBOLS, SLOTS_WEIGHTS, type SlotSymbol } from '@major/shared';
 
+import { roundedRect } from '@/lib/canvasShapes';
+
 import { STRIP_LENGTH } from './choreography';
 
 // Canvas reads the page's webfonts, so the high symbols set in the brand faces.
 export const SLOT_FONT = {
-  display: "'Unbounded', 'Manrope', ui-sans-serif, system-ui, sans-serif",
+  display: "'Nunito', ui-sans-serif, system-ui, sans-serif",
   num: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const;
-
 
 // The machine's theme is a jeweller's vault. Symbol ids stay the engine's
 // (settled rounds are stored by them); only the art and the names change.
@@ -49,24 +50,6 @@ export function makeStrip(): SlotSymbol[] {
   return Array.from({ length: STRIP_LENGTH }, decorativeSymbol);
 }
 
-export function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
-}
-
 function poly(ctx: CanvasRenderingContext2D, points: Array<[number, number]>, fill: string) {
   ctx.beginPath();
   points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
@@ -83,11 +66,6 @@ function outline(ctx: CanvasRenderingContext2D, points: Array<[number, number]>,
   ctx.lineWidth = width;
   ctx.lineJoin = 'round';
   ctx.stroke();
-}
-
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.fillStyle = '#ffffff';
-  poly(ctx, [[x, y - r], [x + r * 0.22, y - r * 0.22], [x + r, y], [x + r * 0.22, y + r * 0.22], [x, y + r], [x - r * 0.22, y + r * 0.22], [x - r, y], [x - r * 0.22, y - r * 0.22]], '#ffffff');
 }
 
 // Every symbol is cut from flat facets in three tones of one colour, outlined
@@ -125,7 +103,6 @@ export function drawSymbol(
       poly(ctx, [[cx - iw, cy - ih], [cx + iw, cy - ih], [cx + iw, cy + ih], [cx - iw, cy + ih]], c.body);
       poly(ctx, [[cx - iw * 0.6, cy - ih * 0.7], [cx + iw * 0.6, cy - ih * 0.7], [cx + iw * 0.6, cy - ih * 0.3], [cx - iw * 0.6, cy - ih * 0.3]], c.light);
       outline(ctx, outer, c.edge, line);
-      sparkle(ctx, cx - w * 0.45, cy - h * 0.55, r * 0.22);
       break;
     }
     case 'LEMON':
@@ -144,8 +121,6 @@ export function drawSymbol(
       poly(ctx, [[cx - w, girdle], [cx - w * 0.3, girdle], [cx, tip]], c.light);
       poly(ctx, [[cx + w * 0.3, girdle], [cx + w, girdle], [cx, tip]], c.dark);
       outline(ctx, [[cx - table, top], [cx + table, top], [cx + w, girdle], [cx, tip], [cx - w, girdle]], c.edge, line);
-      sparkle(ctx, cx + w * 0.42, top + r * 0.05, r * (symbol === 'SEVEN' ? 0.3 : 0.2));
-      if (symbol === 'SEVEN') sparkle(ctx, cx - w * 0.6, tip - r * 0.6, r * 0.16);
       break;
     }
     case 'ORANGE': {
@@ -169,7 +144,6 @@ export function drawSymbol(
       ctx.strokeStyle = c.edge;
       ctx.lineWidth = line;
       ctx.stroke();
-      sparkle(ctx, cx - r * 0.3, cy - r * 0.45, r * 0.2);
       break;
     }
     case 'PLUM': {
@@ -182,7 +156,6 @@ export function drawSymbol(
       poly(ctx, [[cx - h, cy + h], [cx - h, cy - h], [cx - t, cy - t], [cx - t, cy + t]], c.body);
       poly(ctx, [[cx - t, cy - t], [cx + t, cy - t], [cx + t, cy + t], [cx - t, cy + t]], c.light);
       outline(ctx, [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]], c.edge, line);
-      sparkle(ctx, cx - t * 0.4, cy - t * 0.4, r * 0.2);
       break;
     }
     case 'BELL': {
@@ -195,7 +168,6 @@ export function drawSymbol(
       poly(ctx, inner, c.body);
       poly(ctx, [inner[0], [cx + r * 0.14, cy], [cx - r * 0.14, cy]], c.light);
       outline(ctx, pts, c.edge, line);
-      sparkle(ctx, cx - r * 0.3, cy - r * 0.05, r * 0.18);
       break;
     }
     case 'BAR': {
@@ -214,7 +186,6 @@ export function drawSymbol(
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('999.9', cx, cy + h * 0.52);
-      sparkle(ctx, cx - w * 0.5, cy - d * 0.5, r * 0.16);
       break;
     }
     case 'WILD': {
@@ -235,14 +206,14 @@ export function drawSymbol(
         ctx.fill();
       }
       const plateY = base + r * 0.1;
-      roundRect(ctx, cx - w * 1.05, plateY, w * 2.1, r * 0.62, r * 0.12);
+      roundedRect(ctx, cx - w * 1.05, plateY, w * 2.1, r * 0.62, r * 0.12);
       ctx.fillStyle = c.edge;
       ctx.fill();
       ctx.fillStyle = c.light;
       ctx.font = `800 ${Math.round(r * 0.44)}px ${SLOT_FONT.display}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('WILD', cx, plateY + r * 0.33);
+      ctx.fillText('Wild', cx, plateY + r * 0.33);
       break;
     }
   }

@@ -33,7 +33,7 @@ export function LimboIcon({ size = 40, title, ...rest }: GameIconProps) {
         fill="#8b97a6"
         fontFamily="ui-sans-serif, system-ui, sans-serif"
       >
-        TARGET
+        Target
       </text>
 
       <path

@@ -4,18 +4,18 @@
 
 export const WEEKLY_RACE = {
   id: 'weekly-race',
-  prizePool: '100000',
+  prizePool: '50000',
   currency: 'USDT',
   places: 100,
   // Inclusive place ranges and the prize for each place in the range.
   prizes: [
-    { from: 1, to: 1, prize: '20000' },
-    { from: 2, to: 2, prize: '12000' },
-    { from: 3, to: 3, prize: '8000' },
-    { from: 4, to: 10, prize: '3000' },
-    { from: 11, to: 25, prize: '1000' },
-    { from: 26, to: 50, prize: '600' },
-    { from: 51, to: 100, prize: '180' },
+    { from: 1, to: 1, prize: '10000' },
+    { from: 2, to: 2, prize: '6000' },
+    { from: 3, to: 3, prize: '4000' },
+    { from: 4, to: 10, prize: '1500' },
+    { from: 11, to: 25, prize: '500' },
+    { from: 26, to: 50, prize: '300' },
+    { from: 51, to: 100, prize: '90' },
   ],
 } as const;
 

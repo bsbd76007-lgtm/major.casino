@@ -81,6 +81,21 @@ describe('highway', () => {
     expect(calculateOutcome('a', 'b', 1)).toBeLessThan(1);
   });
 
+  it('a collision forfeits the stake and pays nothing', async () => {
+    const userId = await seedPlayer('100');
+    const p = await connect(port, userId, 'HIGHWAY');
+    p.send('BET', { amount: '10.00', currency: 'USD' });
+    await p.next(of('BET_ACCEPTED', 'HIGHWAY'));
+    p.send('COLLIDE');
+    const result = await p.next(of('GAME_RESULT', 'HIGHWAY'));
+    expect(result.data.win).toBe(false);
+    expect(new D(String(result.data.payout)).isZero()).toBe(true);
+    expect((await getBalance(userId, 'USD')).toString()).toBe(new D(90).toString());
+    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: String(result.data.sessionId) } });
+    expect(session.payout.isZero()).toBe(true);
+    p.ws.close();
+  });
+
   it('keeps the end point secret, pays a cash-out and refuses a second run', async () => {
     let cashed = false;
     for (let round = 0; round < 15 && !cashed; round += 1) {

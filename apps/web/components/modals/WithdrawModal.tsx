@@ -63,6 +63,12 @@ function messageForError(err: unknown): string {
       return 'No wallet found for this account yet.';
     case 'payments_unavailable':
       return 'Withdrawals are temporarily unavailable. Please try again later.';
+    case 'totp_required':
+      return 'Enter the code from your authenticator app to confirm this withdrawal.';
+    case 'invalid_totp':
+      return 'That code is not valid. Use a code from your app or one of your backup codes.';
+    case 'too_many_requests':
+      return 'Too many attempts. Please wait a few minutes and try again.';
     default:
       return err.message;
   }
@@ -81,6 +87,10 @@ export default function WithdrawModal({
   const [currency, setCurrency] = useState<CurrencyCode>('USDT');
   const [amount, setAmount] = useState('');
   const [address, setAddress] = useState('');
+  // Shown once the server answers totp_required: accounts with 2FA confirm
+  // every withdrawal with an authenticator or backup code.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<WithdrawalResult | null>(null);
@@ -91,6 +101,8 @@ export default function WithdrawModal({
     if (open) return;
     setAmount('');
     setAddress('');
+    setNeedsCode(false);
+    setCode('');
     setError(null);
     setResult(null);
     setTouched({ amount: false, address: false });
@@ -141,6 +153,7 @@ export default function WithdrawModal({
     addressValid &&
     !exceedsBalance &&
     !loading &&
+    (!needsCode || code.trim().length > 0) &&
     available !== null;
 
   const showAmountError = touched.amount && amount.length > 0 && !amountValid;
@@ -156,7 +169,12 @@ export default function WithdrawModal({
     try {
       const response = await apiJson<WithdrawalResult>(path, {
         method: 'POST',
-        body: JSON.stringify({ amount, currency, address: address.trim() }),
+        body: JSON.stringify({
+          amount,
+          currency,
+          address: address.trim(),
+          ...(needsCode ? { code: code.trim() } : {}),
+        }),
       });
 
       showToast(
@@ -169,11 +187,15 @@ export default function WithdrawModal({
       setResult(response);
       onClose?.();
     } catch (err) {
+      if (err instanceof ApiError && (err.message === 'totp_required' || err.message === 'invalid_totp')) {
+        setNeedsCode(true);
+        setCode('');
+      }
       setError(messageForError(err));
     } finally {
       setLoading(false);
     }
-  }, [amount, address, currency, canSubmit, onClose]);
+  }, [amount, address, currency, canSubmit, needsCode, code, onClose]);
 
   const setMax = useCallback(() => {
     if (available === null) return;
@@ -257,7 +279,7 @@ export default function WithdrawModal({
             onClick={setMax}
             disabled={available === null}
           >
-            MAX
+            Max
           </button>
         </div>
       </div>
@@ -278,6 +300,26 @@ export default function WithdrawModal({
           aria-invalid={showAddressError}
         />
       </div>
+
+      {needsCode && (
+        <div className="wal__field">
+          <label className="wal__label" htmlFor="withdraw-code">
+            {t('wallet.wdCodeLabel')}
+          </label>
+          <input
+            id="withdraw-code"
+            className="wal__input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            spellCheck={false}
+            maxLength={16}
+            placeholder="123456"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            autoFocus
+          />
+        </div>
+      )}
 
       <p className="wal__hint">{t('wallet.wdMinNote', { amount: `$${MIN_WITHDRAWAL}` })}</p>
 

@@ -7,7 +7,6 @@ import {
   FlameIcon,
   GemIcon,
   SlotMachineIcon,
-  SparklesIcon,
   TimerIcon,
   TrendingDownIcon,
   ZapIcon,
@@ -116,7 +115,7 @@ export const SECTIONS: ReadonlyArray<{
   titleKey: string;
   icon: ComponentType<UiIconProps>;
 }> = [
-  { id: 'instant', titleKey: 'home.sections.originals', icon: SparklesIcon },
+  { id: 'instant', titleKey: 'home.sections.originals', icon: DicesIcon },
   { id: 'top', titleKey: 'home.sections.top', icon: FlameIcon },
   { id: 'new', titleKey: 'home.sections.new', icon: ZapIcon },
   { id: 'cards', titleKey: 'home.sections.cards', icon: CardsIcon },

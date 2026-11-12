@@ -5,7 +5,10 @@ import {
   NowPaymentsError,
   verifyIpnSignature,
 } from '../services/nowpayments.service';
+import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
+import { recordAccountFailure, throttled } from '../services/rateLimit.service';
+import { spendSecondFactor } from '../services/totp.service';
 import { pushBalanceToUser } from '../websocket/socket.server';
 import {
   createDeposit,
@@ -43,12 +46,24 @@ function isPlausibleAddress(value: unknown): value is string {
   );
 }
 
+const tooManyRequests = (reply: FastifyReply) =>
+  reply.code(429).send({
+    error: 'too_many_requests',
+    message: 'Too many requests. Please wait a few minutes and try again.',
+  });
+
+// Rate limits are keyed by account, not IP, so players behind one NAT do not
+// share a budget and a token used from many IPs still hits one ceiling.
+const userKey = (userId: string) => `user:${userId}`;
+
 export function registerPaymentRoutes(app: FastifyInstance) {
   app.post<{
     Body: { amount?: string; currency?: string; network?: string };
   }>('/api/payments/deposit', async (req, reply) => {
     const identity = identityFromRequest(req);
     if (!identity) return reply.code(401).send({ error: 'unauthorized' });
+
+    if (throttled(userKey(identity.userId), 'deposit')) return tooManyRequests(reply);
 
     const { amount, currency, network } = req.body ?? {};
 
@@ -80,10 +95,14 @@ export function registerPaymentRoutes(app: FastifyInstance) {
   });
 
   app.post<{
-    Body: { amount?: string; currency?: string; address?: string; network?: string };
+    Body: { amount?: string; currency?: string; address?: string; network?: string; code?: string };
   }>('/api/payments/withdraw', async (req, reply) => {
     const identity = identityFromRequest(req);
     if (!identity) return reply.code(401).send({ error: 'unauthorized' });
+
+    if (throttled(userKey(identity.userId), 'withdraw', identity.userId)) {
+      return tooManyRequests(reply);
+    }
 
     const { amount, currency, address, network } = req.body ?? {};
 
@@ -103,6 +122,31 @@ export function registerPaymentRoutes(app: FastifyInstance) {
     }
     if (network !== undefined && typeof network !== 'string') {
       return reply.code(400).send({ error: 'network must be a string' });
+    }
+
+    // A session token alone must not be enough to move money off the platform:
+    // accounts with an authenticator confirm every withdrawal with a code.
+    // 403 rather than 401 so the client does not treat it as an expired session.
+    const account = await prisma.user.findUnique({
+      where: { id: identity.userId },
+      select: { totpEnabled: true },
+    });
+    if (account?.totpEnabled) {
+      const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+      if (!code) {
+        return reply.code(403).send({
+          error: 'totp_required',
+          message: 'Enter the code from your authenticator app to confirm this withdrawal.',
+        });
+      }
+      if (!(await spendSecondFactor(identity.userId, code))) {
+        recordAccountFailure('withdraw', identity.userId);
+        req.log.warn({ userId: identity.userId, ip: req.ip }, 'withdrawal 2FA code rejected');
+        return reply.code(403).send({
+          error: 'invalid_totp',
+          message: 'That code is not valid. Use a code from your app or one of your backup codes.',
+        });
+      }
     }
 
     try {
@@ -262,6 +306,8 @@ export function registerPaymentRoutes(app: FastifyInstance) {
 }
 
 
+const PROVIDER_ERROR_DETAIL = 'The payment provider could not process this request. Please try again later.';
+
 function replyForPaymentError(
   err: unknown,
   reply: FastifyReply,
@@ -289,7 +335,12 @@ function replyForPaymentError(
   }
   if (err instanceof PaymentProviderError) {
     req.log.error({ err }, 'cryptomus request failed');
-    return reply.code(502).send({ error: 'provider_error', detail: err.message });
+    // Only our own "held for review" text is shown; raw provider messages can
+    // describe merchant-side state (balances, limits) and stay in the logs.
+    return reply.code(502).send({
+      error: 'provider_error',
+      detail: err.ambiguous ? err.message : PROVIDER_ERROR_DETAIL,
+    });
   }
   if (err instanceof NowPaymentsError) {
     const credentialProblem = err.status === 401 || err.status === 403;
@@ -298,7 +349,7 @@ function replyForPaymentError(
       return reply.code(503).send({ error: 'payments_unavailable' });
     }
     req.log.error({ err }, 'nowpayments request failed');
-    return reply.code(502).send({ error: 'provider_error', detail: err.message });
+    return reply.code(502).send({ error: 'provider_error', detail: PROVIDER_ERROR_DETAIL });
   }
   throw err;
 }

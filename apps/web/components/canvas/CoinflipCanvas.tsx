@@ -195,7 +195,7 @@ export function CoinflipCanvas({
           ctx.font = `700 12px ${FONT.body}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`YOUR PICK · ${pick}`, width / 2, hoverY + radius * 1.6);
+          ctx.fillText(`Your pick · ${pick === 'HEADS' ? 'Heads' : 'Tails'}`, width / 2, hoverY + radius * 1.6);
         }
       },
     [pick, spinning, reducedMotion]

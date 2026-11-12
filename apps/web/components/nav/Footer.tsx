@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { openConsentSettings } from '@/lib/consent';
 
 interface FooterLink {
   key: string;
@@ -110,7 +111,7 @@ export function Footer() {
     <footer className="foot" aria-label={t('footer.aria')}>
       <div className="foot__inner">
         <div className="foot__lede">
-          <span className="foot__brand">MAJOR</span>
+          <span className="foot__brand">Major</span>
           <p className="foot__tagline">{t('footer.tagline')}</p>
         </div>
 
@@ -137,6 +138,17 @@ export function Footer() {
                     )}
                   </li>
                 ))}
+                {column.key === 'footer.info' && (
+                  <li>
+                    <button
+                      type="button"
+                      className="foot__link foot__link--btn"
+                      onClick={openConsentSettings}
+                    >
+                      {t('footer.cookieSettings')}
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
           ))}

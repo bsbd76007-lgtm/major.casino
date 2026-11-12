@@ -138,7 +138,7 @@ export function LimboCanvas({
         if (settled) {
           ctx.fillStyle = win ? POS : NEG;
           ctx.font = `800 13px ${FONT.body}`;
-          ctx.fillText(win ? 'TARGET CLEARED' : 'BELOW TARGET', width / 2, readoutY + size * 0.72);
+          ctx.fillText(win ? 'Target cleared' : 'Below target', width / 2, readoutY + size * 0.72);
         }
 
         const pad = Math.min(width * 0.1, 52);
@@ -231,7 +231,7 @@ export function LimboCanvas({
 }
 
 
-function formatMultiplier(n: number): string {
+export function formatMultiplier(n: number): string {
   if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 0 });
   return n.toFixed(2);
 }

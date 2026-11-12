@@ -34,7 +34,4 @@ export const OPERATOR: OperatorDetails = {
   minimumAge: 18,
 };
 
-export const IS_LICENSED: boolean =
-  OPERATOR.licenceAuthority.trim() !== '' && OPERATOR.licenceNumber.trim() !== '';
-
 export const LEGAL_LAST_UPDATED = '2026-08-29';

@@ -33,7 +33,7 @@ export async function connect(port: number, userId: string, gameType: string) {
   const token = jwt.sign({ userId, role: 'USER', tv: 0 }, config.jwtSecret, {
     expiresIn: '5m',
   });
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws?token=${token}`);
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, ['major.v1', `bearer.${token}`]);
   const frames: Frame[] = [];
   const waiters: Array<() => void> = [];
   ws.on('message', (raw) => {

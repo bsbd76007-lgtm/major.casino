@@ -19,13 +19,22 @@ const LANES = 6;
 const RULES = ['rules_ui.highway1', 'rules_ui.highway2', 'rules_ui.highway3'];
 const SWIPE_PX = 24;
 const OBSTACLE_GAP_S = 0.7;
+const AIMED_TRAFFIC = 0.35;
 const ROCKET_MS = 240;
+const ROCKET_WARN_S = 0.6;
+const ROCKET_FIRST_S = 2.5;
+const ROCKET_GAP_MIN_S = 2.2;
+const ROCKET_GAP_MAX_S = 4.5;
 
 // Fractions of the canvas height per second. The road outruns the traffic, so
 // cars look overtaken rather than reversing towards the player.
 const ROAD_SPEED = 1.15;
 const TRAFFIC_SPEED = 0.7;
-const ROCKET_SPEED = 1;
+const ROCKET_SPEED = 1.9;
+const CAR_Y = 0.82;
+// Hit boxes run a little small, so a near miss stays a miss.
+const HIT_LANES = 0.6;
+const HIT_LENGTHS = 0.82;
 const DASHES = 10;
 const KERBS = 14;
 const PALMS = 3;
@@ -43,11 +52,11 @@ const TRAFFIC = [
 
 interface Obstacle {
   lane: number;
-  // Eases towards `lane`, so a car changing lane drifts over instead of jumping.
-  x: number;
   y: number;
   kind: 'rocket' | 'car';
   sprite: Sprite;
+  // Seconds a rocket keeps tracking the car before it launches.
+  warn: number;
 }
 
 interface Outcome {
@@ -74,17 +83,23 @@ export default function HighwayPage() {
   const carXRef = useRef(2);
   const obstaclesRef = useRef<Obstacle[]>([]);
   const nextObstacleRef = useRef(0);
+  const nextRocketRef = useRef(ROCKET_FIRST_S);
   const scrollRef = useRef(0);
   const hitAtRef = useRef<number | null>(null);
+  const smashedRef = useRef(false);
   const runningRef = useRef(false);
   runningRef.current = running;
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   const { busy, begin, settle, bet } = useGameRound('HIGHWAY', {
     on: {
       BET_ACCEPTED: (data) => {
         startedAtRef.current = performance.now() - Number(data.elapsedMs ?? 0);
         hitAtRef.current = null;
+        smashedRef.current = false;
         obstaclesRef.current = [];
+        nextRocketRef.current = ROCKET_FIRST_S;
         setOutcome(null);
         setMultiplier(1);
         setRunning(true);
@@ -99,7 +114,7 @@ export default function HighwayPage() {
     onResult: ({ win, payout, raw }) => {
       startedAtRef.current = null;
       setRunning(false);
-      if (!win) {
+      if (!win && !smashedRef.current) {
         // The rocket that ends the run comes straight down the car's lane.
         hitAtRef.current = performance.now();
         sfx('explode');
@@ -115,12 +130,9 @@ export default function HighwayPage() {
     if (socket.isOpen) send('RESUME', 'HIGHWAY');
   }, [socket.isOpen, send]);
 
-  // A lane holding an obstacle next to the car can't be entered, so the car
-  // never drives through one: only the seeded end of the run stops it.
   const steer = useCallback((step: -1 | 1) => {
-    const to = Math.min(LANES - 1, Math.max(0, laneRef.current + step));
-    const blocked = obstaclesRef.current.some((o) => o.lane === to && o.y > 0.62 && o.y < 0.98);
-    if (!blocked) laneRef.current = to;
+    if (smashedRef.current) return;
+    laneRef.current = Math.min(LANES - 1, Math.max(0, laneRef.current + step));
   }, []);
 
   useEffect(() => {
@@ -138,30 +150,39 @@ export default function HighwayPage() {
         const dt = Math.min(delta, 50) / 1000;
         const now = performance.now();
         const started = startedAtRef.current;
-        const live = runningRef.current && started !== null;
+        const live = runningRef.current && started !== null && !smashedRef.current;
         if (live) {
           setMultiplier(Math.exp((HIGHWAY.growthRatePerSec * (now - started)) / 1000));
           scrollRef.current = (scrollRef.current + dt * ROAD_SPEED) % 1;
           nextObstacleRef.current -= dt;
           if (nextObstacleRef.current <= 0) {
             nextObstacleRef.current = OBSTACLE_GAP_S;
-            const lane = Math.floor(Math.random() * LANES);
-            const rocket = Math.random() < 0.3;
             obstaclesRef.current.push({
-              lane,
-              x: lane,
+              lane: Math.random() < AIMED_TRAFFIC ? laneRef.current : Math.floor(Math.random() * LANES),
               y: -0.15,
-              kind: rocket ? 'rocket' : 'car',
-              sprite: rocket ? ROCKET : TRAFFIC[Math.floor(Math.random() * TRAFFIC.length)],
+              kind: 'car',
+              sprite: TRAFFIC[Math.floor(Math.random() * TRAFFIC.length)],
+              warn: 0,
+            });
+          }
+          nextRocketRef.current -= dt;
+          if (nextRocketRef.current <= 0) {
+            nextRocketRef.current = ROCKET_GAP_MIN_S + Math.random() * (ROCKET_GAP_MAX_S - ROCKET_GAP_MIN_S);
+            obstaclesRef.current.push({
+              lane: laneRef.current,
+              y: -0.15,
+              kind: 'rocket',
+              sprite: ROCKET,
+              warn: ROCKET_WARN_S,
             });
           }
           for (const o of obstaclesRef.current) {
-            o.y += dt * (o.kind === 'rocket' ? ROCKET_SPEED : TRAFFIC_SPEED);
-            // Anything about to reach the car's lane moves aside first.
-            if (o.lane === laneRef.current && o.y > 0.5 && o.y < 0.98) {
-              o.lane += o.lane === 0 ? 1 : o.lane === LANES - 1 ? -1 : Math.random() < 0.5 ? 1 : -1;
+            if (o.warn > 0) {
+              o.warn -= dt;
+              o.lane = laneRef.current;
+            } else {
+              o.y += dt * (o.kind === 'rocket' ? ROCKET_SPEED : TRAFFIC_SPEED);
             }
-            o.x += (o.lane - o.x) * Math.min(1, dt * 12);
           }
           obstaclesRef.current = obstaclesRef.current.filter((o) => o.y < 1.2);
         }
@@ -172,12 +193,34 @@ export default function HighwayPage() {
 
         const carH = Math.min(laneW * 1.5, 84);
         for (const o of obstaclesRef.current) {
-          drawSprite(ctx, o.sprite, shoulder + (o.x + 0.5) * laneW, o.y * height, carH);
+          if (o.warn > 0) {
+            ctx.fillStyle = Math.floor(o.warn * 12) % 2 ? 'rgba(239, 68, 68, .34)' : 'rgba(239, 68, 68, .14)';
+            ctx.fillRect(shoulder + o.lane * laneW, 0, laneW, height);
+          } else {
+            drawSprite(ctx, o.sprite, shoulder + (o.lane + 0.5) * laneW, o.y * height, carH);
+          }
         }
 
         carXRef.current += (laneRef.current - carXRef.current) * Math.min(1, dt * 14);
         const carX = shoulder + (carXRef.current + 0.5) * laneW;
-        const carY = height * 0.82;
+        const carY = height * CAR_Y;
+
+        if (live) {
+          const smashed = obstaclesRef.current.some(
+            (o) =>
+              o.warn <= 0 &&
+              Math.abs(o.lane - carXRef.current) < HIT_LANES &&
+              Math.abs(o.y * height - carY) < carH * HIT_LENGTHS
+          );
+          if (smashed) {
+            smashedRef.current = true;
+            // Already past the fly-in, so the explosion plays on this frame.
+            hitAtRef.current = now - ROCKET_MS;
+            sfx('explode');
+            sendRef.current('COLLIDE', 'HIGHWAY');
+          }
+        }
+
         const hitAt = hitAtRef.current;
         const hit = hitAt === null ? null : Math.min(1, (now - hitAt) / ROCKET_MS);
         if (hit === null || hit < 1) drawSprite(ctx, PLAYER, carX, carY, carH);
@@ -291,6 +334,7 @@ export default function HighwayPage() {
               bet('BET', { amount, currency: balance.currency });
             }}
             onCashout={() => {
+              if (smashedRef.current) return;
               begin();
               send('CASHOUT', 'HIGHWAY');
             }}

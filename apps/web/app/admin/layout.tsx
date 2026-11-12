@@ -17,7 +17,7 @@ import '@/app/admin/admin.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Major Casino — Admin',
+  title: 'Major Casino | Admin',
   robots: { index: false, follow: false },
 };
 

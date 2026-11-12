@@ -142,7 +142,3 @@ export function useLanguage(): LanguageContextValue {
   }
   return context;
 }
-
-export function useTranslation(): LanguageContextValue['t'] {
-  return useLanguage().t;
-}

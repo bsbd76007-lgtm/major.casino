@@ -56,9 +56,9 @@ import {
   drawSymbol,
   easeOutBack,
   makeStrip,
-  roundRect,
 } from './slotMachine/symbols';
 import { CSS, STYLE_ID } from './slotMachine/styles';
+import { roundedRect } from '@/lib/canvasShapes';
 
 export type { SlotSounds, SlotSpinResponse } from './slotMachine/choreography';
 
@@ -203,7 +203,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       const message =
         err instanceof ApiError
           ? err.message
-          : 'Could not reach the game server — no bet was placed';
+          : 'Could not reach the game server. No bet was placed';
       if (err instanceof ApiError && err.status === 402) setNeedsFunds(true);
       setError(message);
       holdBalance(null);
@@ -323,7 +323,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
           if (lit) {
             // A winning cell sits on a solid plate in its gem's colour.
             const plate = Math.min(cellW, cellH) * 0.9;
-            roundRect(ctx, cx - plate / 2, cy - plate / 2, plate, plate, plate * 0.14);
+            roundedRect(ctx, cx - plate / 2, cy - plate / 2, plate, plate, plate * 0.14);
             ctx.fillStyle = SYMBOL_COLOURS[symbol].edge;
             ctx.fill();
             drawSymbol(ctx, symbol, cx, cy, symbolSize);
@@ -385,7 +385,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         ctx.globalAlpha = 0.95;
         ctx.lineWidth = Math.max(2, cellH * 0.03);
         for (const [reelIndex, row] of line.cells) {
-          roundRect(
+          roundedRect(
             ctx,
             reelIndex * cellW + cellW * 0.06,
             row * cellH + cellH * 0.06,

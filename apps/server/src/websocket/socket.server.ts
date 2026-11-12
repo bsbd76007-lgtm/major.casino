@@ -1352,8 +1352,8 @@ function handleBlackjackResume(ws: WebSocket, userId: string) {
 
 // --- Highway ------------------------------------------------------------------
 
-async function recordHighway(state: HighwayState, payout: string, multiplier: number, cashedOut: boolean) {
-  const resultData = { cashedOut, endAt: state.endAt, roundId: state.roundId };
+async function recordHighway(state: HighwayState, payout: string, multiplier: number, cashedOut: boolean, collided = false) {
+  const resultData = { cashedOut, collided, endAt: state.endAt, roundId: state.roundId };
   return prisma.gameSession.create({
     data: {
       userId: state.userId,
@@ -1370,12 +1370,13 @@ async function recordHighway(state: HighwayState, payout: string, multiplier: nu
   });
 }
 
-async function settleHighwayCrash(state: HighwayState) {
+async function settleHighwayCrash(state: HighwayState, collided = false) {
   if (state.settled) return;
   state.settled = true;
+  if (state.timer) clearTimeout(state.timer);
   gameState.highway.delete(state.userId);
   const balance = await getBalance(state.userId, state.currency);
-  const session = await recordHighway(state, '0', 0, false);
+  const session = await recordHighway(state, '0', 0, false, collided);
   accrueAffiliate({
     gameType: 'HIGHWAY',
     userId: state.userId,
@@ -1493,6 +1494,14 @@ async function handleHighwayCashout(ws: WebSocket, userId: string) {
   });
 }
 
+// The player's own collision forfeits the run. Traffic only exists on the
+// client, so this is the one frame that can end a round early, and it can only
+// lose the stake: ignoring it leaves the seeded end, never a better result.
+async function handleHighwayCollision(userId: string) {
+  const state = gameState.highway.get(userId);
+  if (state) await settleHighwayCrash(state, true);
+}
+
 function handleHighwayResume(ws: WebSocket, userId: string) {
   const state = gameState.highway.get(userId);
   if (!state) return send(ws, { type: 'RESUME_NONE', data: { gameType: 'HIGHWAY' } });
@@ -1544,6 +1553,10 @@ async function route(ws: WebSocket, userId: string, msg: ClientMessage, username
       if (gameType === 'CHICKEN') return handleChickenResume(ws, userId);
       if (gameType === 'MINES') return handleMinesResume(ws, userId);
       return fail(ws, `RESUME is not supported for ${gameType}`);
+
+    case 'COLLIDE':
+      if (gameType !== 'HIGHWAY') return fail(ws, 'COLLIDE is only valid for HIGHWAY');
+      return handleHighwayCollision(userId);
 
     case 'CHAT':
       return handleChat(ws, userId, username, payload);

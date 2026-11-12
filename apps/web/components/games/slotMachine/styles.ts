@@ -18,10 +18,10 @@ export const CSS = `
 .slot__marquee { display: flex; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 14px; padding: 0 4px; }
 .slot__title { margin: 0; font-family: var(--mj-display); font-size: 17px; font-weight: 800;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--mj-gold); }
+color: var(--mj-gold); }
 .slot__meta { display: flex; gap: 8px; }
 .slot__chip { padding: 4px 10px; font-family: var(--mj-num); font-size: 11px; font-weight: 700;
-  letter-spacing: .04em; text-transform: uppercase; color: var(--mj-muted);
+color: var(--mj-muted);
   background: #151a22; border: 1px solid rgba(224,176,85,.22); border-radius: 999px;
   font-variant-numeric: tabular-nums; }
 .slot__chip--win { color: #141419; background: var(--mj-gold); border-color: var(--mj-gold); }
@@ -34,7 +34,7 @@ export const CSS = `
 .slot__bigwin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex;
   flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; white-space: nowrap;
   background: #0d1016; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
-.slot__bigwin span { font-family: var(--mj-display); font-size: 14px; color: var(--mj-gold); text-transform: uppercase; }
+.slot__bigwin span { font-family: var(--mj-display); font-size: 14px; color: var(--mj-gold); }
 .slot__bigwin b { font-family: var(--mj-num); font-size: 28px; color: #fff; }
 
 
@@ -44,8 +44,7 @@ export const CSS = `
 @media (min-width: 1024px) { .slot__panel { width: 340px; } }
 
 .slot__label { display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+  margin-bottom: 8px; font-size: 11px; font-weight: 700;color: var(--mj-dim); }
 .slot__label b { font-size: 13px; color: var(--mj-gold); letter-spacing: 0;
   font-variant-numeric: tabular-nums; }
 
@@ -69,8 +68,7 @@ export const CSS = `
 .slot__mod:disabled { opacity: .45; cursor: not-allowed; }
 
 .slot__spin { position: relative; width: 100%; padding: 12px; overflow: hidden;
-  font-family: var(--mj-display); font-size: 17px; font-weight: 800; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--mj-on-accent);
+  font-family: var(--mj-display); font-size: 17px; font-weight: 800;color: var(--mj-on-accent);
   background: var(--mj-accent-deep); border: none;
   border-radius: var(--mj-r-lg); cursor: pointer;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
@@ -114,8 +112,7 @@ export const CSS = `
 .slot__paytable { border-top: 1px solid rgba(224,176,85,.18); padding-top: 14px; }
 .slot__paytable-grid { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 10px;
   font-size: 11px; font-variant-numeric: tabular-nums; }
-.slot__paytable-head { font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--mj-dim); }
+.slot__paytable-head { font-weight: 800; color: var(--mj-dim); }
 .slot__paytable-sym { display: flex; align-items: center; gap: 6px; color: var(--mj-muted);
   font-weight: 700; }
 .slot__paytable-val { text-align: right; color: var(--mj-muted); font-family: var(--mj-num); }

@@ -307,7 +307,7 @@ export function CrashCanvas({
         if (phase === 'BETTING') {
           ctx.fillStyle = BOARD.muted;
           ctx.font = `600 12px ${FONT.body}`;
-          ctx.fillText('NEXT ROUND', cx, cy - 26);
+          ctx.fillText('Next round', cx, cy - 26);
           ctx.fillStyle = BOARD.text;
           ctx.font = `700 46px ${FONT.num}`;
           const seconds = Math.max(0, (bettingMsRemaining ?? 0) / 1000);
@@ -333,17 +333,17 @@ export function CrashCanvas({
           ctx.fillText(`${live.toFixed(2)}×`, cx, cy);
 
           if (busted || cashed) {
-            const left = cashedOutAt != null ? ` · YOU LEFT AT ${cashedOutAt.toFixed(2)}×` : '';
+            const left = cashedOutAt != null ? ` · you left at ${cashedOutAt.toFixed(2)}×` : '';
             ctx.fillStyle = busted ? BUST : CASHED;
             ctx.font = `800 14px ${FONT.body}`;
             ctx.fillText(
               busted
                 ? cashedOutAt != null
-                  ? `FLEW TO ${live.toFixed(2)}×${left}`
-                  : 'CRASHED'
+                  ? `Flew to ${live.toFixed(2)}×${left}`
+                  : 'Crashed'
                 : flyingOn
-                  ? `STILL FLYING${left}`
-                  : 'CASHED OUT',
+                  ? `Still flying${left}`
+                  : 'Cashed out',
               cx,
               cy + 44
             );

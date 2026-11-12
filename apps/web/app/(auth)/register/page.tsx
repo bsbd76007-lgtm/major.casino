@@ -194,7 +194,7 @@ function RegisterForm() {
   if (challenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">MAJOR</span>
+        <span className="auth__brand">Major</span>
         <h1 className="auth__title">{t('auth.verifyEmailTitle')}</h1>
         <p className="auth__sub">
           {t('auth.verifyEmailSub', { digits: OTP_DIGITS })}{' '}
@@ -266,7 +266,7 @@ function RegisterForm() {
 
   return (
     <div className="auth__card">
-      <span className="auth__brand">MAJOR</span>
+      <span className="auth__brand">Major</span>
       <h1 className="auth__title">{t('auth.createAccountTitle')}</h1>
       <p className="auth__sub">
         {t('auth.createAccountSub')}

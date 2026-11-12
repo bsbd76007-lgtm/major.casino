@@ -49,8 +49,7 @@ const CSS = `
 .authm__close:hover { color: var(--mj-text); background: var(--mj-hover); }
 .authm__field { margin-bottom: 12px; }
 .authm__field label { display: block; margin-bottom: 6px; font-size: 11px;
-  font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--mj-muted); }
+  font-weight: 700;color: var(--mj-muted); }
 .authm__input { width: 100%; box-sizing: border-box; padding: 6px 8px;
   font: inherit; font-size: 13px; color: var(--mj-text); background: var(--mj-sunken);
   border: 1px solid var(--mj-hairline); border-radius: var(--mj-r); outline: none;
@@ -221,7 +220,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         setView('reset');
         setNotice(
           result.devCode
-            ? `Development mode — your code is ${result.devCode}.`
+            ? `Development mode: your code is ${result.devCode}.`
             : 'If an account exists with this email, a reset code has been sent.'
         );
         focusFirstOtpBox();

@@ -23,6 +23,7 @@ import {
   rejectWithdrawal,
   AccountFrozenError,
   WalletNotFoundError,
+  WithdrawalStateError,
 } from './ledger.service';
 
 const D = Prisma.Decimal;
@@ -595,18 +596,41 @@ async function handlePayoutWebhook(
   });
   if (!withdrawal) return { handled: false };
 
+  // A payout that has already settled or failed is final. Without this guard a
+  // late or replayed failure event would refund a payout that was already sent.
+  if (isSettled(withdrawal.status) || isPayoutFailure(withdrawal.status)) {
+    return { handled: true };
+  }
+
+  if (isSettled(status)) {
+    // Close the ledger row in the same transaction, so the reservation can no
+    // longer be refunded by rejectWithdrawal (which only acts on PENDING rows).
+    await prisma.$transaction(async (tx) => {
+      await tx.withdrawal.update({
+        where: { id: withdrawal.id },
+        data: { status, ...(txHash ? { txHash } : {}) },
+      });
+      await tx.transaction.updateMany({
+        where: { id: withdrawal.transactionId, type: TransactionType.WITHDRAWAL, status: 'PENDING' },
+        data: { status: 'COMPLETED' },
+      });
+    });
+    return { handled: true };
+  }
+
   await prisma.withdrawal.update({
     where: { id: withdrawal.id },
     data: { status, ...(txHash ? { txHash } : {}) },
   });
 
-  if (isPayoutFailure(status) && !isPayoutFailure(withdrawal.status)) {
+  if (isPayoutFailure(status)) {
     try {
       await rejectWithdrawal({
         transactionId: withdrawal.transactionId,
         auditWithin: async () => undefined,
       });
-    } catch {
+    } catch (err) {
+      if (!(err instanceof WithdrawalStateError)) throw err;
     }
   }
 

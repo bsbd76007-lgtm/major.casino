@@ -88,7 +88,7 @@ const CSS = `
 
 .acc__section { margin-bottom: 16px; }
 .acc__section-title { margin: 0 0 8px; font-size: 11px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-dim); }
+color: var(--mj-dim); }
 .acc__rows { display: flex; flex-direction: column; gap: 1px; overflow: hidden;
   background: var(--mj-line); border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg); }
 .acc__row { display: flex; align-items: center; justify-content: space-between;
@@ -102,8 +102,7 @@ const CSS = `
 .acc__val--big { font-size: 16px; color: var(--mj-pos); }
 
 .acc__copy { flex: 0 0 auto; margin-left: 8px; padding: 4px 8px; font-family: inherit;
-  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--mj-muted); background: var(--mj-panel-2); border: 1px solid var(--mj-line); border-radius: var(--mj-r);
+  font-size: 10px; font-weight: 700;color: var(--mj-muted); background: var(--mj-panel-2); border: 1px solid var(--mj-line); border-radius: var(--mj-r);
   cursor: pointer; transition: color var(--mj-t), background var(--mj-t); }
 .acc__copy:hover { color: var(--mj-text); background: var(--mj-line); }
 .acc__copy:focus-visible { outline: none; box-shadow: var(--mj-ring); }
@@ -148,7 +147,7 @@ const CSS = `
 
 .acc__field { margin-bottom: 12px; }
 .acc__field label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700;
-  letter-spacing: .08em; text-transform: uppercase; color: var(--mj-dim); }
+color: var(--mj-dim); }
 .acc__input { width: 100%; box-sizing: border-box; padding: 6px 8px; font-family: inherit;
   font-size: 13px; color: var(--mj-text); background: var(--mj-sunken);
   border: 1px solid var(--mj-hairline); border-radius: var(--mj-r); outline: none;

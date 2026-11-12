@@ -7,6 +7,7 @@ import {
   usePrefersReducedMotion,
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
+import { roundedRect } from '@/lib/canvasShapes';
 import { sfx } from '@/lib/sound';
 
 import { BOARD, FONT, GOLD, TABLES, alpha, neu, shade } from './three';
@@ -195,7 +196,6 @@ export function PlinkoCanvas({
             y = fromY + (toY - fromY) * (t * t) - Math.sin(t * Math.PI) * rowGap * 0.14;
           }
 
-
           neu(ctx, () => {
             ctx.beginPath();
             ctx.arc(x, y, BALL_R, 0, Math.PI * 2);
@@ -241,24 +241,6 @@ export function PlinkoCanvas({
       aria-label={label}
     />
   );
-}
-
-function roundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-): void {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
 }
 
 function slotLabel(m: number): string {

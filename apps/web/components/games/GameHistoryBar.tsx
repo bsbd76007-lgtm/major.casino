@@ -39,8 +39,7 @@ const STYLE_ID = 'mj-history-bar-styles';
 const CSS = `
 .mj-hist { display: flex; align-items: center; gap: 10px; width: 100%;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-.mj-hist__label { flex: 0 0 auto; font-size: 11px; font-weight: 600; letter-spacing: .05em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.mj-hist__label { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--mj-dim); }
 .mj-hist__scroll { position: relative; flex: 1 1 auto; min-width: 0; display: flex;
   gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none;
   -ms-overflow-style: none; scroll-behavior: smooth; }

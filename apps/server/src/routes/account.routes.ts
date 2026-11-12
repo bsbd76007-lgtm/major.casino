@@ -1,10 +1,10 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'crypto';
 import { Prisma } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
-import { identityFromRequest } from '../middleware/auth';
+import { requireUser } from '../middleware/auth';
 import { clearThrottle, recordAccountFailure, throttled } from '../services/rateLimit.service';
 import {
   generateBackupCodes,
@@ -19,15 +19,6 @@ import { botUsername, createLinkToken, sendTelegram } from '../services/telegram
 import { gameState } from '../websocket/gameState.store';
 
 const OPEN_WITHDRAWALS = ['PENDING', 'PENDING_ADMIN_REVIEW', 'CONFIRMING'] as const;
-
-function requireUser(req: FastifyRequest, reply: FastifyReply): string | null {
-  const identity = identityFromRequest(req);
-  if (!identity) {
-    void reply.code(401).send({ error: 'unauthorized' });
-    return null;
-  }
-  return identity.userId;
-}
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';

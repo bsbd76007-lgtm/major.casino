@@ -453,6 +453,8 @@ model PromoCode {
   expiresAt       DateTime?
   active          Boolean   @default(true)
   note            String?
+  /// Revshare points each VIP rank gains, keyed by rank name; absent ranks can't redeem.
+  rankBonuses     Json      @default("{}")
   createdAt       DateTime  @default(now())
 
   redemptions PromoRedemption[]

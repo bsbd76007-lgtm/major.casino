@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
   title: {
-    default: 'Major Casino — Provably fair casino games',
-    template: '%s — Major Casino',
+    default: 'Major Casino | Provably fair casino games',
+    template: '%s | Major Casino',
   },
   description:
     'Provably fair casino games with verifiable outcomes. Every roll, drop and card is committed to a published seed hash before it is dealt, so any round can be checked after the fact.',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Major Casino',
-    title: 'Major Casino — Provably fair casino games',
+    title: 'Major Casino | Provably fair casino games',
     description:
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
     locale: 'en_US',
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Major Casino — Provably fair casino games',
+    title: 'Major Casino | Provably fair casino games',
     description:
       'Every outcome is committed to a published seed hash before the round is dealt, so it can be verified afterwards.',
   },

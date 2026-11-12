@@ -56,13 +56,6 @@ export interface SlotSounds {
   onLose: () => void;
 }
 
-export const SILENT: SlotSounds = {
-  onSpinStart: () => {},
-  onReelStop: () => {},
-  onWin: () => {},
-  onLose: () => {},
-};
-
 // Spin and reel-stop clicks go through the app-wide sound engine, so the
 // game's sound toggle governs them; the win and loss stings come from the
 // stage reaction when the result is revealed.

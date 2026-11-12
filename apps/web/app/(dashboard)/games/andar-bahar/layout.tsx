@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Andar Bahar',
   description:
-    'A joker is turned and cards fall left and right until one matches — call the side. Provably fair, settled before the deal.',
+    'A joker is turned and cards fall left and right until one matches. Pick the side. Provably fair, settled before the deal.',
   path: '/games/andar-bahar',
 });
 

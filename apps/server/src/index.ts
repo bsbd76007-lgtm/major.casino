@@ -10,6 +10,13 @@ import { registerSessionGuard } from './middleware/auth';
 import { registerRoutes } from './routes';
 import { startTelegramBot } from './services/telegram.bot';
 import { startWeeklyBonus } from './services/weeklyBonus.service';
+import { WS_PROTOCOL } from './websocket/auth.middleware';
+
+// Older clients still put the session JWT in the socket URL. Request logs must
+// never carry it, so the value is masked before the URL is serialised.
+function redactUrl(url: string | undefined): string | undefined {
+  return url?.replace(/([?&]token=)[^&]*/gi, '$1[redacted]');
+}
 
 export async function buildApp(options: { logger?: boolean } = {}) {
   const hops = config.trustProxyHops;
@@ -20,6 +27,17 @@ export async function buildApp(options: { logger?: boolean } = {}) {
     trustProxy: hops > 0 ? (_address: string, hop: number) => hop < hops : false,
     logger: options.logger === false ? false : {
       level: config.env === 'production' ? 'info' : 'debug',
+      serializers: {
+        req(req) {
+          return {
+            method: req.method,
+            url: redactUrl(req.url),
+            host: req.host,
+            remoteAddress: req.ip,
+            remotePort: req.socket?.remotePort,
+          };
+        },
+      },
       transport:
         config.env === 'production'
           ? undefined
@@ -61,7 +79,13 @@ export async function buildApp(options: { logger?: boolean } = {}) {
   });
 
   await app.register(websocket, {
-    options: { maxPayload: 1 << 20 },
+    options: {
+      maxPayload: 1 << 20,
+      // The client offers [WS_PROTOCOL, 'bearer.<jwt>']; only the fixed name is
+      // ever echoed back, so the token is never reflected in a response header.
+      handleProtocols: (protocols: Set<string>) =>
+        protocols.has(WS_PROTOCOL) ? WS_PROTOCOL : false,
+    },
   });
 
   app.get('/', async () => ({

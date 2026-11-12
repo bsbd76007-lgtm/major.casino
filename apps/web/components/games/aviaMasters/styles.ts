@@ -21,7 +21,7 @@ export const CSS = `
   background: rgba(8,17,27,.72); border: 1px solid rgba(148,163,184,.22);
   border-radius: var(--mj-r-lg); }
 .avia__tile-label { display: block; font-size: 9.5px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-dim); }
+color: var(--mj-dim); }
 .avia__tile-value { display: block; margin-top: 2px; font-size: 15px; font-weight: 800;
   font-variant-numeric: tabular-nums; color: var(--mj-text); }
 .avia__tile--mult .avia__tile-value { color: var(--mj-pos); }
@@ -44,8 +44,7 @@ export const CSS = `
 @media (min-width: 1024px) { .avia__panel { width: 320px; } }
 
 .avia__label { display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+  margin-bottom: 6px; font-size: 10.5px; font-weight: 700;color: var(--mj-dim); }
 .avia__label b { font-size: 12.5px; color: var(--mj-muted); letter-spacing: 0; }
 
 .avia__inputs { display: flex; gap: 6px; }
@@ -75,8 +74,7 @@ export const CSS = `
 .avia__standing { display: flex; flex-direction: column; gap: 2px; width: 100%;
   padding: 8px 10px; text-align: center; border-radius: var(--mj-r-lg);
   background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.35); }
-.avia__standing span { font-size: 10.5px; font-weight: 800; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-gold); }
+.avia__standing span { font-size: 10.5px; font-weight: 800; color: var(--mj-gold); }
 .avia__standing b { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums;
   color: var(--mj-gold-soft); }
 .avia__standing small { font-size: 11px; color: rgba(253,224,71,.75); }

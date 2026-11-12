@@ -53,8 +53,8 @@ export const POS_SOFT = '#86bda6';
 export const NEG = '#c25560';
 
 export const FONT = {
-  display: "'Unbounded', 'Manrope', ui-sans-serif, system-ui, sans-serif",
-  body: "'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif",
+  display: "'Nunito', ui-sans-serif, system-ui, sans-serif",
+  body: "'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif",
   num: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const;
 

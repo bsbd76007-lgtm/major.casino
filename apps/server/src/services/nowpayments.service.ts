@@ -103,10 +103,6 @@ async function request<T>(
   return parsed as T;
 }
 
-export async function nowPaymentsStatus(): Promise<{ message: string }> {
-  return request<{ message: string }>('/status', { method: 'GET' });
-}
-
 export function isPayoutConfigured(): boolean {
   return (
     isNowPaymentsConfigured() &&

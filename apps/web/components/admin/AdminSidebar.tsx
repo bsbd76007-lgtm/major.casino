@@ -90,6 +90,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: '✦',
         hint: 'Hold a draw, publish winners',
       },
+      {
+        href: '/admin/promocodes',
+        label: 'Promo codes',
+        icon: '%',
+        hint: 'Revshare codes by VIP rank',
+      },
     ],
   },
   {

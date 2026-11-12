@@ -81,9 +81,6 @@ function stage(bg: string, floor: string, spot: string) {
   );
 }
 
-const sparkle = (x: number, y: number, r: number, c = '#fff') =>
-  `<path d="M${x} ${y - r}L${x + r * 0.22} ${y - r * 0.22}L${x + r} ${y}L${x + r * 0.22} ${y + r * 0.22}L${x} ${y + r}L${x - r * 0.22} ${y + r * 0.22}L${x - r} ${y}L${x - r * 0.22} ${y - r * 0.22}Z" fill="${c}"/>`;
-
 export const TOURNAMENT_ART: Record<string, string> = {
   'weekly-race': svg(640, 400, stage('#0c3a2c', '#082b20', 'rgba(38,161,123,.22)') + `
     <g fill="#26A17B"><ellipse cx="130" cy="330" rx="62" ry="20" fill="#1a7d5f"/><rect x="68" y="282" width="124" height="48" fill="#1a7d5f"/><ellipse cx="130" cy="282" rx="62" ry="20"/><ellipse cx="510" cy="332" rx="62" ry="20" fill="#1a7d5f"/><rect x="448" y="254" width="124" height="78" fill="#1a7d5f"/><ellipse cx="510" cy="254" rx="62" ry="20"/></g>
@@ -93,7 +90,7 @@ export const TOURNAMENT_ART: Record<string, string> = {
     <path d="M240 78H200C200 132 218 158 252 164M400 78H440C440 132 422 158 388 164" fill="none" stroke="#d3a54b" stroke-width="15"/>
     <rect x="232" y="48" width="176" height="16" fill="#f6dc9c"/>
     <circle cx="320" cy="134" r="38" fill="#26A17B"/><text x="320" y="151" fill="#fff" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="800" font-size="46" text-anchor="middle">₮</text>
-    ${sparkle(170, 90, 16, '#f6dc9c')}${sparkle(476, 70, 12)}${sparkle(528, 170, 9, '#f6dc9c')}`),
+    `),
 
   car: svg(640, 400, stage('#2a0f14', '#1a090c', 'rgba(226,59,59,.18)') + `
     <path d="M58 300C56 268 76 252 126 240L206 208C248 188 372 182 432 214L502 246C556 252 590 268 586 306 584 322 572 326 556 326H82C68 326 60 318 58 300Z" fill="#d42a2a"/>
@@ -108,7 +105,7 @@ export const TOURNAMENT_ART: Record<string, string> = {
     <circle cx="170" cy="320" r="44" fill="#0b0c10"/><circle cx="170" cy="320" r="26" fill="#9aa0ad"/><circle cx="170" cy="320" r="8" fill="#0b0c10"/>
     <circle cx="474" cy="320" r="44" fill="#0b0c10"/><circle cx="474" cy="320" r="26" fill="#9aa0ad"/><circle cx="474" cy="320" r="8" fill="#0b0c10"/>
     <path d="M170 294V346M144 320H196M474 294V346M448 320H500" stroke="#0b0c10" stroke-width="4"/>
-    ${sparkle(120, 90, 14, '#f6dc9c')}${sparkle(530, 110, 18)}${sparkle(470, 56, 8, '#f6dc9c')}`),
+    `),
 
   iphone: svg(640, 400, stage('#141a3a', '#0d1129', 'rgba(127,180,232,.16)') + `
     <g transform="rotate(-9 250 190)"><rect x="176" y="44" width="150" height="300" rx="28" fill="#3b4258"/><rect x="184" y="52" width="134" height="284" rx="22" fill="#232838"/>
@@ -117,7 +114,7 @@ export const TOURNAMENT_ART: Record<string, string> = {
       <rect x="321" y="200" width="138" height="145" fill="#173f9e"/><circle cx="390" cy="160" r="52" fill="#7fb4e8"/><circle cx="390" cy="160" r="32" fill="#b5d6f5"/>
       <rect x="362" y="58" width="56" height="16" rx="8" fill="#0b0c10"/>
       <rect x="340" y="262" width="100" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="356" y="282" width="68" height="8" rx="4" fill="#fff" opacity=".5"/></g>
-    ${sparkle(120, 120, 16, '#b5d6f5')}${sparkle(540, 90, 13)}${sparkle(528, 250, 8, '#b5d6f5')}`),
+    `),
 
   macbook: svg(640, 400, stage('#1b1b22', '#111116', 'rgba(255,255,255,.07)') + `
     <path d="M150 62C150 50 160 42 172 42H468C480 42 490 50 490 62V286H150Z" fill="#8f949f"/>
@@ -131,7 +128,7 @@ export const TOURNAMENT_ART: Record<string, string> = {
     <path d="M92 286H548L574 324C576 330 572 334 566 334H74C68 334 64 330 66 324Z" fill="#b6bac4"/>
     <path d="M66 324C64 330 68 334 74 334H566C572 334 576 330 574 324Z" fill="#8f949f"/>
     <rect x="270" y="286" width="100" height="10" rx="4" fill="#8f949f"/>
-    ${sparkle(96, 110, 15)}${sparkle(556, 92, 12, '#f0cb85')}`),
+    `),
 };
 
 // --- RevShare, 640 × 360 -----------------------------------------------------
@@ -165,7 +162,7 @@ export function revshareFlowArt(): string {
     <g transform="rotate(-10 480 120)"><rect x="432" y="72" width="96" height="96" rx="20" fill="#1f57d6"/>${dot(456, 96)}${dot(504, 96)}${dot(480, 120)}${dot(456, 144)}${dot(504, 144)}</g>
     <ellipse cx="800" cy="162" rx="46" ry="15" fill="#a87b28"/><rect x="754" y="122" width="92" height="40" fill="#a87b28"/><ellipse cx="800" cy="122" rx="46" ry="15" fill="#c99a3e"/>
     <rect x="754" y="88" width="92" height="34" fill="#c99a3e"/><ellipse cx="800" cy="88" rx="46" ry="15" fill="#f0cb85"/>
-    ${sparkle(862, 62, 11, '#f6dc9c')}${sparkle(738, 56, 8)}`);
+    `);
 }
 
 // --- Messenger, 640 × 360 ----------------------------------------------------
@@ -187,7 +184,7 @@ export function messengerArt(): string {
     <path d="M464 150V122C464 88 524 88 524 122V150" fill="none" stroke="#e0b055" stroke-width="13"/>
     <circle cx="494" cy="184" r="12" fill="#2a1a03"/><rect x="489" y="186" width="10" height="24" rx="4" fill="#2a1a03"/>
     <g fill="#7fb4e8" opacity=".85"><rect x="80" y="86" width="96" height="10" rx="5"/><rect x="104" y="108" width="72" height="10" rx="5"/><rect x="72" y="130" width="104" height="10" rx="5"/><rect x="118" y="218" width="58" height="10" rx="5"/><rect x="88" y="240" width="88" height="10" rx="5"/></g>
-    ${sparkle(578, 92, 12, '#f6dc9c')}${sparkle(62, 190, 10)}`);
+    `);
 }
 
 // --- VIP tier badges, 120 × 136 ---------------------------------------------

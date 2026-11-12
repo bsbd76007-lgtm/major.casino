@@ -17,6 +17,7 @@ import { verifyTurnstileToken } from '../utils/turnstile';
 import { MailerNotConfiguredError, sendMail } from '../services/mailer.service';
 import {
   parseEmailLocale,
+  renderAccountExistsEmail,
   renderCodeEmail,
   type CodeEmailKind,
 } from '../services/emailTemplates';
@@ -249,6 +250,39 @@ async function deliverCode(
   }
 }
 
+// One "you already have an account" email per address per window, so repeated
+// sign-up attempts cannot be used to flood someone's inbox.
+const ACCOUNT_EXISTS_NOTICE_MS = 10 * 60 * 1000;
+const accountExistsNoticeAt = new Map<string, number>();
+
+async function notifyAccountExists(req: FastifyRequest, email: string): Promise<void> {
+  const now = Date.now();
+  const last = accountExistsNoticeAt.get(email);
+  if (last !== undefined && now - last < ACCOUNT_EXISTS_NOTICE_MS) return;
+  accountExistsNoticeAt.set(email, now);
+  if (accountExistsNoticeAt.size > 10_000) {
+    for (const [key, at] of accountExistsNoticeAt) {
+      if (now - at >= ACCOUNT_EXISTS_NOTICE_MS) accountExistsNoticeAt.delete(key);
+    }
+  }
+
+  try {
+    await sendMail(
+      {
+        to: email,
+        ...renderAccountExistsEmail({
+          to: email,
+          locale: parseEmailLocale((req.body as { locale?: unknown } | undefined)?.locale),
+        }),
+      },
+      req.log
+    );
+    req.log.info({ email }, 'sign-up attempted for a registered email; owner notified');
+  } catch (err) {
+    req.log.error({ err, email }, 'account-exists notice could not be sent');
+  }
+}
+
 function needsAuthenticator(account: { role: Role; totpEnabled: boolean }): boolean {
   return account.totpEnabled && !(account.role === Role.ADMIN && config.adminTotpDisabled);
 }
@@ -346,10 +380,15 @@ export function registerAuthRoutes(app: FastifyInstance) {
       select: { id: true },
     });
     if (taken) {
-      return reply.code(409).send({
-        error: 'email_taken',
-        message: 'An account with that email already exists.',
-      });
+      // Same answer as a fresh sign-up, so this endpoint cannot be used to find
+      // out which emails are registered. The owner gets a notice instead of a code.
+      await notifyAccountExists(req, credentials.email);
+      return reply.send({
+        requiresOtp: true,
+        email: credentials.email,
+        expiresInSeconds: Math.floor(OTP_POLICY.ttlMs / 1000),
+        resendAfterSeconds: Math.floor(OTP_POLICY.resendCooldownMs / 1000),
+      } satisfies CodeAccepted);
     }
 
     const passwordHash = await hashPassword(credentials.password);

@@ -104,7 +104,7 @@ export function CloudflareGuard({ children }: CloudflareGuardProps) {
     <>
       <div className="sec" role="status" aria-live="polite">
         <div className="sec__box">
-          <div className="sec__brand">MAJOR</div>
+          <div className="sec__brand">Major</div>
           <h1 className="sec__title">{t('common.securityTitle')}</h1>
           <p className="sec__sub">
             Checking your browser before you continue. This takes a few seconds

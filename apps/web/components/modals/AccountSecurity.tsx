@@ -56,7 +56,7 @@ const CSS = `
 .acsec__title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--mj-text); }
 .acsec__desc { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--mj-muted); }
 .acsec__badge { flex: 0 0 auto; padding: 2px 8px; font-size: 10.5px; font-weight: 800;
-  letter-spacing: .06em; text-transform: uppercase; border-radius: var(--mj-r-pill);
+border-radius: var(--mj-r-pill);
   color: var(--mj-muted); border: 1px solid var(--mj-line); }
 .acsec__badge--on { color: var(--mj-pos-soft); border-color: color-mix(in srgb, var(--mj-pos) 45%, transparent);
   background: color-mix(in srgb, var(--mj-pos) 12%, transparent); }

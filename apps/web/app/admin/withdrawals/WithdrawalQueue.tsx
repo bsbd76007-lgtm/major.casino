@@ -53,7 +53,7 @@ export function WithdrawalQueue({
           tone: 'err',
           text:
             body.error === 'not_pending'
-              ? 'That withdrawal is no longer pending — it was already handled.'
+              ? 'That withdrawal is no longer pending. It was already handled.'
               : String(body.detail ?? body.error ?? `Failed (${response.status})`),
         });
       } else if (action === 'REJECT') {

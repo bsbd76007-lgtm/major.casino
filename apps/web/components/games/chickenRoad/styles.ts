@@ -48,7 +48,7 @@ export const CSS = `
   border-radius: var(--mj-r-lg); }
 .chr__chip--profit { text-align: right; }
 .chr__chip i { font-size: 9.5px; font-weight: 700; font-style: normal;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-muted); }
+color: var(--mj-muted); }
 .chr__chip b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
   letter-spacing: -.01em; color: #fff; }
 .chr__chip--profit b { color: var(--mj-gold); }
@@ -59,8 +59,7 @@ export const CSS = `
 @media (min-width: 1024px) { .chr__panel { width: 340px; } }
 
 .chr__label { display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+  margin-bottom: 8px; font-size: 11px; font-weight: 700;color: var(--mj-dim); }
 .chr__label b { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--mj-gold); }
 
 .chr__modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px;
@@ -110,8 +109,7 @@ export const CSS = `
 .chr__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .chr__stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
   background: var(--mj-sunken); border: 1px solid var(--mj-line); border-radius: 12px; }
-.chr__stat i { font-size: 10px; font-weight: 700; font-style: normal; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.chr__stat i { font-size: 10px; font-weight: 700; font-style: normal; color: var(--mj-dim); }
 .chr__stat b { font-family: var(--mj-num); font-size: 18px; font-weight: 800;
   font-variant-numeric: tabular-nums; color: var(--mj-text); }
 .chr__stat small { font-size: 11px; font-weight: 600; color: var(--mj-muted); }

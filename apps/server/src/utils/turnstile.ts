@@ -122,7 +122,3 @@ export async function verifyTurnstileToken(
     clearTimeout(timer);
   }
 }
-
-export function isTurnstileEnforced(): boolean {
-  return Boolean(config.turnstile.secretKey);
-}

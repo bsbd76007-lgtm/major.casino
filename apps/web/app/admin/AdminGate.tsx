@@ -257,7 +257,7 @@ export function AdminGate({
     const { user } = phase;
     return (
       <div className="admin-gate">
-        <span className="admin-gate__brand">MAJOR</span>
+        <span className="admin-gate__brand">Major</span>
         <h1 className="admin-gate__title">Confirm it’s you</h1>
         <p className="admin-gate__msg">
           {phase.notice ??
@@ -282,11 +282,11 @@ export function AdminGate({
 
     return (
       <div className="admin-gate" role="alert">
-        <span className="admin-gate__brand">MAJOR</span>
+        <span className="admin-gate__brand">Major</span>
         <h1 className="admin-gate__title">Access denied</h1>
         <p className="admin-gate__msg">
           {signedIn
-            ? 'This account is not an administrator. Signing in again will not change that — ask an existing administrator to grant the role.'
+            ? 'This account is not an administrator. Signing in again will not change that. Ask an existing administrator to grant the role.'
             : 'You are not signed in. Sign in with an administrator account to reach this area.'}
         </p>
         <div className="admin-gate__actions">

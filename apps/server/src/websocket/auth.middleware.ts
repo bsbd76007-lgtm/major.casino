@@ -23,11 +23,30 @@ export class AuthError extends Error {
   }
 }
 
+/** Subprotocol the web client asks for; the session JWT rides next to it. */
+export const WS_PROTOCOL = 'major.v1';
+const BEARER_PROTOCOL_PREFIX = 'bearer.';
+
 function extractToken(req: IncomingMessage): string | null {
   const header = req.headers['authorization'];
   if (header && header.startsWith('Bearer ')) {
     return header.slice(7).trim();
   }
+
+  // Browsers cannot set headers on a WebSocket, so the token travels as a
+  // subprotocol: unlike the URL, that header is not written to access logs.
+  const offered = req.headers['sec-websocket-protocol'];
+  if (typeof offered === 'string') {
+    for (const entry of offered.split(',')) {
+      const value = entry.trim();
+      if (value.startsWith(BEARER_PROTOCOL_PREFIX)) {
+        return value.slice(BEARER_PROTOCOL_PREFIX.length) || null;
+      }
+    }
+  }
+
+  // Legacy: tabs loaded before the subprotocol change still send ?token=.
+  // Remove once those clients have aged out.
 
   try {
     const url = new URL(req.url ?? '', `http://${req.headers.host ?? 'localhost'}`);

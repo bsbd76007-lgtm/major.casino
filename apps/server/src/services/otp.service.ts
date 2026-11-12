@@ -1,5 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from 'crypto';
-import { Prisma, Role } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { config } from '../config';
 import { prisma } from '../config/prisma';
@@ -174,53 +174,6 @@ export async function verifyOtp(
   if (consumed.count !== 1) return { ok: false, reason: 'no_code' };
 
   return { ok: true, purpose, passwordHash: record.passwordHash };
-}
-
-export interface OtpAccount {
-  id: string;
-  email: string;
-  role: Role;
-  createdAt: Date;
-  frozen: boolean;
-  created: boolean;
-}
-
-export async function findOrCreateOtpUser(
-  email: string,
-  referredById: string | null = null
-): Promise<OtpAccount> {
-  const existing = await prisma.user.findUnique({
-    where: { email },
-    select: { id: true, email: true, role: true, createdAt: true, frozen: true },
-  });
-  if (existing) return { ...existing, created: false };
-
-  const created = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: {
-        email,
-        passwordHash: 'otp-only-account:no-password-set',
-        role: Role.USER,
-        referredById,
-      },
-      select: { id: true, email: true, role: true, createdAt: true, frozen: true },
-    });
-
-    await tx.wallet.create({ data: { userId: user.id, currency: 'USD' } });
-    return user;
-  });
-
-  return { ...created, created: true };
-}
-
-export async function purgeExpiredOtps(olderThanMs = 24 * 60 * 60 * 1000): Promise<number> {
-  const cutoff = new Date(Date.now() - olderThanMs);
-  const { count } = await prisma.otpCode.deleteMany({
-    where: {
-      OR: [{ expiresAt: { lt: cutoff } }, { used: true, createdAt: { lt: cutoff } }],
-    },
-  });
-  return count;
 }
 
 export type { Prisma };
