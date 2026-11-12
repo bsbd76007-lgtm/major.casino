@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TetherMark } from '@/components/icons/TetherMark';
-import { TournamentArt } from '@/components/tournaments/TournamentArt';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { BANNERS, BANNER_INTERVAL_MS, type Banner } from '@/lib/banners';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -27,7 +26,6 @@ const CSS = `
 .bnr__mark { position: absolute; right: -12px; bottom: -28px; font-family: var(--mj-display);
   font-size: 168px; font-weight: 800; line-height: 1; letter-spacing: -.04em;
   color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.22); white-space: nowrap; }
-.bnr__art { position: absolute; right: 4%; bottom: 0; height: 92%; width: auto; }
 .bnr__usdt { flex: none; }
 .bnr__tag { position: absolute; top: 16px; right: 16px; padding: 4px 8px; font-size: 11px;
   font-weight: 800;color: var(--bnr-tone);
@@ -66,7 +64,6 @@ const CSS = `
   .bnr__text { font-size: 12.5px; }
   .bnr__plate { left: 12px; bottom: 12px; padding: 10px 12px; max-width: calc(100% - 24px); }
   .bnr__mark { font-size: 104px; bottom: -16px; }
-  .bnr__art { height: 70%; right: 2%; opacity: .9; }
   .bnr__stripe { display: none; }
   .bnr__dots { right: 12px; bottom: 12px; }
   .bnr__slide--card .bnr__plate { max-width: calc(100% - 120px); }
@@ -100,7 +97,7 @@ function Slide({ banner, index }: { banner: Banner; index: number }) {
         <span className="bnr__card" aria-hidden="true">
           <span className="bnr__stripe" />
           <span className="bnr__stripe" />
-          {banner.id === 'tournament' ? <TournamentArt className="bnr__art" /> : <span className="bnr__mark">{banner.mark}</span>}
+          <span className="bnr__mark">{banner.mark}</span>
           <span className="bnr__tag">Major</span>
         </span>
       )}

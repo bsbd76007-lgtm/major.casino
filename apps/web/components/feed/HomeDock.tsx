@@ -18,7 +18,6 @@ const CSS = `
   border: 1px solid transparent; border-radius: var(--mj-r); transition: border-color var(--mj-t); }
 .dock__trn-row:hover { border-color: var(--mj-line-2); }
 .dock__trn-pic { display: block; width: 64px; height: 40px; overflow: hidden; border-radius: 4px; object-fit: cover; }
-.dock__trn-pic svg { display: block; width: 100%; height: 100%; }
 .dock__trn-row b { display: block; overflow: hidden; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 .dock__trn-row small { display: block; overflow: hidden; font-size: 12px; color: var(--mj-gold); white-space: nowrap; text-overflow: ellipsis; }
 `;

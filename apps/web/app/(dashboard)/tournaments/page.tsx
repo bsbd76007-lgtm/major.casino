@@ -30,7 +30,7 @@ const CSS = `
 .trn-card[aria-pressed="true"] { border-color: var(--mj-gold); }
 .trn-card:focus-visible { outline: 2px solid var(--mj-accent); outline-offset: 2px; }
 .trn-card__media { aspect-ratio: 16 / 10; overflow: hidden; }
-.trn-pic, .trn-pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trn-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
 .trn-card__body { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
 .trn-card__body b { font-size: 14px; }
 .trn-card__body small { font-size: 12.5px; color: var(--mj-gold); }

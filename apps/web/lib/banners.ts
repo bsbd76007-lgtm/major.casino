@@ -19,7 +19,7 @@ export const BANNERS: readonly Banner[] = [
   {
     id: 'tournament',
     mark: '50 000',
-    image: '/banners/tournament.jpg',
+    image: '/tournaments/weekly-race.jpg',
     href: '/tournaments',
     tone: '#0f5c45',
     titleKey: 'home.banners.tournament.title',

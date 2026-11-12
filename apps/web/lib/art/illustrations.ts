@@ -69,68 +69,6 @@ export function palmTopSprite(): string {
     '<circle cx="50" cy="50" r="7" fill="#5a3a1c"/>');
 }
 
-// --- Tournament prizes, 640 × 400 --------------------------------------------
-
-function stage(bg: string, floor: string, spot: string) {
-  return (
-    `<rect width="640" height="400" fill="${bg}"/>` +
-    `<circle cx="320" cy="190" r="170" fill="${spot}"/>` +
-    `<circle cx="320" cy="190" r="118" fill="${spot}"/>` +
-    `<rect y="312" width="640" height="88" fill="${floor}"/>` +
-    `<ellipse cx="320" cy="340" rx="230" ry="22" fill="#000" opacity=".3"/>`
-  );
-}
-
-export const TOURNAMENT_ART: Record<string, string> = {
-  'weekly-race': svg(640, 400, stage('#0c3a2c', '#082b20', 'rgba(38,161,123,.22)') + `
-    <g fill="#26A17B"><ellipse cx="130" cy="330" rx="62" ry="20" fill="#1a7d5f"/><rect x="68" y="282" width="124" height="48" fill="#1a7d5f"/><ellipse cx="130" cy="282" rx="62" ry="20"/><ellipse cx="510" cy="332" rx="62" ry="20" fill="#1a7d5f"/><rect x="448" y="254" width="124" height="78" fill="#1a7d5f"/><ellipse cx="510" cy="254" rx="62" ry="20"/></g>
-    <g fill="#d9f5ea" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text x="130" y="291">₮</text><text x="510" y="263">₮</text></g>
-    <rect x="266" y="302" width="108" height="30" fill="#7a5a14"/><rect x="284" y="278" width="72" height="26" fill="#b8862f"/><rect x="308" y="226" width="24" height="54" fill="#d9a441"/>
-    <path d="M240 58H400V112C400 172 366 226 320 226S240 172 240 112Z" fill="#e0b055"/><path d="M320 58H400V112C400 172 366 226 320 226Z" fill="#c99a3e"/>
-    <path d="M240 78H200C200 132 218 158 252 164M400 78H440C440 132 422 158 388 164" fill="none" stroke="#d3a54b" stroke-width="15"/>
-    <rect x="232" y="48" width="176" height="16" fill="#f6dc9c"/>
-    <circle cx="320" cy="134" r="38" fill="#26A17B"/><text x="320" y="151" fill="#fff" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="800" font-size="46" text-anchor="middle">₮</text>
-    `),
-
-  car: svg(640, 400, stage('#2a0f14', '#1a090c', 'rgba(226,59,59,.18)') + `
-    <path d="M58 300C56 268 76 252 126 240L206 208C248 188 372 182 432 214L502 246C556 252 590 268 586 306 584 322 572 326 556 326H82C68 326 60 318 58 300Z" fill="#d42a2a"/>
-    <path d="M58 300C56 288 60 276 70 268H576C586 278 588 292 586 306 584 322 572 326 556 326H82C68 326 60 318 58 300Z" fill="#a31f1f"/>
-    <path d="M220 218C256 202 346 198 396 216L454 246H182Z" fill="#101725"/>
-    <path d="M232 222C262 210 306 206 312 206L314 240H198ZM330 206C358 206 380 210 394 220L432 240H332Z" fill="#7fb4e8"/>
-    <path d="M232 222C248 216 268 212 284 210L256 240H198Z" fill="#b5d6f5"/>
-    <path d="M90 268H560" stroke="#7a1616" stroke-width="3"/>
-    <path d="M520 256 576 268 566 282 512 274Z" fill="#fff4c2"/>
-    <path d="M66 262 118 254 118 272 62 280Z" fill="#ff3b3b"/>
-    <rect x="280" y="284" width="110" height="10" rx="3" fill="#7a1616"/>
-    <circle cx="170" cy="320" r="44" fill="#0b0c10"/><circle cx="170" cy="320" r="26" fill="#9aa0ad"/><circle cx="170" cy="320" r="8" fill="#0b0c10"/>
-    <circle cx="474" cy="320" r="44" fill="#0b0c10"/><circle cx="474" cy="320" r="26" fill="#9aa0ad"/><circle cx="474" cy="320" r="8" fill="#0b0c10"/>
-    <path d="M170 294V346M144 320H196M474 294V346M448 320H500" stroke="#0b0c10" stroke-width="4"/>
-    `),
-
-  iphone: svg(640, 400, stage('#141a3a', '#0d1129', 'rgba(127,180,232,.16)') + `
-    <g transform="rotate(-9 250 190)"><rect x="176" y="44" width="150" height="300" rx="28" fill="#3b4258"/><rect x="184" y="52" width="134" height="284" rx="22" fill="#232838"/>
-      <rect x="198" y="64" width="64" height="66" rx="16" fill="#3b4258"/><circle cx="217" cy="83" r="13" fill="#0b0c10"/><circle cx="243" cy="83" r="13" fill="#0b0c10"/><circle cx="217" cy="111" r="13" fill="#0b0c10"/><circle cx="217" cy="83" r="6" fill="#1f57d6"/><circle cx="243" cy="83" r="6" fill="#1f57d6"/><circle cx="217" cy="111" r="6" fill="#1f57d6"/></g>
-    <g transform="rotate(6 390 196)"><rect x="312" y="40" width="156" height="314" rx="30" fill="#0b0c10"/><rect x="321" y="49" width="138" height="296" rx="23" fill="#1f57d6"/>
-      <rect x="321" y="200" width="138" height="145" fill="#173f9e"/><circle cx="390" cy="160" r="52" fill="#7fb4e8"/><circle cx="390" cy="160" r="32" fill="#b5d6f5"/>
-      <rect x="362" y="58" width="56" height="16" rx="8" fill="#0b0c10"/>
-      <rect x="340" y="262" width="100" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="356" y="282" width="68" height="8" rx="4" fill="#fff" opacity=".5"/></g>
-    `),
-
-  macbook: svg(640, 400, stage('#1b1b22', '#111116', 'rgba(255,255,255,.07)') + `
-    <path d="M150 62C150 50 160 42 172 42H468C480 42 490 50 490 62V286H150Z" fill="#8f949f"/>
-    <rect x="162" y="54" width="316" height="222" rx="6" fill="#0b0c10"/>
-    <rect x="170" y="62" width="300" height="206" fill="#16213f"/>
-    <circle cx="320" cy="290" r="0" fill="none"/>
-    <path d="M170 268V190L250 140 330 186 400 130 470 180V268Z" fill="#24346a"/>
-    <path d="M170 268V222L262 180 344 226 418 190 470 216V268Z" fill="#3b7cff"/>
-    <circle cx="410" cy="102" r="20" fill="#f0cb85"/>
-    <rect x="298" y="54" width="44" height="9" rx="4" fill="#0b0c10"/>
-    <path d="M92 286H548L574 324C576 330 572 334 566 334H74C68 334 64 330 66 324Z" fill="#b6bac4"/>
-    <path d="M66 324C64 330 68 334 74 334H566C572 334 576 330 574 324Z" fill="#8f949f"/>
-    <rect x="270" y="286" width="100" height="10" rx="4" fill="#8f949f"/>
-    `),
-};
-
 // --- RevShare, 640 × 360 -----------------------------------------------------
 
 export function revshareArt(): string {
