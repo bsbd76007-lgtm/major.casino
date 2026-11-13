@@ -31,14 +31,36 @@ function hasRoundInFlight(userId: string): boolean {
   return Boolean(crash && !crash.settled);
 }
 
-export async function nextSeedContext(userId: string): Promise<SeedContext> {
-  const seed = await getActiveSeed(userId);
+type SeedDb = Pick<typeof prisma, '$queryRaw' | 'provableSeed'>;
 
-  const updated = await prisma.provableSeed.update({
-    where: { id: seed.id },
-    data: { nonce: { increment: 1 } },
-    select: { serverSeed: true, clientSeed: true, nonce: true, hashedServerSeed: true },
-  });
+/**
+ * Consumes the next nonce of the player's active seed pair in a single
+ * round trip (UPDATE … RETURNING), creating the pair on first use. Takes a
+ * transaction client so a bet can consume its nonce atomically with the debit:
+ * if the bet rolls back, the nonce is not spent.
+ */
+export async function consumeSeed(db: SeedDb, userId: string): Promise<SeedContext> {
+  const rows = await db.$queryRaw<
+    Array<{ serverSeed: string; clientSeed: string; nonce: number; hashedServerSeed: string }>
+  >`UPDATE "ProvableSeed" SET nonce = nonce + 1
+    WHERE id = (SELECT id FROM "ProvableSeed" WHERE "userId" = ${userId} AND active = true LIMIT 1)
+    RETURNING "serverSeed", "clientSeed", nonce, "hashedServerSeed"`;
+
+  const updated =
+    rows[0] ??
+    (await (async () => {
+      const serverSeed = generateServerSeed();
+      return db.provableSeed.create({
+        data: {
+          userId,
+          serverSeed,
+          hashedServerSeed: hashServerSeed(serverSeed),
+          clientSeed: randomBytes(8).toString('hex'),
+          nonce: 1,
+        },
+        select: { serverSeed: true, clientSeed: true, nonce: true, hashedServerSeed: true },
+      });
+    })());
 
   return {
     serverSeed: updated.serverSeed,
@@ -46,6 +68,10 @@ export async function nextSeedContext(userId: string): Promise<SeedContext> {
     nonce: updated.nonce - 1,
     hashedServerSeed: updated.hashedServerSeed,
   };
+}
+
+export async function nextSeedContext(userId: string): Promise<SeedContext> {
+  return consumeSeed(prisma, userId);
 }
 
 export const CLIENT_SEED_MIN_LENGTH = 4;

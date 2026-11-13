@@ -18,6 +18,7 @@ import { AVIA, MINES } from '@major/shared';
 import {
   processBet,
   processWin,
+  settleInstantRound,
   getBalance,
   settleAffiliateReward,
   transferBetweenUsers,
@@ -364,41 +365,23 @@ async function handleInstantBet(
   const validate = cards.CARD_VALIDATORS[gameType as keyof typeof cards.CARD_VALIDATORS];
   if (validate && !validate(params)) return fail(ws, 'Invalid bet for this table', 'BAD_PARAMS');
 
-  const bet = await processBet({ userId, amount: charged, gameType, currency });
-
-  const seed = await nextSeedContext(userId);
   const engine = INSTANT_ENGINES[gameType as keyof typeof INSTANT_ENGINES];
-  const result = engine(params, seed);
 
-  let balance = bet.balance;
-  let payout = '0';
-  if (result.multiplier > 0) {
-    payout = await payoutOf(gameType, amount, result.multiplier);
-    const credited = await processWin({
-      userId,
-      betId: bet.transactionId,
-      payoutAmount: payout,
-      currency,
-    });
-    balance = credited.balance;
-  }
-
-  accrueAffiliate({ gameType: gameType, userId, betId: bet.transactionId, stake: charged, payout, currency });
-
-  const session = await prisma.gameSession.create({
-    data: {
-      userId,
-      gameType: gameType as Prisma.GameSessionCreateInput['gameType'],
-      betAmount: new D(charged),
-      payout: new D(payout),
-      multiplier: result.multiplier,
-      serverSeed: seed.serverSeed,
-      clientSeed: seed.clientSeed,
-      nonce: seed.nonce,
-      resultData: result.resultData as Prisma.InputJsonValue,
-    },
-    select: { id: true },
+  // Debit, outcome, credit and the session record commit together, in one
+  // transaction (see settleInstantRound).
+  const settled = await settleInstantRound({
+    userId,
+    gameType,
+    charged,
+    currency,
+    play: (seed) => engine(params, seed),
+    payoutFor: (multiplier) => payoutOf(gameType, amount, multiplier),
+    resultData: (round) => round.resultData as Prisma.InputJsonValue,
   });
+  const { seed, round: result, payout, balance, sessionId } = settled;
+  const session = { id: sessionId };
+
+  accrueAffiliate({ gameType: gameType, userId, betId: settled.betId, stake: charged, payout, currency });
 
   send(ws, {
     type: 'GAME_RESULT',
@@ -1480,9 +1463,10 @@ export function registerSocketServer(app: FastifyInstance) {
           if (err instanceof BetLimitError) {
             return fail(ws, err.message, 'BET_LIMIT');
           }
-          const message = err instanceof Error ? err.message : 'Internal error';
+          // Unexpected errors stay in the log: their text (Prisma, stack details)
+          // must not reach the player.
           app.log.error({ err, userId: identity.userId }, 'socket handler error');
-          return fail(ws, message, 'HANDLER_ERROR');
+          return fail(ws, 'Something went wrong. Please try again.', 'HANDLER_ERROR');
         }
       };
       return typeof msg.gameType === 'string' ? frameGame.run(msg.gameType, handle) : handle();

@@ -989,7 +989,7 @@
   },
   "bonuses": {
     "title": "Bonuses",
-    "subtitle": "Your first three deposits each get a bonus on top, and every Friday depositors get free bonus money. Everything below applies before you pay in.",
+    "subtitle": "Your first three deposits each get a bonus on top, and regular players get cash back on their deposits every Friday. Everything below applies before you pay in.",
     "first": "1st deposit",
     "second": "2nd deposit",
     "third": "3rd deposit",
@@ -1011,16 +1011,27 @@
     "wagerLine": "Wager {times}× the bonus to turn it into cash",
     "wagerMax": "At the maximum: ${amount} of bets",
     "autoCredit": "Credited automatically when the deposit confirms",
-    "weeklyTitle": "Friday bonus",
-    "weeklyAmount": "${amount} bonus money",
-    "weeklyWho": "For every player who has made a deposit. Same {times}× wagering.",
-    "weeklyIn": "Next payout in",
     "d": "d",
     "h": "h",
     "m": "m",
     "balanceTitle": "Your bonus money",
     "balanceNote": "Playable now, not withdrawable until wagered.",
-    "progressTitle": "Wagering left"
+    "progressTitle": "Wagering left",
+    "fridayTitle": "Friday bonus",
+    "fridayRate": "{rate}% of your deposits, in cash",
+    "fridayAmount": "${amount} ready to claim",
+    "fridayWho": "For regular players: every deposit after your first five earns {rate}% back, claimable on Friday.",
+    "fridayLocked": "Unlocks after your first five deposits: {count} to go.",
+    "fridayRuleCash": "Paid as cash with no wagering, so you can withdraw it straight away.",
+    "fridayRuleCap": "Up to ${cap} a week, and never more than half of what you lost that week.",
+    "fridayRuleWhen": "Counts the week up to Friday 12:00 UTC; claim it within 24 hours.",
+    "fridayClaim": "Claim ${amount}",
+    "fridayClaiming": "Claiming…",
+    "fridayClaimed": "${amount} added to your balance.",
+    "fridayAlready": "You have claimed this Friday’s bonus.",
+    "fridayPaused": "Claims are paused for a moment. Please try again later.",
+    "fridayOpensIn": "Opens in",
+    "fridayClosesIn": "Closes in"
   },
   "freeMoney": {
     "tag": "Giveaway",
@@ -1195,5 +1206,13 @@
     "rounds": "Play {target} rounds",
     "games": "Play {target} different games",
     "wager": "Wager ${target}"
+  },
+  "rouletteBoard": {
+    "last": "Last number",
+    "zero": "Zero",
+    "odd": "Odd",
+    "even": "Even",
+    "dozen": "{n} dozen",
+    "lastSpins": "Last {count} spins"
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   RouletteCanvas,
@@ -10,13 +10,29 @@ import {
 import { BetControls } from '@/components/games/BetControls';
 import { GameShell } from '@/components/games/GameShell';
 import { RoundResult, RouletteBall } from '@/components/games/RoundResult';
+import { RouletteBoard } from '@/components/games/RouletteBoard';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useGameRound } from '@/hooks/useGameRound';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const STRAIGHT_PAYS = 36;
-const RECENT_LIMIT = 14;
+// The board keeps the last RECENT_LIMIT results (per browser, so a reload
+// keeps the history) and shows how the last STATS_WINDOW split.
+const RECENT_LIMIT = 60;
+const STATS_WINDOW = 50;
+const HISTORY_KEY = 'major.roulette.history';
+
+function readHistory(): number[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(HISTORY_KEY) ?? '[]');
+    return Array.isArray(raw)
+      ? raw.filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 36).slice(0, RECENT_LIMIT)
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 // The felt layout: three rows of twelve, highest row on top, as on a table.
 const BOARD_ROWS = [3, 2, 1].map((offset) =>
@@ -38,12 +54,6 @@ const CSS = `
 .rlt-n--GREEN { background: #0f8a4f; }
 .rlt-chip--red { border-left: 4px solid #b3202f !important; }
 .rlt-chip--black { border-left: 4px solid #17171c !important; }
-.rlt-recent { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.rlt-recent::-webkit-scrollbar { display: none; }
-.rlt-recent span { flex: none; display: grid; place-items: center; width: 26px; height: 26px;
-  font-family: var(--mj-num); font-size: 11px; font-weight: 700; color: #f7f3ea; border-radius: 50%; }
-.rlt-recent span:first-child { width: 30px; height: 30px; font-size: 12px; box-shadow: 0 0 0 2px #f0d58c; }
-.rlt-recent__empty { font-size: 12px; color: var(--mj-muted); }
 @media (max-width: 480px) {
   .rlt-felt { grid-template-columns: 24px repeat(12, minmax(0, 1fr)); padding: 4px; gap: 2px; }
   .rlt-felt button { height: 26px; font-size: 10px; }
@@ -70,6 +80,15 @@ export default function RoulettePage() {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
   const [recent, setRecent] = useState<number[]>([]);
+  useEffect(() => setRecent(readHistory()), []);
+  useEffect(() => {
+    if (recent.length === 0) return;
+    try {
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
+    } catch {
+      // Storage blocked: the board still works for this visit.
+    }
+  }, [recent]);
 
   const [amount, setAmount] = useState('1.00');
   // The stake of the round on screen, fixed when it was placed — the field
@@ -165,18 +184,7 @@ export default function RoulettePage() {
       panel={
         <>
           <div className="opt">
-            <span className="opt__label">{t('gameUi.rouletteRecent')}</span>
-            <div className="rlt-recent">
-              {recent.length === 0 ? (
-                <span className="rlt-recent__empty">{t('gameUi.rouletteNoSpins')}</span>
-              ) : (
-                recent.map((value, index) => (
-                  <span key={`${index}-${value}`} className={`rlt-n--${pocketColor(value)}`}>
-                    {value}
-                  </span>
-                ))
-              )}
-            </div>
+            <RouletteBoard history={recent} statsWindow={STATS_WINDOW} />
           </div>
 
           <div className="opt">

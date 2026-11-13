@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { PASSWORD_POLICY, passwordProblems } from '@major/shared';
+import { PASSWORD_POLICY, passwordProblems } from '@major/shared/constants';
 
 import {
   AuthError,

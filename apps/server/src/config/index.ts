@@ -130,8 +130,6 @@ export const config = {
     optional('TRUST_PROXY_HOPS', process.env.NODE_ENV === 'production' ? '1' : '0'),
     10
   ),
-  /** Friday bonus per depositor, in USD. "0" turns the weekly bonus off. */
-  weeklyBonusAmount: optional('WEEKLY_BONUS_AMOUNT', '5'),
   adminTotpDisabled: ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
 
   turnstile: {

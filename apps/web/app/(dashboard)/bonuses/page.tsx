@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { GiftIcon, TimerIcon } from '@/components/icons/ui';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { apiJson } from '@/lib/api';
+import { ApiError, apiJson } from '@/lib/api';
 import { openPanel } from '@/lib/appPanels';
-import { formatDecimalString } from '@/lib/decimal';
+import { compareDecimal, formatDecimalString } from '@/lib/decimal';
 import { consumedAsSessionExpiry } from '@/lib/sessionExpiry';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
@@ -18,7 +18,18 @@ interface BonusStatus {
   wageringRemaining: string;
   bonusBalance: string;
   minWithdrawal: string;
-  weekly: { amount: string; nextAt: string };
+  friday: {
+    window: { day: string; opensAt: string; closesAt: string; open: boolean };
+    rate: string;
+    weeklyCap: string;
+    firstDepositsExcluded: number;
+    depositsTotal: number;
+    qualifyingDeposits: string;
+    netLoss: string;
+    amount: string;
+    claimed: boolean;
+    paused: boolean;
+  };
 }
 
 interface Missions {
@@ -33,8 +44,7 @@ const CSS = `
   border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg); }
 .bon-card--next { border: 2px solid var(--mj-gold); }
 .bon-card--done { opacity: .7; }
-.bon-step { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--mj-dim); }
+.bon-step { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--mj-dim); }
 .bon-rate { font-family: var(--mj-display); font-size: 44px; font-weight: 700; line-height: 1;
   color: var(--mj-gold); }
 .bon-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--mj-muted); }
@@ -43,8 +53,9 @@ const CSS = `
 .bon-card .info__cta { align-self: flex-start; }
 .bon-weekly { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .bon-weekly b.bon-amount { display: block; font-family: var(--mj-display); font-size: 26px; color: var(--mj-gold); }
-.bon-clock span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--mj-dim); }
+.bon-clock span { display: block; font-size: 12px; font-weight: 700; color: var(--mj-dim); }
+.bon-weekly .info__cta { margin-top: 10px; }
+.bon-friday-rules { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--mj-muted); }
 .bon-clock b { font-family: var(--mj-num); font-size: 22px; color: var(--mj-text); }
 .bon-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .bon-mine b { display: block; font-family: var(--mj-num); font-size: 22px; color: var(--mj-text); }
@@ -76,7 +87,10 @@ export default function BonusesPage() {
   const [status, setStatus] = useState<BonusStatus | null>(null);
   const [failed, setFailed] = useState(false);
   const [missions, setMissions] = useState<Missions | null>(null);
-  const clock = useCountdown(status?.weekly.nextAt ?? null);
+  const friday = status?.friday ?? null;
+  const clock = useCountdown(friday ? (friday.window.open ? friday.window.closesAt : friday.window.opensAt) : null);
+  const [claiming, setClaiming] = useState(false);
+  const [claimNote, setClaimNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -92,6 +106,23 @@ export default function BonusesPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const claimFriday = async () => {
+    setClaiming(true);
+    setClaimNote(null);
+    try {
+      const result = await apiJson<{ amount: string }>('api/bonuses/friday/claim', { method: 'POST' });
+      setClaimNote(t('bonuses.fridayClaimed', { amount: formatDecimalString(result.amount, 2) }));
+      await load();
+    } catch (err) {
+      if (consumedAsSessionExpiry(err)) return;
+      const code = err instanceof ApiError ? err.message : '';
+      setClaimNote(t(code === 'paused' ? 'bonuses.fridayPaused' : code === 'already_claimed' ? 'bonuses.fridayAlready' : 'gameUi.errorGeneric'));
+    } finally {
+      setClaiming(false);
+    }
+  };
+  const fridayReady = Boolean(friday?.window.open && !friday.claimed && !friday.paused && compareDecimal(friday.amount, '0') > 0);
 
   const nextIndex = status ? status.ladder.findIndex((s) => !s.claimed) : -1;
   const cap = status ? Number(status.cap) : 0;
@@ -148,26 +179,47 @@ export default function BonusesPage() {
             })}
           </div>
 
-          <section className="info__section bon-weekly">
-            <div>
-              <h2>{t('bonuses.weeklyTitle')}</h2>
-              <b className="bon-amount">
-                {t('bonuses.weeklyAmount', { amount: formatDecimalString(status.weekly.amount, 0) })}
-              </b>
-              <p style={{ marginTop: 6 }}>{t('bonuses.weeklyWho', { times: status.wagerMultiplier })}</p>
-            </div>
-            <div className="bon-clock">
-              <span>
-                <TimerIcon size={12} /> {t('bonuses.weeklyIn')}
-              </span>
-              <b>
-                {clock.d}
-                {t('bonuses.d')} {clock.h}
-                {t('bonuses.h')} {clock.m}
-                {t('bonuses.m')}
-              </b>
-            </div>
-          </section>
+          {friday && (
+            <section className="info__section bon-weekly">
+              <div>
+                <h2>{t('bonuses.fridayTitle')}</h2>
+                <b className="bon-amount">
+                  {friday.window.open
+                    ? t('bonuses.fridayAmount', { amount: formatDecimalString(friday.amount, 2) })
+                    : t('bonuses.fridayRate', { rate: Math.round(Number(friday.rate) * 100) })}
+                </b>
+                <p style={{ marginTop: 6 }}>
+                  {friday.depositsTotal < friday.firstDepositsExcluded
+                    ? t('bonuses.fridayLocked', { count: friday.firstDepositsExcluded - friday.depositsTotal })
+                    : t('bonuses.fridayWho', { rate: Math.round(Number(friday.rate) * 100) })}
+                </p>
+                <ul className="bon-friday-rules">
+                  <li>{t('bonuses.fridayRuleCash')}</li>
+                  <li>{t('bonuses.fridayRuleCap', { cap: formatDecimalString(friday.weeklyCap, 0) })}</li>
+                  <li>{t('bonuses.fridayRuleWhen')}</li>
+                </ul>
+                {fridayReady && (
+                  <button type="button" className="info__cta" onClick={() => void claimFriday()} disabled={claiming}>
+                    {claiming ? t('bonuses.fridayClaiming') : t('bonuses.fridayClaim', { amount: formatDecimalString(friday.amount, 2) })}
+                  </button>
+                )}
+                {friday.window.open && friday.claimed && <p className="bon-state">{t('bonuses.fridayAlready')}</p>}
+                {friday.window.open && friday.paused && <p className="bon-state">{t('bonuses.fridayPaused')}</p>}
+                {claimNote && <p className="bon-state" role="status">{claimNote}</p>}
+              </div>
+              <div className="bon-clock">
+                <span>
+                  <TimerIcon size={12} /> {t(friday.window.open ? 'bonuses.fridayClosesIn' : 'bonuses.fridayOpensIn')}
+                </span>
+                <b>
+                  {clock.d}
+                  {t('bonuses.d')} {clock.h}
+                  {t('bonuses.h')} {clock.m}
+                  {t('bonuses.m')}
+                </b>
+              </div>
+            </section>
+          )}
 
           <section className="info__section bon-mine">
             <div>

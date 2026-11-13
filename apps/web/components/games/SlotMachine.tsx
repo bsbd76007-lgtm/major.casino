@@ -10,7 +10,7 @@ import {
   SLOTS_REELS,
   SLOTS_ROWS,
   SLOTS_SYMBOLS,
-} from '@major/shared';
+} from '@major/shared/constants';
 
 import { CountUp, countUpMs } from '@/components/games/CountUp';
 import { RoundResult } from '@/components/games/RoundResult';

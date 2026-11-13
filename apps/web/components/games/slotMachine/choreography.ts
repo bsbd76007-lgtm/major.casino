@@ -1,6 +1,6 @@
 'use client';
 
-import type { SlotSymbol } from '@major/shared';
+import type { SlotSymbol } from '@major/shared/constants';
 
 import { sfx } from '@/lib/sound';
 

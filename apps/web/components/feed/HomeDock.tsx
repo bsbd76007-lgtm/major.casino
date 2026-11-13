@@ -33,7 +33,7 @@ export function HomeDock() {
         <div className="dock__trn">
           {TOURNAMENT_IDS.map((id) => (
             <Link key={id} className="dock__trn-row" href={`/free-money?t=${id}#tournaments`}>
-              <TournamentPicture id={id} className="dock__trn-pic" />
+              <TournamentPicture id={id} className="dock__trn-pic" width={128} height={80} />
               <span style={{ minWidth: 0 }}>
                 <b>{t(`tournaments.list.${id}.name`)}</b>
                 <small>

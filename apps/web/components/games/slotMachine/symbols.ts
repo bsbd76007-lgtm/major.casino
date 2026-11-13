@@ -1,4 +1,4 @@
-import { SLOTS_SYMBOLS, SLOTS_WEIGHTS, type SlotSymbol } from '@major/shared';
+import { SLOTS_SYMBOLS, SLOTS_WEIGHTS, type SlotSymbol } from '@major/shared/constants';
 
 import { roundedRect } from '@/lib/canvasShapes';
 

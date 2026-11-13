@@ -3,7 +3,10 @@ import { prisma } from '../config/prisma';
 import { auditWithin } from './audit.service';
 import { assertWagerAllowed } from './riskConfig.service';
 import { HOUSE_EDGE } from '../config/game.config';
-import { BONUS_TYPES, bonusRequirement } from './depositBonus.service';
+import { randomUUID } from 'crypto';
+import { BONUS_TYPES, BONUS_WAGER_MULTIPLIER, bonusRequirement } from './depositBonus.service';
+import { consumeSeed } from './provableFair.service';
+import type { SeedContext } from '../types/engine.types';
 
 const D = Prisma.Decimal;
 
@@ -231,6 +234,171 @@ export async function processWin(
     });
 
     return { transactionId: win.id, balance: playable(updated) };
+  });
+}
+
+export interface InstantRoundInput<R> {
+  userId: string;
+  gameType: string;
+  /** What is debited (the stake, plus any fee such as Avia's safe landing). */
+  charged: string;
+  currency?: string;
+  /** Decides the round from the consumed seed. Pure: no I/O. */
+  play: (seed: SeedContext) => R & { multiplier: number };
+  /** The (risk-capped) payout for a winning multiplier. */
+  payoutFor: (multiplier: number) => Promise<string>;
+  /** The GameSession.resultData to record. */
+  resultData: (round: R) => Prisma.InputJsonValue;
+}
+
+export interface InstantRoundResult<R> {
+  betId: string;
+  sessionId: string;
+  seed: SeedContext;
+  round: R & { multiplier: number };
+  payout: string;
+  balance: string;
+}
+
+/**
+ * Settles a single-step game in ONE database transaction: consume the nonce,
+ * lock the wallet, debit the stake, credit the win, write both ledger rows
+ * and the GameSession. That is about 8 round trips instead of 11 (loss) or
+ * 19 (win) for processBet + nextSeedContext + processWin + session insert,
+ * which matters when every round trip crosses a region. It is also safer:
+ * if any step fails — a missing enum value, a constraint — the whole round
+ * rolls back, so a player is never debited for a round that was not recorded.
+ *
+ * Money semantics are exactly processBet + processWin: cash pays first and
+ * bonus covers the rest; the bet counts toward the bonus wagering, and if
+ * that completes the requirement the bonus converts to cash before the win
+ * is credited; a win returns to the pots the stake came from only while a
+ * bonus is still pending.
+ */
+export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promise<InstantRoundResult<R>> {
+  const currency = input.currency ?? 'USD';
+  const amount = toAmount(input.charged, 'bet amount');
+
+  await assertWagerAllowed(input.gameType, amount);
+
+  return prisma.$transaction(async (tx) => {
+    const seed = await consumeSeed(tx, input.userId);
+
+    const [wallet] = await tx.$queryRaw<
+      Array<{ id: string; balance: Prisma.Decimal; bonusBalance: Prisma.Decimal; frozen: boolean }>
+    >`SELECT w.id, w.balance, w."bonusBalance", u.frozen
+      FROM "Wallet" w JOIN "User" u ON u.id = w."userId"
+      WHERE w."userId" = ${input.userId} AND w.currency = ${currency}
+      FOR UPDATE OF w`;
+    if (!wallet) {
+      const account = await tx.user.findUnique({ where: { id: input.userId }, select: { frozen: true } });
+      if (account?.frozen) throw new AccountFrozenError();
+      throw new WalletNotFoundError();
+    }
+    if (wallet.frozen) throw new AccountFrozenError();
+
+    const balance = new D(wallet.balance);
+    const bonusBalance = new D(wallet.bonusBalance);
+    if (balance.plus(bonusBalance).lessThan(amount)) throw new InsufficientFundsError();
+    const fromCash = D.min(balance, amount);
+    const fromBonus = amount.minus(fromCash);
+
+    // Bonus state: is one pending, and does this bet complete its wagering?
+    const pending = await tx.transaction.aggregate({
+      _sum: { amount: true },
+      _min: { createdAt: true },
+      where: { walletId: wallet.id, type: { in: BONUS_TYPES }, status: 'PENDING' },
+    });
+    let converts = false;
+    if (pending._min.createdAt) {
+      const bets = await tx.transaction.aggregate({
+        _sum: { amount: true },
+        where: { walletId: wallet.id, type: TransactionType.BET, createdAt: { gte: pending._min.createdAt } },
+      });
+      const required = (pending._sum.amount ?? new D(0)).mul(BONUS_WAGER_MULTIPLIER);
+      converts = (bets._sum.amount ?? new D(0)).plus(amount).greaterThanOrEqualTo(required);
+    }
+    const bonusStillPending = Boolean(pending._min.createdAt) && !converts;
+
+    const round = input.play(seed);
+    const payoutText = round.multiplier > 0 ? await input.payoutFor(round.multiplier) : '0';
+    const payout = new D(payoutText);
+    const toBonus =
+      payout.gt(0) && bonusStillPending && fromBonus.gt(0)
+        ? payout.mul(fromBonus).dividedBy(amount).toDecimalPlaces(8, Prisma.Decimal.ROUND_DOWN)
+        : new D(0);
+    const toCash = payout.minus(toBonus);
+
+    // One wallet write for the whole round. When the bonus converts, the
+    // remaining bonus money (after its share of the stake) becomes cash.
+    const leftoverBonus = bonusBalance.minus(fromBonus);
+    const cashDelta = converts
+      ? toCash.minus(fromCash).plus(leftoverBonus)
+      : toCash.minus(fromCash);
+    // Converting empties the bonus pot entirely: the stake's bonus share plus the rest.
+    const bonusDelta = converts ? bonusBalance.negated() : toBonus.minus(fromBonus);
+    const updated = await tx.wallet.update({
+      where: { id: wallet.id },
+      data: { balance: { increment: cashDelta }, bonusBalance: { increment: bonusDelta } },
+      select: { balance: true, bonusBalance: true },
+    });
+    if (converts) {
+      await tx.transaction.updateMany({
+        where: { walletId: wallet.id, type: { in: BONUS_TYPES }, status: 'PENDING' },
+        data: { status: 'COMPLETED' },
+      });
+    }
+
+    const betId = randomUUID();
+    const placedAt = new Date();
+    const rows: Prisma.TransactionCreateManyInput[] = [
+      {
+        id: betId,
+        walletId: wallet.id,
+        type: TransactionType.BET,
+        amount,
+        bonusAmount: fromBonus,
+        status: 'COMPLETED',
+        createdAt: placedAt,
+      },
+    ];
+    if (payout.gt(0)) {
+      rows.push({
+        walletId: wallet.id,
+        type: TransactionType.WIN,
+        amount: payout,
+        bonusAmount: toBonus,
+        status: 'COMPLETED',
+        txHash: `win:${betId}`,
+        // A millisecond after the bet, so history sorts bet before win.
+        createdAt: new Date(placedAt.getTime() + 1),
+      });
+    }
+    await tx.transaction.createMany({ data: rows });
+
+    const session = await tx.gameSession.create({
+      data: {
+        userId: input.userId,
+        gameType: input.gameType as Prisma.GameSessionCreateInput['gameType'],
+        betAmount: amount,
+        payout,
+        multiplier: round.multiplier,
+        serverSeed: seed.serverSeed,
+        clientSeed: seed.clientSeed,
+        nonce: seed.nonce,
+        resultData: input.resultData(round),
+      },
+      select: { id: true },
+    });
+
+    return {
+      betId,
+      sessionId: session.id,
+      seed,
+      round,
+      payout: payoutText,
+      balance: playable(updated),
+    };
   });
 }
 

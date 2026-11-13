@@ -1,6 +1,6 @@
 'use client';
 
-import { PASSWORD_POLICY, passwordProblems } from '@major/shared';
+import { PASSWORD_POLICY, passwordProblems } from '@major/shared/constants';
 
 export const PASSWORD_RULES = [
   { code: 'too_short', label: `At least ${PASSWORD_POLICY.minLength} characters` },

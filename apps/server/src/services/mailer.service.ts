@@ -41,6 +41,11 @@ function getTransport(): Transporter | null {
   }
 
   transport = nodemailer.createTransport({
+    // Reuse a warm connection: without a pool every code email pays a fresh
+    // TCP + TLS + AUTH handshake with the SMTP server before it is sent,
+    // which is most of the wait on sign-in and sign-up.
+    pool: true,
+    maxConnections: 3,
     host: config.smtp.host,
     port: config.smtp.port,
     secure: config.smtp.port === 465,

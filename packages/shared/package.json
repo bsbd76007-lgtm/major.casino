@@ -25,10 +25,6 @@
       "types": "./dist/constants/crypto.constants.d.ts",
       "default": "./dist/constants/crypto.constants.js"
     },
-    "./username": {
-      "types": "./dist/constants/username.constants.d.ts",
-      "default": "./dist/constants/username.constants.js"
-    },
     "./cards": {
       "types": "./dist/constants/cards.constants.d.ts",
       "default": "./dist/constants/cards.constants.js"

@@ -356,9 +356,15 @@ export function registerAuthRoutes(app: FastifyInstance) {
       return reply.code(429).send({ error: 'too_many_requests' });
     }
 
+    const credentials = parseCredentials(req.body);
+    // Runs alongside the Turnstile check; its answer is only used after it passes.
+    const lookup = credentials
+      ? prisma.user.findUnique({ where: { email: credentials.email }, select: { id: true } })
+      : Promise.resolve(null);
+    lookup.catch(() => undefined);
+
     if (await turnstileRejected(req, reply, 'register')) return reply;
 
-    const credentials = parseCredentials(req.body);
     if (!credentials) {
       return reply.code(400).send({
         error: 'invalid_credentials_format',
@@ -375,10 +381,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
       });
     }
 
-    const taken = await prisma.user.findUnique({
-      where: { email: credentials.email },
-      select: { id: true },
-    });
+    const taken = await lookup;
     if (taken) {
       // Same answer as a fresh sign-up, so this endpoint cannot be used to find
       // out which emails are registered. The owner gets a notice instead of a code.
@@ -526,6 +529,27 @@ export function registerAuthRoutes(app: FastifyInstance) {
       });
     }
 
+    // The account lookup and the Turnstile check are independent, so they run
+    // together; nothing about the account is used until Turnstile has passed,
+    // and the (CPU-heavy) password check only runs after it.
+    const lookup = credentials
+      ? prisma.user.findUnique({
+          where: { email: credentials.email },
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            passwordHash: true,
+            tokenVersion: true,
+            frozen: true,
+            createdAt: true,
+            totpEnabled: true,
+            wallets: { select: { balance: true, bonusBalance: true, currency: true } },
+          },
+        })
+      : Promise.resolve(null);
+    lookup.catch(() => undefined); // awaited below; never left unhandled if Turnstile rejects
+
     if (await turnstileRejected(req, reply, 'login')) return reply;
     const invalid = (reason: string, detail?: Record<string, unknown>) => {
       if (credentials) recordAccountFailure('login', credentials.email);
@@ -540,20 +564,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
       return invalid('malformed_credentials');
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email: credentials.email },
-      select: {
-        id: true,
-        email: true,
-        role: true,
-        passwordHash: true,
-        tokenVersion: true,
-        frozen: true,
-        createdAt: true,
-        totpEnabled: true,
-        wallets: { select: { balance: true, bonusBalance: true, currency: true } },
-      },
-    });
+    const user = await lookup;
 
     const hash = user?.passwordHash ?? (await DUMMY_HASH_PROMISE);
     const ok = await argon2.verify(hash, credentials.password).catch((err: unknown) => {
@@ -930,6 +941,21 @@ export function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Fetched alongside the code check; only used once the code is valid.
+      const lookup = prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          frozen: true,
+          createdAt: true,
+          tokenVersion: true,
+          totpEnabled: true,
+        },
+      });
+      lookup.catch(() => undefined);
+
       let outcome;
       try {
         outcome = await verifyOtp(email, code, 'LOGIN');
@@ -952,18 +978,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
-      const account = await prisma.user.findUnique({
-        where: { email },
-        select: {
-          id: true,
-          email: true,
-          role: true,
-          frozen: true,
-          createdAt: true,
-          tokenVersion: true,
-          totpEnabled: true,
-        },
-      });
+      const account = await lookup;
 
       if (!account) {
         req.log.warn({ email, ip: req.ip }, 'otp verify for an address with no account');

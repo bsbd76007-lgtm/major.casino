@@ -32,12 +32,13 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-ci-check/types/**/*.ts",
     ".next-ci/types/**/*.ts",
     ".next-prodcheck/types/**/*.ts",
     ".next-verify/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-ci-check/types/**/*.ts"
+    ".next-size-check/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

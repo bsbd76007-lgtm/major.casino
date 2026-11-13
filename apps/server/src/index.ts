@@ -6,11 +6,11 @@ import cors from '@fastify/cors';
 import { config } from './config';
 import { prisma } from './config/prisma';
 import { version as SERVER_VERSION } from '../package.json';
-import { pushBalanceToUser, registerSocketServer } from './websocket/socket.server';
+import { registerSocketServer } from './websocket/socket.server';
 import { registerSessionGuard } from './middleware/auth';
 import { registerRoutes } from './routes';
 import { startTelegramBot } from './services/telegram.bot';
-import { startWeeklyBonus } from './services/weeklyBonus.service';
+import { startFridayBonusNotices } from './services/fridayBonus.service';
 import { WS_PROTOCOL } from './websocket/auth.middleware';
 
 // Older clients still put the session JWT in the socket URL. Request logs must
@@ -155,9 +155,7 @@ async function bootstrap() {
     app.log.warn('ADMIN_2FA_DISABLED is on: the admin panel opens without an authenticator code');
   }
   stopTelegram = startTelegramBot(app.log);
-  stopWeeklyBonus = startWeeklyBonus(app.log, (userIds) => {
-    for (const userId of userIds) void pushBalanceToUser(userId);
-  });
+  stopWeeklyBonus = startFridayBonusNotices(app.log);
 }
 
 if (require.main === module) {
