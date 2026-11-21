@@ -47,7 +47,8 @@ export async function bonusRequirement(
   if (!since) return null;
   const bets = await db.transaction.aggregate({
     _sum: { amount: true },
-    where: { walletId, type: TransactionType.BET, createdAt: { gte: since } },
+    // A refunded (CANCELED) bet was never really wagered.
+    where: { walletId, type: TransactionType.BET, status: { not: 'CANCELED' }, createdAt: { gte: since } },
   });
   return {
     required: (pending._sum.amount ?? new D(0)).mul(BONUS_WAGER_MULTIPLIER),

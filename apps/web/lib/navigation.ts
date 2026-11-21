@@ -44,13 +44,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: 'cards', label: 'Card games', games: gamesFor('cards') },
 ];
 
-export type DockIconId = 'favorites' | 'casino' | 'cards';
+export type DockIconId = 'favorites' | 'casino' | 'cards' | 'support';
 
 export interface DockItem {
   id: DockIconId;
   labelKey: string;
   category?: GameCategory;
-  panel?: 'deposit';
+  panel?: 'deposit' | 'support';
   href?: string;
 }
 
@@ -58,4 +58,6 @@ export const DOCK_ITEMS: readonly DockItem[] = [
   { id: 'favorites', labelKey: 'dock.favorites', href: '/favorites' },
   { id: 'casino', labelKey: 'dock.casino', category: 'all' },
   { id: 'cards', labelKey: 'dock.cards', category: 'cards' },
+  // On phones the sidebar is a drawer, so Support needs a button that is always on screen.
+  { id: 'support', labelKey: 'dock.support', panel: 'support' },
 ];

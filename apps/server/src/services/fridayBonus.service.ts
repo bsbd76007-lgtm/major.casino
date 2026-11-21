@@ -93,7 +93,7 @@ async function netCashLoss(db: Db, walletId: string, from: Date, to: Date): Prom
   const [bets, wins] = await Promise.all([
     db.transaction.aggregate({
       _sum: { amount: true, bonusAmount: true },
-      where: { walletId, type: TransactionType.BET, createdAt: { gte: from, lt: to } },
+      where: { walletId, type: TransactionType.BET, status: { not: 'CANCELED' }, createdAt: { gte: from, lt: to } },
     }),
     db.transaction.aggregate({
       _sum: { amount: true, bonusAmount: true },

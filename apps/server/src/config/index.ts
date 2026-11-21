@@ -130,6 +130,8 @@ export const config = {
     optional('TRUST_PROXY_HOPS', process.env.NODE_ENV === 'production' ? '1' : '0'),
     10
   ),
+  // Apply pending prisma/migrations at startup (on unless AUTO_MIGRATE=false).
+  autoMigrate: optional('AUTO_MIGRATE', 'true').toLowerCase() !== 'false',
   adminTotpDisabled: ['true', '1'].includes(optional('ADMIN_2FA_DISABLED', '').toLowerCase()),
 
   turnstile: {

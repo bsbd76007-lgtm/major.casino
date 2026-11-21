@@ -12,6 +12,7 @@ import { registerRoutes } from './routes';
 import { startTelegramBot } from './services/telegram.bot';
 import { startFridayBonusNotices } from './services/fridayBonus.service';
 import { WS_PROTOCOL } from './websocket/auth.middleware';
+import { applyPendingMigrations } from './db/applyMigrations';
 
 // Older clients still put the session JWT in the socket URL. Request logs must
 // never carry it, so the value is masked before the URL is serialised.
@@ -130,6 +131,16 @@ export async function buildApp(options: { logger?: boolean } = {}) {
 
 async function bootstrap() {
   const app = await buildApp();
+  // Production has no separate migrate step, so the server brings the schema up
+  // to date itself before it takes traffic (see db/applyMigrations.ts).
+  // AUTO_MIGRATE=false turns this off.
+  if (config.autoMigrate) {
+    const migrations = await applyPendingMigrations(app.log).catch((err: unknown) => {
+      app.log.error({ err }, 'automatic migrations could not run');
+      return null;
+    });
+    if (migrations?.applied.length) app.log.info({ applied: migrations.applied }, 'database migrated');
+  }
   let stopTelegram = () => {};
   let stopWeeklyBonus = () => {};
 

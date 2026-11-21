@@ -171,11 +171,15 @@ export interface ProcessWinResult {
 export async function processWin(
   input: ProcessWinInput
 ): Promise<ProcessWinResult> {
+  return prisma.$transaction((tx) => creditWin(tx, input));
+}
+
+/** processWin's body, usable inside a larger transaction. */
+async function creditWin(tx: Tx, input: ProcessWinInput): Promise<ProcessWinResult> {
   const currency = input.currency ?? 'USD';
   const payout = toAmount(input.payoutAmount, 'payout amount');
   const idempotencyKey = `win:${input.betId}`;
-
-  return prisma.$transaction(async (tx) => {
+  {
     const wallet = await tx.wallet.findUnique({
       where: { userId_currency: { userId: input.userId, currency } },
       select: { id: true, balance: true, bonusBalance: true },
@@ -234,6 +238,77 @@ export async function processWin(
     });
 
     return { transactionId: win.id, balance: playable(updated) };
+  }
+}
+
+/**
+ * Finishes a multi-step round (Blackjack and friends) atomically: the win, if
+ * any, and the GameSession commit together, so a round is never paid without
+ * being recorded — or recorded without being paid.
+ */
+export async function settleRound(input: {
+  userId: string;
+  currency?: string;
+  betId: string;
+  payout: string;
+  session: Omit<Prisma.GameSessionUncheckedCreateInput, 'userId'>;
+}): Promise<{ sessionId: string; balance: string }> {
+  const currency = input.currency ?? 'USD';
+  return prisma.$transaction(async (tx) => {
+    let balance: string;
+    if (new D(input.payout).gt(0)) {
+      balance = (await creditWin(tx, { userId: input.userId, betId: input.betId, payoutAmount: input.payout, currency })).balance;
+    } else {
+      const wallet = await tx.wallet.findUnique({
+        where: { userId_currency: { userId: input.userId, currency } },
+        select: { balance: true, bonusBalance: true },
+      });
+      if (!wallet) throw new WalletNotFoundError();
+      balance = playable(wallet);
+    }
+    const session = await tx.gameSession.create({
+      data: { ...input.session, userId: input.userId },
+      select: { id: true },
+    });
+    return { sessionId: session.id, balance };
+  });
+}
+
+/**
+ * Gives back the stakes of a round that could not be finished. Each bet is
+ * marked CANCELED and its amount returns to the pots it came from (cash and
+ * bonus). Idempotent: a bet that is already cancelled is not refunded twice.
+ */
+export async function refundBets(input: {
+  userId: string;
+  currency?: string;
+  betIds: string[];
+}): Promise<{ refunded: string; balance: string }> {
+  const currency = input.currency ?? 'USD';
+  return prisma.$transaction(async (tx) => {
+    const wallet = await tx.wallet.findUnique({
+      where: { userId_currency: { userId: input.userId, currency } },
+      select: { id: true },
+    });
+    if (!wallet) throw new WalletNotFoundError();
+    let cash = new D(0);
+    let bonus = new D(0);
+    for (const id of input.betIds) {
+      const cancelled = await tx.transaction.updateMany({
+        where: { id, walletId: wallet.id, type: TransactionType.BET, status: 'COMPLETED' },
+        data: { status: 'CANCELED' },
+      });
+      if (cancelled.count !== 1) continue;
+      const bet = await tx.transaction.findUniqueOrThrow({ where: { id }, select: { amount: true, bonusAmount: true } });
+      cash = cash.plus(bet.amount.minus(bet.bonusAmount));
+      bonus = bonus.plus(bet.bonusAmount);
+    }
+    const updated = await tx.wallet.update({
+      where: { id: wallet.id },
+      data: { balance: { increment: cash }, bonusBalance: { increment: bonus } },
+      select: { balance: true, bonusBalance: true },
+    });
+    return { refunded: cash.plus(bonus).toFixed(8), balance: playable(updated) };
   });
 }
 
@@ -313,7 +388,7 @@ export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promis
     if (pending._min.createdAt) {
       const bets = await tx.transaction.aggregate({
         _sum: { amount: true },
-        where: { walletId: wallet.id, type: TransactionType.BET, createdAt: { gte: pending._min.createdAt } },
+        where: { walletId: wallet.id, type: TransactionType.BET, status: { not: 'CANCELED' }, createdAt: { gte: pending._min.createdAt } },
       });
       const required = (pending._sum.amount ?? new D(0)).mul(BONUS_WAGER_MULTIPLIER);
       converts = (bets._sum.amount ?? new D(0)).plus(amount).greaterThanOrEqualTo(required);

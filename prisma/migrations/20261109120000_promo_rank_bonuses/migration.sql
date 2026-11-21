@@ -1,2 +1,2 @@
--- AlterTable
-ALTER TABLE "PromoCode" ADD COLUMN     "rankBonuses" JSONB NOT NULL DEFAULT '{}';
+-- AlterTable (idempotent)
+ALTER TABLE "PromoCode" ADD COLUMN IF NOT EXISTS "rankBonuses" JSONB NOT NULL DEFAULT '{}';

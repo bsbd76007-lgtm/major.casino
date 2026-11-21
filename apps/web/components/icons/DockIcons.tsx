@@ -100,6 +100,17 @@ export function MenuGridIcon({ size = 20 }: DockIconProps) {
   );
 }
 
+export function SupportIcon({ size = 20 }: DockIconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <rect x="3" y="13" width="4" height="6" rx="1.6" />
+      <rect x="17" y="13" width="4" height="6" rx="1.6" />
+      <path d="M19 19c0 1.4-1.6 2.2-4.5 2.2" />
+    </svg>
+  );
+}
+
 export const DOCK_ICONS = {
   live: LiveIcon,
   favorites: FavoritesIcon,
@@ -107,4 +118,5 @@ export const DOCK_ICONS = {
   cards: CardsIcon,
   sports: SportsIcon,
   menu: MenuGridIcon,
+  support: SupportIcon,
 } as const;

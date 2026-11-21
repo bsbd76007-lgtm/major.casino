@@ -18,7 +18,9 @@ import { AVIA, MINES } from '@major/shared';
 import {
   processBet,
   processWin,
+  refundBets,
   settleInstantRound,
+  settleRound,
   getBalance,
   settleAffiliateReward,
   transferBetweenUsers,
@@ -1180,7 +1182,13 @@ async function handleBlackjackStart(ws: WebSocket, userId: string, payload: Reco
   const currency = String(payload.currency ?? 'USD');
 
   const bet = await processBet({ userId, amount, gameType: 'BLACKJACK', currency });
-  const seed = await nextSeedContext(userId);
+  let seed: Awaited<ReturnType<typeof nextSeedContext>>;
+  try {
+    seed = await nextSeedContext(userId);
+  } catch (err) {
+    await refundBlackjack(ws, userId, currency, [bet.transactionId], err);
+    return;
+  }
   const state: BlackjackState = {
     userId,
     bets: [{ transactionId: bet.transactionId, amount }],
@@ -1208,6 +1216,25 @@ async function handleBlackjackStart(ws: WebSocket, userId: string, payload: Reco
   }
 }
 
+/**
+ * Refunds a Blackjack hand that could not be finished and tells the player.
+ * If even the refund fails, the error is logged with the bet ids so support
+ * can settle it by hand — it is never silently dropped.
+ */
+async function refundBlackjack(ws: WebSocket, userId: string, currency: string, betIds: string[], cause: unknown) {
+  gameState.blackjack.delete(userId);
+  logError({ err: cause, userId, betIds }, 'blackjack round could not be settled; refunding the stake');
+  try {
+    const { balance, refunded } = await refundBets({ userId, currency, betIds });
+    fail(ws, 'This hand could not be completed, so your stake was refunded.', 'ROUND_REFUNDED', 'BLACKJACK');
+    send(ws, { type: 'BALANCE', data: { balance } });
+    logError({ userId, betIds, refunded }, 'blackjack stake refunded');
+  } catch (err) {
+    logError({ err, userId, betIds }, 'blackjack refund FAILED — settle these bets manually');
+    fail(ws, 'This hand could not be completed. Support has been notified.', 'ROUND_FAILED', 'BLACKJACK');
+  }
+}
+
 async function finishBlackjack(ws: WebSocket, state: BlackjackState) {
   const { userId, hand } = state;
   state.active = false;
@@ -1217,18 +1244,45 @@ async function finishBlackjack(ws: WebSocket, state: BlackjackState) {
   const { outcome, multiplier } = blackjack.settleBlackjack(hand);
 
   const stake = state.bets.reduce((sum, b) => sum.plus(b.amount), new D(0));
+  const resultData = {
+    outcome,
+    player: hand.player,
+    dealer: hand.dealer,
+    playerTotal: blackjack.handTotal(hand.player).total,
+    dealerTotal: blackjack.handTotal(hand.dealer).total,
+    doubled: state.bets.length > 1,
+  };
+
+  // The win and the round record commit together. If they cannot (a database
+  // error, a missing enum value), every stake on this hand is refunded: a
+  // player is never charged for a hand that did not finish.
   let payout = '0';
-  let balance = await getBalance(userId, state.currency);
-  if (multiplier > 0) {
-    payout = await payoutOf('BLACKJACK', stake.toString(), multiplier);
-    const credited = await processWin({
+  let settled: { sessionId: string; balance: string };
+  try {
+    if (multiplier > 0) payout = await payoutOf('BLACKJACK', stake.toString(), multiplier);
+    settled = await settleRound({
       userId,
-      betId: state.bets[0].transactionId,
-      payoutAmount: payout,
       currency: state.currency,
+      betId: state.bets[0].transactionId,
+      payout,
+      session: {
+        gameType: 'BLACKJACK',
+        betAmount: stake,
+        payout: new D(payout),
+        multiplier,
+        serverSeed: state.seed.serverSeed,
+        clientSeed: state.seed.clientSeed,
+        nonce: state.seed.nonce,
+        resultData: resultData as Prisma.InputJsonValue,
+      },
     });
-    balance = credited.balance;
+  } catch (err) {
+    await refundBlackjack(ws, userId, state.currency, state.bets.map((b) => b.transactionId), err);
+    return;
   }
+  const balance = settled.balance;
+  const session = { id: settled.sessionId };
+
   for (const bet of state.bets) {
     accrueAffiliate({
       gameType: 'BLACKJACK',
@@ -1239,29 +1293,6 @@ async function finishBlackjack(ws: WebSocket, state: BlackjackState) {
       currency: state.currency,
     });
   }
-
-  const resultData = {
-    outcome,
-    player: hand.player,
-    dealer: hand.dealer,
-    playerTotal: blackjack.handTotal(hand.player).total,
-    dealerTotal: blackjack.handTotal(hand.dealer).total,
-    doubled: state.bets.length > 1,
-  };
-  const session = await prisma.gameSession.create({
-    data: {
-      userId,
-      gameType: 'BLACKJACK',
-      betAmount: stake,
-      payout: new D(payout),
-      multiplier,
-      serverSeed: state.seed.serverSeed,
-      clientSeed: state.seed.clientSeed,
-      nonce: state.seed.nonce,
-      resultData: resultData as Prisma.InputJsonValue,
-    },
-    select: { id: true },
-  });
 
   send(ws, {
     type: 'GAME_RESULT',

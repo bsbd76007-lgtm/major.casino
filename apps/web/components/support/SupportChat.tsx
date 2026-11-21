@@ -33,12 +33,14 @@ const ERROR_KEYS: Record<string, string> = {
 const STYLE_ID = 'mj-support-chat-styles';
 
 const CSS = `
-.sup__panel { position: fixed; right: 24px; bottom: 24px; z-index: 1000;
+.sup__panel { position: fixed; right: 24px; bottom: 24px; z-index: 1001;
   display: flex; flex-direction: column; width: min(360px, calc(100vw - 32px));
   height: min(520px, calc(100vh - 120px));
   background: var(--mj-panel); border: var(--mj-edge);
   border-radius: var(--mj-r-lg); overflow: hidden; }
-@media (max-width: 560px) { .sup__panel { right: 12px; left: 12px; width: auto; } }
+@media (max-width: 560px) { .sup__panel { right: 12px; left: 12px; width: auto;
+  top: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-bottom));
+  height: auto; } }
 
 .sup__head { display: flex; align-items: flex-start; justify-content: space-between;
   gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--mj-line); }

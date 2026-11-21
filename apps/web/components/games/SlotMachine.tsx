@@ -223,7 +223,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
     const cellW = width / SLOTS_REELS;
     const cellH = height / SLOTS_ROWS;
-    const symbolSize = Math.min(cellW, cellH) * 0.78;
+    const symbolSize = Math.min(cellW, cellH) * 0.72;
 
     let allStopped = true;
     for (const reel of reelsRef.current) {
@@ -287,7 +287,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       }
     }
 
-    ctx.fillStyle = '#06080c';
+    ctx.fillStyle = '#07090d';
     ctx.fillRect(0, 0, width, height);
 
     const winning = new Set(
@@ -298,8 +298,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       const reel = reelsRef.current[reelIndex];
       const x = reelIndex * cellW;
 
-      const inset = Math.max(2, cellW * 0.02);
-      ctx.fillStyle = '#0f131b';
+      // Each reel is its own drum, separated by a real gutter.
+      const inset = Math.max(3, cellW * 0.035);
+      ctx.fillStyle = '#131822';
       ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
 
       const fractional = reel.offset - Math.floor(reel.offset);
@@ -318,12 +319,22 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         const cy = (row - fractional + 0.5) * cellH;
         const cx = x + cellW / 2;
 
+        // Every cell sits on a solid tile with a darker lower lip, so the
+        // symbols read as pieces on the drum rather than floating art.
+        const tile = Math.min(cellW, cellH) * 0.88;
+        const lip = Math.max(2, tile * 0.04);
+        roundedRect(ctx, cx - tile / 2, cy - tile / 2 + lip, tile, tile, tile * 0.14);
+        ctx.fillStyle = '#0a0d13';
+        ctx.fill();
+        roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
+        ctx.fillStyle = '#1b212d';
+        ctx.fill();
+
         if (ghosts === 1) {
           const lit = reel.phase === 'stopped' && winning.has(`${reelIndex}:${row}`);
           if (lit) {
             // A winning cell sits on a solid plate in its gem's colour.
-            const plate = Math.min(cellW, cellH) * 0.9;
-            roundedRect(ctx, cx - plate / 2, cy - plate / 2, plate, plate, plate * 0.14);
+            roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
             ctx.fillStyle = SYMBOL_COLOURS[symbol].edge;
             ctx.fill();
             drawSymbol(ctx, symbol, cx, cy, symbolSize);
@@ -343,8 +354,8 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       // Curved-glass read without a gradient: stepped flat bands darken the
       // top and bottom of each reel, as if the drum turns away from the eye.
       for (const [depth, shade] of [
-        [0.16, 'rgba(0,0,0,.28)'],
-        [0.08, 'rgba(0,0,0,.3)'],
+        [0.16, 'rgba(0,0,0,.32)'],
+        [0.08, 'rgba(0,0,0,.36)'],
       ] as const) {
         ctx.fillStyle = shade;
         ctx.fillRect(x + inset, 0, cellW - inset * 2, height * depth);
@@ -354,8 +365,8 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       ctx.fillRect(x + inset, height * 0.16, cellW - inset * 2, height * 0.04);
 
       if (reelIndex > 0) {
-        ctx.fillStyle = 'rgba(224,176,85,.32)';
-        ctx.fillRect(x - 0.5, 0, 1, height);
+        ctx.fillStyle = '#5a4520';
+        ctx.fillRect(x - 1, 0, 2, height);
       }
     }
 
@@ -406,14 +417,6 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       });
     }
 
-    ctx.strokeStyle = 'rgba(224,176,85,.08)';
-    ctx.lineWidth = 1;
-    for (let row = 1; row < SLOTS_ROWS; row += 1) {
-      ctx.beginPath();
-      ctx.moveTo(0, row * cellH);
-      ctx.lineTo(width, row * cellH);
-      ctx.stroke();
-    }
   }, []);
 
   const canvasRef = useCanvasRenderer(draw);
