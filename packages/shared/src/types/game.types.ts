@@ -16,7 +16,8 @@ export type GameType =
   | 'THREE_CARD_POKER'
   | 'CARD_FLIP'
   | 'BLACKJACK'
-  | 'HIGHWAY';
+  | 'HIGHWAY'
+  | 'BEAVER_DAM';
 
 export type UserRole = 'USER' | 'ADMIN';
 

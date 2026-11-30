@@ -96,11 +96,12 @@ END $$;`
 });
 
 describe('production catch-up', () => {
-  it('applies the three migrations production is missing, even over a partly drifted schema', async () => {
+  it('applies the migrations production is missing, even over a partly drifted schema', async () => {
     const pending = [
       '20261102130000_card_games',
       '20261105120000_blackjack_highway_draws',
       '20261109120000_promo_rank_bonuses',
+      '20261130120000_beaver_dam',
     ];
     // Production's state: these were never recorded. (Here the objects exist,
     // which is the harder, drifted case: every statement must tolerate that.)
@@ -117,7 +118,7 @@ describe('production catch-up', () => {
 
     const values = await prisma.$queryRaw<Array<{ v: string }>>`
       SELECT unnest(enum_range(NULL::"GameType"))::text AS v`;
-    for (const v of ['DRAGON_TIGER', 'THREE_CARD_POKER', 'CARD_FLIP', 'BLACKJACK']) {
+    for (const v of ['DRAGON_TIGER', 'THREE_CARD_POKER', 'CARD_FLIP', 'BLACKJACK', 'BEAVER_DAM']) {
       expect(values.map((r) => r.v)).toContain(v);
     }
   });

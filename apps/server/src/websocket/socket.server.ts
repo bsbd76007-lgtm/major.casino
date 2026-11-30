@@ -14,12 +14,14 @@ import {
   blackjack,
 } from '../engines';
 import type { BlackjackState } from './gameState.store';
-import { AVIA, MINES } from '@major/shared';
+import { AVIA, MINES, hashServerSeed } from '@major/shared';
 import {
   processBet,
   processWin,
   refundBets,
   settleInstantRound,
+  findRoundByKey,
+  isDuplicateRoundKey,
   settleRound,
   getBalance,
   settleAffiliateReward,
@@ -328,12 +330,58 @@ async function handleChat(ws: WebSocket, userId: string, username: string, paylo
   });
 }
 
+// A client key per bet click: letters, digits and dashes (a UUID fits).
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{8,64}$/;
+
+/**
+ * Re-sends the round already settled under this key — same result, same
+ * payout, the balance as it stands now — and moves no money. Returns false
+ * when no round has that key.
+ */
+async function replayRound(ws: WebSocket, userId: string, gameType: string, key: string): Promise<boolean> {
+  const prior = await findRoundByKey(userId, key);
+  if (!prior) return false;
+  if (prior.gameType !== gameType) {
+    fail(ws, 'This bet key belongs to another game', 'BAD_REQUEST');
+    return true;
+  }
+  const result = prior.resultData as Record<string, unknown>;
+  send(ws, {
+    type: 'GAME_RESULT',
+    data: {
+      sessionId: prior.id,
+      gameType,
+      betAmount: prior.betAmount.toString(),
+      payout: prior.payout.toString(),
+      multiplier: prior.multiplier,
+      win: prior.payout.gt(0),
+      resultData: result,
+      // Only the commitment: the seed itself stays secret until rotation.
+      hashedServerSeed: hashServerSeed(prior.serverSeed),
+      clientSeed: prior.clientSeed,
+      nonce: prior.nonce,
+      balance: await getBalance(userId),
+      idempotencyKey: key,
+      replayed: true,
+    },
+  });
+  return true;
+}
+
 async function handleInstantBet(
   ws: WebSocket,
   userId: string,
   gameType: string,
   payload: Record<string, unknown>
 ) {
+  const rawKey = payload.idempotencyKey;
+  if (rawKey !== undefined && (typeof rawKey !== 'string' || !IDEMPOTENCY_KEY.test(rawKey))) {
+    return fail(ws, 'Invalid bet key', 'BAD_REQUEST');
+  }
+  const idempotencyKey = rawKey as string | undefined;
+  // A retry or a reconnect resend of a bet that already settled.
+  if (idempotencyKey && (await replayRound(ws, userId, gameType, idempotencyKey))) return;
+
   const amount = String(payload.amount ?? '');
   const currency = String(payload.currency ?? 'USD');
   let params = (payload.params as Record<string, unknown>) ?? payload;
@@ -371,15 +419,25 @@ async function handleInstantBet(
 
   // Debit, outcome, credit and the session record commit together, in one
   // transaction (see settleInstantRound).
-  const settled = await settleInstantRound({
-    userId,
-    gameType,
-    charged,
-    currency,
-    play: (seed) => engine(params, seed),
-    payoutFor: (multiplier) => payoutOf(gameType, amount, multiplier),
-    resultData: (round) => round.resultData as Prisma.InputJsonValue,
-  });
+  let settled;
+  try {
+    settled = await settleInstantRound({
+      userId,
+      gameType,
+      charged,
+      currency,
+      play: (seed) => engine(params, seed),
+      payoutFor: (multiplier) => payoutOf(gameType, amount, multiplier),
+      resultData: (round) => round.resultData as Prisma.InputJsonValue,
+      idempotencyKey,
+    });
+  } catch (err) {
+    // Two copies of one click raced: the other one settled and this
+    // transaction rolled back on the unique key, so no money moved. Answer
+    // with the round that did settle.
+    if (idempotencyKey && isDuplicateRoundKey(err) && (await replayRound(ws, userId, gameType, idempotencyKey))) return;
+    throw err;
+  }
   const { seed, round: result, payout, balance, sessionId } = settled;
   const session = { id: sessionId };
 
@@ -399,6 +457,7 @@ async function handleInstantBet(
       clientSeed: seed.clientSeed,
       nonce: seed.nonce,
       balance,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
     },
   });
   send(ws, { type: 'BALANCE', data: { balance } });

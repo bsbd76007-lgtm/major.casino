@@ -324,6 +324,12 @@ export interface InstantRoundInput<R> {
   payoutFor: (multiplier: number) => Promise<string>;
   /** The GameSession.resultData to record. */
   resultData: (round: R) => Prisma.InputJsonValue;
+  /**
+   * The client's key for this bet click. Unique per user: a second round
+   * with the same key fails on the unique index inside this transaction,
+   * so it rolls back before any money moves (see findRoundByKey).
+   */
+  idempotencyKey?: string;
 }
 
 export interface InstantRoundResult<R> {
@@ -462,6 +468,7 @@ export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promis
         clientSeed: seed.clientSeed,
         nonce: seed.nonce,
         resultData: input.resultData(round),
+        idempotencyKey: input.idempotencyKey ?? null,
       },
       select: { id: true },
     });
@@ -475,6 +482,31 @@ export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promis
       balance: playable(updated),
     };
   });
+}
+
+/** The round a user already settled under this idempotency key, if any. */
+export async function findRoundByKey(userId: string, idempotencyKey: string) {
+  return prisma.gameSession.findUnique({
+    where: { userId_idempotencyKey: { userId, idempotencyKey } },
+    select: {
+      id: true,
+      gameType: true,
+      betAmount: true,
+      payout: true,
+      multiplier: true,
+      resultData: true,
+      serverSeed: true,
+      clientSeed: true,
+      nonce: true,
+    },
+  });
+}
+
+/** Did this error come from a second round reusing an idempotency key? */
+export function isDuplicateRoundKey(err: unknown): boolean {
+  if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== 'P2002') return false;
+  const target = (err.meta as { target?: unknown } | undefined)?.target;
+  return Array.isArray(target) ? target.includes('idempotencyKey') : String(target ?? '').includes('idempotencyKey');
 }
 
 export interface AwardBonusInput {

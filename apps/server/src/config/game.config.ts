@@ -44,6 +44,7 @@ export const HOUSE_EDGE: Record<GameType, number> = {
   CARD_FLIP: 0.12,
   BLACKJACK: 0.12,
   HIGHWAY: 0.1,
+  BEAVER_DAM: 0.04,
 };
 
 export const ROULETTE_PAYOUTS = {

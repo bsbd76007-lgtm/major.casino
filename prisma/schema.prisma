@@ -68,6 +68,7 @@ enum GameType {
   CARD_FLIP
   BLACKJACK
   HIGHWAY
+  BEAVER_DAM
 }
 
 model User {
@@ -282,10 +283,14 @@ model GameSession {
   clientSeed String
   nonce      Int
   resultData Json
+  /// Set by the client per bet click: a repeat of the same key replays this
+  /// round instead of placing a second bet.
+  idempotencyKey String?
   createdAt  DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([gameType, createdAt])
 }
