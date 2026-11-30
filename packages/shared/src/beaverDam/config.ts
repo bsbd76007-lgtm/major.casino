@@ -10,7 +10,9 @@
 export const BEAVER_DAM_RTP_TARGET = 0.96;
 
 /** Measured by the simulation with the value scale at 1. Re-measure after touching anything below. */
-export const BEAVER_DAM_UNSCALED_RTP = 1.5608; // 60M xorshift rounds pooled, 95% CI ±0.5%
+// Calibrated on 50M rounds with live HMAC-SHA256 seeds (the xorshift tuning
+// generator reads ~0.6% high on this game, so always calibrate on HMAC).
+export const BEAVER_DAM_UNSCALED_RTP = 1.55155;
 
 export const BEAVER_DAM_VALUE_SCALE = BEAVER_DAM_RTP_TARGET / BEAVER_DAM_UNSCALED_RTP;
 
