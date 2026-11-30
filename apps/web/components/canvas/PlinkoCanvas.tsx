@@ -10,6 +10,7 @@ import {
 import { roundedRect } from '@/lib/canvasShapes';
 import { sfx } from '@/lib/sound';
 
+import { drawStage } from './stage';
 import { BOARD, FONT, GOLD, TABLES, alpha, neu, shade } from './three';
 
 const THEME = TABLES.plinko;
@@ -85,9 +86,6 @@ export function PlinkoCanvas({
   const draw = useMemo(
     () =>
       ({ ctx, width, height: h }: CanvasFrame) => {
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, width, h);
-
         const bucketCount = rows + 1;
         const padX = 14;
         const topY = 24;
@@ -99,6 +97,17 @@ export function PlinkoCanvas({
 
         const nodeX = (right: number, level: number) => cx + (right - level / 2) * spacing;
         const nodeY = (level: number) => topY + level * rowGap;
+
+        // The city stage Coinflip, Dice and Limbo share, with the buckets
+        // standing on its street line.
+        drawStage(ctx, width, h, { floor: Math.min(1, (slotY + SLOT_H + 4) / h) });
+        drawBoardPlate(ctx, {
+          apexX: cx,
+          topY: topY - rowGap * 0.7,
+          topHalf: spacing * 0.9,
+          bottomY: slotY - 6,
+          bottomHalf: (bucketCount * spacing) / 2 + 6,
+        });
 
         const now = performance.now();
 
@@ -241,6 +250,36 @@ export function PlinkoCanvas({
       aria-label={label}
     />
   );
+}
+
+// The board itself: a flat trapezoid in the Plinko table colour behind the
+// peg pyramid, opaque enough that pegs and labels read over the skyline, with
+// a thin rim in the table hue and a brighter cap along the top edge.
+function drawBoardPlate(
+  ctx: CanvasRenderingContext2D,
+  g: { apexX: number; topY: number; topHalf: number; bottomY: number; bottomHalf: number }
+): void {
+  const plate = new Path2D();
+  plate.moveTo(g.apexX - g.topHalf, g.topY);
+  plate.lineTo(g.apexX + g.topHalf, g.topY);
+  plate.lineTo(g.apexX + g.bottomHalf, g.bottomY);
+  plate.lineTo(g.apexX - g.bottomHalf, g.bottomY);
+  plate.closePath();
+
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = alpha(THEME.surface, 0.82);
+  ctx.fill(plate);
+  ctx.strokeStyle = alpha(THEME.hue, 0.38);
+  ctx.lineWidth = 1.5;
+  ctx.stroke(plate);
+  ctx.strokeStyle = alpha(THEME.hue, 0.75);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(g.apexX - g.topHalf, g.topY);
+  ctx.lineTo(g.apexX + g.topHalf, g.topY);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function slotLabel(m: number): string {

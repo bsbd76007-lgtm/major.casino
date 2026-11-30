@@ -15,7 +15,6 @@ import { AviaIcon } from '@/components/icons/AviaIcon';
 import {
   BlackjackIcon,
   CardFlipIcon,
-  DragonTigerIcon,
   ThreeCardIcon,
 } from '@/components/icons/CardIcons';
 export type { GameIconProps } from '@/components/icons/types';
@@ -33,7 +32,6 @@ export { AviaIcon } from '@/components/icons/AviaIcon';
 export {
   BlackjackIcon,
   CardFlipIcon,
-  DragonTigerIcon,
   ThreeCardIcon,
 } from '@/components/icons/CardIcons';
 
@@ -49,7 +47,6 @@ export type GameSlug =
   | 'chicken'
   | 'slots'
   | 'avia-masters'
-  | 'dragon-tiger'
   | 'three-card-poker'
   | 'card-flip'
   | 'blackjack';
@@ -66,7 +63,6 @@ export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   chicken: ChickenIcon,
   slots: SlotsIcon,
   'avia-masters': AviaIcon,
-  'dragon-tiger': DragonTigerIcon,
   'three-card-poker': ThreeCardIcon,
   'card-flip': CardFlipIcon,
   blackjack: BlackjackIcon,

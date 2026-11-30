@@ -31,8 +31,6 @@ export const INSTANT_ENGINES = {
     keno.play(p as unknown as keno.KenoParams, s),
   SLOTS: (p: Record<string, unknown>, s: SeedContext): EngineResult => slots.spin(p, s),
   AVIA: (p: Record<string, unknown>, s: SeedContext): EngineResult => avia.play(p, s),
-  DRAGON_TIGER: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
-    cards.playDragonTiger(p as unknown as Parameters<typeof cards.playDragonTiger>[0], s),
   THREE_CARD_POKER: (p: Record<string, unknown>, s: SeedContext): EngineResult => cards.playThreeCard(p, s),
   CARD_FLIP: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
     cards.playCardFlip(p as unknown as Parameters<typeof cards.playCardFlip>[0], s),

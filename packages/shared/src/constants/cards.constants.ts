@@ -5,7 +5,7 @@
 // provably fair float in [0, 1) for that cursor, so the server engine and a
 // browser verifier deal the same cards from the same seed.
 //
-// Dragon Tiger and Card Flip deal from an endless
+// Card Flip deals from an endless
 // shoe (every card drawn independently, as from a continuous shuffler);
 // Three Card Poker deals three distinct cards from one shuffled deck.
 // Every payout below is priced off those exact odds, not chosen by feel.
@@ -35,32 +35,6 @@ export function isRedCard(card: number): boolean {
 
 export function shoeCard(draw: CardDraw, cursor: number): number {
   return Math.min(51, Math.floor(draw(cursor) * 52));
-}
-
-// --- Dragon Tiger -----------------------------------------------------------
-
-export type DragonTigerBet = 'DRAGON' | 'TIGER' | 'TIE';
-export type DragonTigerOutcome = DragonTigerBet | 'HOUSE';
-
-// One card each, ace low. House rule: the higher card has to win by six
-// ranks or more — closer than that the house takes it. Dragon or tiger wins
-// 28/169 of the time, a tie 13/169.
-export const DRAGON_TIGER_HOUSE_MARGIN = 5;
-export const DRAGON_TIGER_PAYS: Record<DragonTigerBet, number> = {
-  DRAGON: 5.31,
-  TIGER: 5.31,
-  TIE: 11.44,
-};
-
-export function dealDragonTiger(draw: CardDraw) {
-  const dragon = shoeCard(draw, 0);
-  const tiger = shoeCard(draw, 1);
-  const d = cardRank(dragon);
-  const t = cardRank(tiger);
-  const gap = Math.abs(d - t);
-  const winner: DragonTigerOutcome =
-    gap === 0 ? 'TIE' : gap <= DRAGON_TIGER_HOUSE_MARGIN ? 'HOUSE' : d > t ? 'DRAGON' : 'TIGER';
-  return { dragon, tiger, winner };
 }
 
 // --- Three Card Poker (Pair Plus) ------------------------------------------

@@ -190,11 +190,6 @@
       "name": "Avia Masters",
       "blurb": "Fly the deck run, grab multipliers, land before you ditch."
     },
-    "dragon-tiger": {
-      "name": "Dragon Tiger",
-      "blurb": "One card each. Higher card takes it.",
-      "subtitle": "Dragon or Tiger 5.31× · Tie 11.44×"
-    },
     "three-card-poker": {
       "name": "Three Card Poker",
       "blurb": "Three cards, one hand. Pair or better pays.",
@@ -1098,9 +1093,6 @@
     "deal": "Deal",
     "dealing": "Dealing…",
     "yourBet": "Your bet",
-    "tie": "Tie",
-    "dragon": "Dragon",
-    "tiger": "Tiger",
     "cardsDealt": "{count} cards dealt",
     "paytable": "Pair Plus paytable",
     "hand_STRAIGHT_FLUSH": "Straight flush",
@@ -1119,12 +1111,8 @@
     "suit_H": "Hearts",
     "suit_D": "Diamonds",
     "suit_C": "Clubs",
-    "wins": "{side} wins",
     "pick": "Pick",
     "shoeNote": "Dealt from a continuous shoe: every card is drawn fresh from a full deck.",
-    "house": "House",
-    "houseWins": "House takes it",
-    "ruleDragonTiger": "House rule: the higher card must win by 6 ranks or more. If the gap is smaller, the house wins.",
     "ruleCardFlip": "House rule: 6 through K and A are house cards. When one turns up, every bet loses.",
     "rulePoker": "A pair pays from tens up; a lower pair counts as a high card.",
     "hit": "Hit",

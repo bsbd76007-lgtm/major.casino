@@ -42,7 +42,6 @@ export type GameEngineType =
   | 'CHICKEN'
   | 'SLOTS'
   | 'AVIA'
-  | 'DRAGON_TIGER'
   | 'THREE_CARD_POKER'
   | 'CARD_FLIP'
   | 'BLACKJACK';
@@ -99,7 +98,6 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     badge: 'new',
   },
   { slug: 'blackjack', engine: 'BLACKJACK', categories: ['cards', 'top'], badge: 'new' },
-  { slug: 'dragon-tiger', engine: 'DRAGON_TIGER', categories: ['cards'] },
   { slug: 'three-card-poker', engine: 'THREE_CARD_POKER', categories: ['cards'], badge: 'new' },
   { slug: 'card-flip', engine: 'CARD_FLIP', categories: ['cards'] },
 ] as const;

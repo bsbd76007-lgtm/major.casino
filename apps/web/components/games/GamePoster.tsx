@@ -680,55 +680,6 @@ function PosterCard({
   );
 }
 
-export function DragonTigerPoster({ name }: PosterProps) {
-  const scales: [number, number][] = [];
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 5; col++) {
-      scales.push([col * 52 - (row % 2 ? 26 : 0), row * 50 + 20]);
-    }
-  }
-  return (
-    <Ground
-      fill="#ee7a12"
-      plate="#160b1f"
-      name={name}
-      backdrop={
-        <>
-          <path d="M340 -20 C 300 60 356 110 300 170 M404 150 C 352 200 386 280 322 310 M420 300 C 372 340 370 380 318 420" fill="none" stroke="#3a1a08" strokeWidth="30" strokeLinecap="round" />
-          <path d="M254 -20 C 240 40 276 76 248 118" fill="none" stroke="#3a1a08" strokeWidth="22" strokeLinecap="round" />
-          <path d="M0 0 H236 L188 150 H232 L156 310 H204 L120 440 H0 Z" fill="#b1122f" />
-          <path d="M0 0 H236 L188 150 H232 L156 310 H204 L120 440 H0 Z" fill="none" stroke="#ffe7a8" strokeWidth="6" />
-          <g fill="none" stroke="#7d0a20" strokeWidth="5">
-            {scales.map(([x, y]) => x + 26 < 150 - y * 0.22 && (
-              <path key={`${x}:${y}`} d={`M${x} ${y} a26 26 0 0 0 52 0`} />
-            ))}
-          </g>
-        </>
-      }
-    >
-      <g transform="translate(82 88)">
-        <path d="M-60 6 C -24 -36 30 -36 66 -14 C 30 26 -22 34 -60 6 Z" fill="#ffcf3d" />
-        <path d="M6 -24 C -3 -8 -3 10 6 22 C 15 8 15 -10 6 -24 Z" fill="#14161f" />
-      </g>
-      <g transform="translate(322 88)">
-        <path d="M-58 -14 C -20 -36 36 -30 62 8 C 24 34 -28 28 -58 -14 Z" fill="#fff4cf" />
-        <circle cy="-3" r="20" fill="#2b8a3e" />
-        <circle cy="-3" r="10" fill="#14161f" />
-      </g>
-      <PosterCard x={118} y={282} rotate={-9} scale={1.12} rank="Q" suit="H" />
-      <PosterCard x={286} y={282} rotate={9} scale={1.12} rank="7" suit="C" />
-      <g transform="translate(200 154)">
-        <circle cy="5" r="46" fill="#000000" fillOpacity="0.35" />
-        <circle r="46" fill="#160b1f" />
-        <circle r="40" fill="none" stroke="#ffcf5c" strokeWidth="4" />
-        <text y="13" textAnchor="middle" fill="#ffffff" style={DISPLAY} fontWeight="800" fontSize="36">
-          VS
-        </text>
-      </g>
-    </Ground>
-  );
-}
-
 export function ThreeCardPoster({ name }: PosterProps) {
   return (
     <Ground fill="#860f26" plate="#3d0411" name={name} rays={{ cx: 200, cy: 230, fill: '#9f1530', count: 16 }}>
@@ -802,7 +753,6 @@ export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element>
   chicken: ChickenPoster,
   slots: SlotsPoster,
   'avia-masters': AviaPoster,
-  'dragon-tiger': DragonTigerPoster,
   'three-card-poker': ThreeCardPoster,
   'card-flip': CardFlipPoster,
   blackjack: BlackjackPoster,

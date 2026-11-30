@@ -75,17 +75,6 @@ function CardBack({ x, y, rotate = 0 }: { x: number; y: number; rotate?: number 
   );
 }
 
-export function DragonTigerIcon(props: GameIconProps) {
-  return (
-    <Svg {...props}>
-      <rect x="4" y="9" width="19" height="30" rx="3" fill="#b3202f" />
-      <rect x="25" y="9" width="19" height="30" rx="3" fill="#1f57d6" />
-      <Card x={13.5} y={24} index="Q" pip={HEART} red />
-      <Card x={34.5} y={24} index="7" pip={SPADE} red={false} />
-    </Svg>
-  );
-}
-
 export function ThreeCardIcon(props: GameIconProps) {
   return (
     <Svg {...props}>

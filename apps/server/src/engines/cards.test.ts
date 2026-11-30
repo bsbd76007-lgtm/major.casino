@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   CARD_FLIP_PAYS,
-  DRAGON_TIGER_PAYS,
   PAIR_PLUS_PAYS,
   cardFlipWins,
   dealThreeCard,
@@ -21,15 +20,6 @@ const ctx = (nonce: number): SeedContext => ({
 });
 
 describe('card games — paytables hold the configured edge', () => {
-  it('dragon tiger: the higher card must win by six ranks', () => {
-    let dragon = 0;
-    for (let a = 1; a <= 13; a++) for (let b = 1; b <= 13; b++) if (a - b > 5) dragon += 1;
-    expect(dragon).toBe(28);
-    const target = 1 - HOUSE_EDGE.DRAGON_TIGER;
-    expect(Math.abs((28 / 169) * DRAGON_TIGER_PAYS.DRAGON - target)).toBeLessThan(0.005);
-    expect(Math.abs((13 / 169) * DRAGON_TIGER_PAYS.TIE - target)).toBeLessThan(0.005);
-  });
-
   it('card flip: every bet, counted over the whole deck', () => {
     const flip = 1 - HOUSE_EDGE.CARD_FLIP;
     const rate = (bet: Parameters<typeof cardFlipWins>[0]) => {
@@ -80,22 +70,7 @@ describe('card games — paytables hold the configured edge', () => {
 
 describe('card games — engines', () => {
   it('are deterministic per seed', () => {
-    expect(cards.playDragonTiger({ bet: 'DRAGON' }, ctx(7))).toEqual(cards.playDragonTiger({ bet: 'DRAGON' }, ctx(7)));
     expect(cards.playThreeCard({}, ctx(7))).toEqual(cards.playThreeCard({}, ctx(7)));
-  });
-
-  it('pay nothing on a house hand or, for a dragon bet, a tie', () => {
-    const seen = new Set<string>();
-    for (let n = 0; n < 5000; n++) {
-      const r = cards.playDragonTiger({ bet: 'DRAGON' }, ctx(n));
-      const winner = String(r.resultData.winner);
-      if (winner === 'HOUSE' || winner === 'TIE') {
-        expect(r.multiplier).toBe(0);
-        expect(r.win).toBe(false);
-        seen.add(winner);
-      }
-    }
-    expect(seen).toEqual(new Set(['HOUSE', 'TIE']));
   });
 
   it('refuse house cards on the card flip', () => {
@@ -105,8 +80,6 @@ describe('card games — engines', () => {
   });
 
   it('validate bets before anything is dealt', () => {
-    expect(cards.CARD_VALIDATORS.DRAGON_TIGER({ bet: 'DRAGON' })).toBe(true);
-    expect(cards.CARD_VALIDATORS.DRAGON_TIGER({ bet: 'PLAYER' })).toBe(false);
     expect(cards.CARD_VALIDATORS.CARD_FLIP({ bet: { kind: 'RANK', value: 14 } })).toBe(false);
     expect(cards.CARD_VALIDATORS.CARD_FLIP({ bet: { kind: 'SUIT', value: 'H' } })).toBe(true);
   });

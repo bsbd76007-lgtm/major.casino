@@ -18,7 +18,6 @@ export const NAV_GAMES: readonly NavGame[] = [
   { slug: 'slots', labelKey: 'nav.slots' },
   { slug: 'avia-masters', labelKey: 'nav.aviaMasters' },
   { slug: 'blackjack', labelKey: 'games.blackjack.name' },
-  { slug: 'dragon-tiger', labelKey: 'games.dragon-tiger.name' },
   { slug: 'three-card-poker', labelKey: 'games.three-card-poker.name' },
   { slug: 'card-flip', labelKey: 'games.card-flip.name' },
 ];

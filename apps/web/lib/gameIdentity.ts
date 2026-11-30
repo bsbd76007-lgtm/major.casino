@@ -12,7 +12,6 @@ export type GameEngineType =
   | 'CHICKEN'
   | 'SLOTS'
   | 'AVIA'
-  | 'DRAGON_TIGER'
   | 'THREE_CARD_POKER'
   | 'CARD_FLIP'
   | 'BLACKJACK';
@@ -34,7 +33,6 @@ const IDENTITY: Record<GameEngineType, GameIdentity> = {
   CHICKEN: { slug: 'chicken', name: 'Chicken Road' },
   SLOTS: { slug: 'slots', name: 'Slots' },
   AVIA: { slug: 'avia-masters', name: 'Avia Masters' },
-  DRAGON_TIGER: { slug: 'dragon-tiger', name: 'Dragon Tiger' },
   THREE_CARD_POKER: { slug: 'three-card-poker', name: 'Three Card Poker' },
   CARD_FLIP: { slug: 'card-flip', name: 'Card Flip' },
   BLACKJACK: { slug: 'blackjack', name: 'Blackjack' },
