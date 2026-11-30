@@ -5,22 +5,13 @@ export interface NavGame {
   labelKey: string;
 }
 
-export const NAV_GAMES: readonly NavGame[] = [
-  { slug: 'crash', labelKey: 'nav.crash' },
-  { slug: 'mines', labelKey: 'nav.mines' },
-  { slug: 'roulette', labelKey: 'nav.roulette' },
-  { slug: 'coinflip', labelKey: 'nav.coinflip' },
-  { slug: 'plinko', labelKey: 'nav.plinko' },
-  { slug: 'dice', labelKey: 'nav.dice' },
-  { slug: 'limbo', labelKey: 'nav.limbo' },
-  { slug: 'keno', labelKey: 'nav.keno' },
-  { slug: 'chicken', labelKey: 'nav.chicken' },
-  { slug: 'slots', labelKey: 'nav.slots' },
-  { slug: 'avia-masters', labelKey: 'nav.aviaMasters' },
-  { slug: 'blackjack', labelKey: 'games.blackjack.name' },
-  { slug: 'three-card-poker', labelKey: 'games.three-card-poker.name' },
-  { slug: 'card-flip', labelKey: 'games.card-flip.name' },
-];
+// The sidebar lists exactly the catalogue: a game added to CATALOGUE (with
+// its games.<slug>.name text) shows up here and in the lobby together, with
+// no second list to keep in step.
+export const NAV_GAMES: readonly NavGame[] = CATALOGUE.map((entry) => ({
+  slug: entry.slug,
+  labelKey: `games.${entry.slug}.name`,
+}));
 
 export interface NavGroup {
   id: string;

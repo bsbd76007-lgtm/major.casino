@@ -204,6 +204,10 @@
       "name": "Blackjack",
       "blurb": "Hit, stand or double against the dealer.",
       "subtitle": "Win 2.25× · Blackjack 2.5×"
+    },
+    "beaver-dam": {
+      "name": "Beaver Dam",
+      "blurb": "Beavers collect fruit and grow the dam."
     }
   },
   "footer": {
@@ -1203,5 +1207,59 @@
     "even": "Even",
     "dozen": "{n} dozen",
     "lastSpins": "Last {count} spins"
+  },
+  "beaverDam": {
+    "manual": "Manual",
+    "auto": "Auto",
+    "modeLabel": "Bet mode",
+    "bet": "Bet amount",
+    "halfLabel": "Halve the bet",
+    "doubleLabel": "Double the bet",
+    "spin": "Spin",
+    "spinning": "Spinning…",
+    "autoCount": "Number of spins",
+    "autoCountError": "Enter at least 1 spin",
+    "stopProfit": "Stop on profit",
+    "stopLoss": "Stop on loss",
+    "startAuto": "Start autoplay",
+    "stopAuto": "Stop autoplay ({left} left)",
+    "turbo": "Turbo",
+    "grid": "Grid",
+    "freeSpin": "Free spin",
+    "planks": "Planks",
+    "gridMax": "Max size",
+    "freeSpinsWon": "{count} free spins!",
+    "freeSpinsMore": "+{count} free spins",
+    "gridKept": "The {size}×{size} grid is kept",
+    "floorBroken": "Floor broken: {size}×{size}",
+    "maxWin": "Max win",
+    "totalWin": "Total win",
+    "limits": "Bet {min} – {max}",
+    "noRounds": "No rounds yet",
+    "connection": "Connection {status}. Spins resume when it is back.",
+    "verify": "Verify round",
+    "verifyTitle": "Verify a round",
+    "noRound": "Play a round to fill this in.",
+    "serverSeed": "Server seed",
+    "revealSeed": "The seed is shown after you rotate it in Provably fair",
+    "serverSeedHash": "Server seed hash",
+    "clientSeed": "Client seed",
+    "nonce": "Nonce",
+    "verifyRun": "Verify",
+    "verifying": "Checking…",
+    "verifyOk": "Match: these seeds give a {multiplier}× round.",
+    "verifyMismatch": "Mismatch: recorded {recorded}×, these seeds give {multiplier}×.",
+    "verifyBadSeed": "This seed does not match the published hash.",
+    "verifyDetail": "{spins} spins, {cascades} cascades, final grid {size}×{size}",
+    "finalBoard": "Final grid",
+    "close": "Close",
+    "rules": {
+      "r1": "4+ fruit of one colour touching side by side are collected by that colour's beaver.",
+      "r2": "A win pays the sum of the fruit values × bet. Cascades repeat until nothing connects.",
+      "r3": "Planks next to a collected group fill the meter. A full meter grows the grid, up to 8×8.",
+      "r4": "3+ bonus logs give 5 free spins (+5 on a retrigger, 50 max). The grid size is kept.",
+      "r5": "In free spins wins pay × the grid: 5×5 1×, 6×6 2×, 7×7 3×, 8×8 5×.",
+      "r6": "RTP 96%. Max win 5,000× bet per round, free spins included."
+    }
   }
 }

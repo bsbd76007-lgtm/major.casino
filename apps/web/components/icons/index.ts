@@ -12,6 +12,7 @@ import { KenoIcon } from '@/components/icons/KenoIcon';
 import { ChickenIcon } from '@/components/icons/ChickenIcon';
 import { SlotsIcon } from '@/components/icons/SlotsIcon';
 import { AviaIcon } from '@/components/icons/AviaIcon';
+import { BeaverDamIcon } from '@/components/icons/BeaverDamIcon';
 import {
   BlackjackIcon,
   CardFlipIcon,
@@ -29,6 +30,7 @@ export { KenoIcon } from '@/components/icons/KenoIcon';
 export { ChickenIcon } from '@/components/icons/ChickenIcon';
 export { SlotsIcon } from '@/components/icons/SlotsIcon';
 export { AviaIcon } from '@/components/icons/AviaIcon';
+export { BeaverDamIcon } from '@/components/icons/BeaverDamIcon';
 export {
   BlackjackIcon,
   CardFlipIcon,
@@ -49,7 +51,8 @@ export type GameSlug =
   | 'avia-masters'
   | 'three-card-poker'
   | 'card-flip'
-  | 'blackjack';
+  | 'blackjack'
+  | 'beaver-dam';
 
 export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   crash: CrashIcon,
@@ -66,4 +69,5 @@ export const GAME_ICONS: Record<GameSlug, ComponentType<GameIconProps>> = {
   'three-card-poker': ThreeCardIcon,
   'card-flip': CardFlipIcon,
   blackjack: BlackjackIcon,
+  'beaver-dam': BeaverDamIcon,
 };

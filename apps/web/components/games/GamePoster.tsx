@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import type { GameSlug } from '@/components/icons';
+import { BeaverArt, FruitArt } from '@/components/games/beaverDam/art';
 
 interface PosterProps {
   name: string;
@@ -741,6 +742,25 @@ export function BlackjackPoster({ name }: PosterProps) {
   );
 }
 
+// Beaver Dam: a beaver on its log dam over the water, fruit tumbling around.
+// The art is the game's own (beaverDam/art), nested at poster scale.
+export function BeaverDamPoster({ name }: PosterProps) {
+  const at = (x: number, y: number, size: number, view: number) => ({ x, y, width: size, height: size, viewBox: `0 0 ${view} ${view}` });
+  return (
+    <Ground fill="#0f212e" plate="#13303f" name={name}>
+      <rect x="20" y="372" width="360" height="56" rx="12" fill="#6b4224" />
+      <rect x="32" y="380" width="104" height="40" rx="20" fill="#9a6338" />
+      <rect x="148" y="380" width="104" height="40" rx="20" fill="#c08552" />
+      <rect x="264" y="380" width="104" height="40" rx="20" fill="#9a6338" />
+      <svg {...at(34, 70, 92, 40)}><FruitArt colour={0} tier={3} /></svg>
+      <svg {...at(280, 60, 84, 40)}><FruitArt colour={3} tier={2} /></svg>
+      <svg {...at(300, 196, 72, 40)}><FruitArt colour={2} tier={1} /></svg>
+      <svg {...at(28, 220, 70, 40)}><FruitArt colour={1} tier={2} /></svg>
+      <svg {...at(70, 110, 260, 48)}><BeaverArt colour={1} /></svg>
+    </Ground>
+  );
+}
+
 export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element> = {
   crash: CrashPoster,
   mines: MinesPoster,
@@ -756,4 +776,5 @@ export const GAME_POSTERS: Record<GameSlug, (props: PosterProps) => JSX.Element>
   'three-card-poker': ThreeCardPoster,
   'card-flip': CardFlipPoster,
   blackjack: BlackjackPoster,
+  'beaver-dam': BeaverDamPoster,
 };
