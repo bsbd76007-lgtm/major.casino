@@ -116,7 +116,14 @@ export function PrizeTournaments() {
             onClick={() => setSelected(id)}
           >
             <div className="ptn-card__media">
-              <TournamentPicture id={id} className="ptn-pic" width={640} height={400} sizes="(max-width: 760px) 100vw, 33vw" />
+              <TournamentPicture
+                id={id}
+                className="ptn-pic"
+                width={640}
+                height={400}
+                sizes="(max-width: 760px) 100vw, 33vw"
+                label={t(`tournaments.list.${id}.prize`)}
+              />
             </div>
             <div className="ptn-card__body">
               <b>{t(`tournaments.list.${id}.name`)}</b>
