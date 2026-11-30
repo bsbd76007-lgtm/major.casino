@@ -32,6 +32,10 @@
     "./tournament": {
       "types": "./dist/constants/tournament.constants.d.ts",
       "default": "./dist/constants/tournament.constants.js"
+    },
+    "./beaver-dam": {
+      "types": "./dist/beaverDam/index.d.ts",
+      "default": "./dist/beaverDam/index.js"
     }
   },
   "files": [
