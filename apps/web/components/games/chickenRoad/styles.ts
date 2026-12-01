@@ -41,17 +41,6 @@ export const CSS = `
 .chr__panbtn:focus-visible { outline: none; box-shadow: var(--mj-ring); }
 .chr__panbtn--home { color: var(--mj-on-accent); background: var(--mj-accent-deep); border-color: transparent; }
 .chr__panbtn--home:hover { background: var(--mj-accent-mid); }
-.chr__hud { position: absolute; left: 12px; right: 12px; top: 12px; display: flex;
-  justify-content: space-between; gap: 8px; pointer-events: none; }
-.chr__chip { display: flex; flex-direction: column; gap: 1px; min-width: 84px;
-  padding: 6px 8px; background: rgba(11, 20, 27, .72); border: 1px solid rgba(148, 163, 184, .18);
-  border-radius: var(--mj-r-lg); }
-.chr__chip--profit { text-align: right; }
-.chr__chip i { font-size: 9.5px; font-weight: 700; font-style: normal;
-color: var(--mj-muted); }
-.chr__chip b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
-  letter-spacing: -.01em; color: #fff; }
-.chr__chip--profit b { color: var(--mj-gold); }
 
 .chr__panel { display: flex; flex-direction: column; gap: 16px; width: 100%;
   max-width: 700px; min-width: 0; flex: 0 0 auto; padding: 16px; box-sizing: border-box;
@@ -120,6 +109,11 @@ color: var(--mj-muted); }
   .chr__quick button { height: 40px; }
 }
 
+
+.chr__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chr__top .sndt { margin-left: 0; }
+.chr__net { display: block; margin-top: 2px; font-family: var(--mj-num); font-size: 15px;
+  font-weight: 800; font-variant-numeric: tabular-nums; }
 .chr__banner { padding: 8px; text-align: center; font-size: 13px; font-weight: 700;
   border-radius: 12px; }
 .chr__banner--lost { color: #d69199; background: rgba(239,68,68,.14);

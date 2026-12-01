@@ -36,6 +36,10 @@
     "./beaver-dam": {
       "types": "./dist/beaverDam/index.d.ts",
       "default": "./dist/beaverDam/index.js"
+    },
+    "./slots": {
+      "types": "./dist/slots/index.d.ts",
+      "default": "./dist/slots/index.js"
     }
   },
   "files": [
@@ -53,6 +57,9 @@
     "*": {
       "beaver-dam": [
         "dist/beaverDam/index.d.ts"
+      ],
+      "slots": [
+        "dist/slots/index.d.ts"
       ]
     }
   }

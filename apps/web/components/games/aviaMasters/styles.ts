@@ -157,5 +157,5 @@ color: var(--mj-dim); }
   .avia__spots, .avia__legend { gap: 4px; }
   .avia__spot, .avia__chip { padding: 4px 2px; font-size: 10.5px; }
 }
+.avia__pnl { margin-right: auto; }
 `;
-

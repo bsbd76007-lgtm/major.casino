@@ -12,8 +12,14 @@ import {
   SLOTS_SYMBOLS,
 } from '@major/shared/constants';
 
-import { CountUp, countUpMs } from '@/components/games/CountUp';
+import { CountUp } from '@/components/games/CountUp';
+import { GameHistoryBar, type GameHistoryEntry } from '@/components/games/GameHistoryBar';
 import { RoundResult } from '@/components/games/RoundResult';
+import {
+  RoundSessionProvider,
+  SessionPnl,
+  useRegisterReplay,
+} from '@/components/games/RoundSession';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
@@ -34,6 +40,7 @@ import {
   toFixedDecimal,
   toUnits,
 } from '@/lib/decimal';
+import { sfx } from '@/lib/sound';
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -65,16 +72,37 @@ export type { SlotSounds, SlotSpinResponse } from './slotMachine/choreography';
 
 type Phase = 'IDLE' | 'SPINNING' | 'RESULT';
 
-const BIG_WIN_MULTIPLIER = 10;
+// Win tiers, by the spin's total multiple of the bet. Purely presentation:
+// the server has already settled the amount being shown.
+const WIN_TIERS = [
+  { at: 50, key: 'result.epicWin', tier: 'epic', ms: 5200 },
+  { at: 25, key: 'result.megaWin', tier: 'mega', ms: 4200 },
+  { at: 10, key: 'result.bigWin', tier: 'big', ms: 3200 },
+] as const;
 
 const INSUFFICIENT = 'Not enough balance for this bet';
+const MAX_HISTORY = 40;
+const LIGHTS = 18;
 
+interface LitLine {
+  cells: Array<[number, number]>;
+  lineIndex: number;
+  payout: string;
+}
 
 export interface SlotMachineProps {
   sounds?: Partial<SlotSounds>;
 }
 
-export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
+export default function SlotMachine(props: SlotMachineProps = {}) {
+  return (
+    <RoundSessionProvider>
+      <SlotMachineGame {...props} />
+    </RoundSessionProvider>
+  );
+}
+
+function SlotMachineGame({ sounds }: SlotMachineProps) {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
 
@@ -88,6 +116,9 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
   const [result, setResult] = useState<SlotSpinResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsFunds, setNeedsFunds] = useState(false);
+  const [history, setHistory] = useState<GameHistoryEntry[]>([]);
+  const [bigWinDone, setBigWinDone] = useState(false);
+  const [skipCount, setSkipCount] = useState(false);
   const spinSeqRef = useRef(0);
 
   const audio = useMemo<SlotSounds>(() => ({ ...DEFAULT_SOUNDS, ...sounds }), [sounds]);
@@ -104,11 +135,14 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       settleFrom: 0,
       settleTo: 0,
       settleStartedAt: 0,
+      landing: null,
+      lastTick: 0,
     }))
   );
   const spinStartedAtRef = useRef(0);
-  const winCellsRef = useRef<Array<{ cells: Array<[number, number]>; lineIndex: number }>>([]);
+  const winLinesRef = useRef<LitLine[]>([]);
   const resolvedAtRef = useRef<number | null>(null);
+  const chimedRef = useRef(-1);
   const settledRef = useRef(true);
   const pendingResultRef = useRef<SlotSpinResponse | null>(null);
 
@@ -153,10 +187,13 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
     setError(null);
     setNeedsFunds(false);
     setResult(null);
+    setBigWinDone(false);
+    setSkipCount(false);
     spinSeqRef.current += 1;
     setPhase('SPINNING');
-    winCellsRef.current = [];
+    winLinesRef.current = [];
     resolvedAtRef.current = null;
+    chimedRef.current = -1;
     settledRef.current = false;
     pendingResultRef.current = null;
     spinStartedAtRef.current = now;
@@ -165,6 +202,7 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       reel.strip = makeStrip();
       reel.phase = 'accelerating';
       reel.settleAt = null;
+      reel.landing = null;
       reel.velocity = 0;
     }
     audioRef.current.onSpinStart();
@@ -185,14 +223,10 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         performance.now(),
         spinStartedAtRef.current + TIMING.minSpinMs
       );
+      // Every reel gets the same rhythm on every spin, whatever the result —
+      // the pace never hints at what is coming.
       reelsRef.current.forEach((reel, index) => {
-        const landing =
-          (Math.floor(reel.offset) + SETTLE_TRAVEL + index * 2) % STRIP_LENGTH;
-        const column = response.reelMatrix[index] ?? [];
-        for (let row = 0; row < SLOTS_ROWS; row += 1) {
-          reel.strip[(landing + row) % STRIP_LENGTH] = column[row];
-        }
-        reel.settleTo = landing;
+        reel.landing = response.reelMatrix[index] ?? [];
         reel.settleAt = readyAt + index * TIMING.stagger;
       });
 
@@ -210,12 +244,18 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       setPhase('IDLE');
       const stopAt = performance.now();
       reelsRef.current.forEach((reel, index) => {
-        reel.settleTo = (Math.floor(reel.offset) + SETTLE_TRAVEL) % STRIP_LENGTH;
+        reel.landing = null;
         reel.settleAt = stopAt + index * 90;
       });
       settledRef.current = true;
     }
   }, [busy, betReady, bet, balance, holdBalance]);
+
+  useRegisterReplay(
+    isDecimalString(bet)
+      ? { run: () => void spin(), amount: bet, currency: wallet.currency, disabled: busy || !betReady }
+      : null
+  );
 
   const draw = useCallback(({ ctx, width, height, delta }: CanvasFrame) => {
     const now = performance.now();
@@ -223,10 +263,10 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
 
     const cellW = width / SLOTS_REELS;
     const cellH = height / SLOTS_ROWS;
-    const symbolSize = Math.min(cellW, cellH) * 0.72;
+    const symbolSize = Math.min(cellW, cellH) * 0.74;
 
     let allStopped = true;
-    for (const reel of reelsRef.current) {
+    reelsRef.current.forEach((reel, reelIndex) => {
       switch (reel.phase) {
         case 'accelerating': {
           const t = Math.min(1, (now - spinStartedAtRef.current) / TIMING.accelerateMs);
@@ -239,27 +279,40 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         case 'spinning': {
           reel.offset += reel.velocity * dt;
           if (reel.settleAt !== null && now >= reel.settleAt) {
+            // Braking starts: the settled column goes in SETTLE_TRAVEL rows
+            // ahead, below the window, and the reel rolls down onto it.
+            const target = Math.floor(reel.offset) + SETTLE_TRAVEL;
+            if (reel.landing) {
+              for (let row = 0; row < SLOTS_ROWS; row += 1) {
+                const symbol = reel.landing[row];
+                if (symbol) reel.strip[(target + row) % STRIP_LENGTH] = symbol;
+              }
+            }
             reel.phase = 'settling';
             reel.settleStartedAt = now;
             reel.settleFrom = reel.offset;
-            const cycles = Math.ceil(
-              (reel.offset + SETTLE_TRAVEL - reel.settleTo) / STRIP_LENGTH
-            );
-            reel.settleTo += cycles * STRIP_LENGTH;
+            reel.settleTo = target;
+            reel.lastTick = Math.floor(reel.offset);
           }
           allStopped = false;
           break;
         }
         case 'settling': {
           const t = Math.min(1, (now - reel.settleStartedAt) / TIMING.settleMs);
-          const eased = easeOutBack(t);
+          const eased = easeOutBack(t, TIMING.overshoot);
           reel.offset = reel.settleFrom + (reel.settleTo - reel.settleFrom) * eased;
           reel.velocity = ((reel.settleTo - reel.settleFrom) * (1 - t)) / (TIMING.settleMs / 1000);
+          // A click for each symbol that rolls past as the reel slows.
+          const passed = Math.floor(reel.offset);
+          if (passed > reel.lastTick && t < 0.85) {
+            reel.lastTick = passed;
+            sfx('tick');
+          }
           if (t >= 1) {
             reel.offset = reel.settleTo;
             reel.velocity = 0;
             reel.phase = 'stopped';
-            audioRef.current.onReelStop(reelsRef.current.indexOf(reel));
+            audioRef.current.onReelStop(reelIndex);
           } else {
             allStopped = false;
           }
@@ -268,40 +321,75 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         default:
           break;
       }
-    }
+    });
 
     if (allStopped && !settledRef.current) {
       settledRef.current = true;
       const pending = pendingResultRef.current;
       if (pending) {
-        winCellsRef.current = pending.winningLines.map((line) => ({
+        winLinesRef.current = pending.winningLines.map((line) => ({
           cells: line.cells,
           lineIndex: line.lineIndex,
+          payout: line.payout,
         }));
         resolvedAtRef.current = now;
         setResult(pending);
         setPhase('RESULT');
+        setHistory((prev) =>
+          [
+            {
+              id: pending.sessionId,
+              multiplier: pending.multiplier,
+              gameType: 'SLOTS' as const,
+              payout: pending.totalWin,
+            },
+            ...prev,
+          ].slice(0, MAX_HISTORY)
+        );
         holdRef.current(null);
         if (compareDecimal(pending.totalWin, '0') > 0) audioRef.current.onWin(pending.totalWin);
         else audioRef.current.onLose();
       }
     }
 
+    // ---- Win presentation state -------------------------------------------
+    const lines = winLinesRef.current;
+    const since = resolvedAtRef.current === null ? -1 : now - resolvedAtRef.current;
+    const presenting = lines.length > 0 && since >= 0;
+    const tracing = presenting && since < TIMING.traceMs;
+    const activeIndex =
+      presenting && !tracing
+        ? Math.floor((since - TIMING.traceMs) / TIMING.lineMs) % lines.length
+        : -1;
+    const active = activeIndex >= 0 ? lines[activeIndex] : null;
+    // Chime each line the first time round only.
+    if (active && activeIndex > chimedRef.current && since < TIMING.traceMs + lines.length * TIMING.lineMs) {
+      chimedRef.current = activeIndex;
+      sfx('line', 1 + activeIndex * 0.06);
+    }
+    const litCells = new Set(
+      (active ? [active] : lines).flatMap((line) => line.cells.map(([r, c]) => `${r}:${c}`))
+    );
+    const anyWin = new Set(lines.flatMap((line) => line.cells.map(([r, c]) => `${r}:${c}`)));
+    const lineStart = active ? since - TIMING.traceMs - activeIndex * TIMING.lineMs : 0;
+    const pulse = presenting ? 1 + 0.07 * Math.max(0, Math.sin((since / 1000) * Math.PI * 3)) : 1;
+
+    // ---- Reels --------------------------------------------------------------
     ctx.fillStyle = '#07090d';
     ctx.fillRect(0, 0, width, height);
-
-    const winning = new Set(
-      winCellsRef.current.flatMap((line) => line.cells.map(([r, c]) => `${r}:${c}`))
-    );
 
     for (let reelIndex = 0; reelIndex < SLOTS_REELS; reelIndex += 1) {
       const reel = reelsRef.current[reelIndex];
       const x = reelIndex * cellW;
 
-      // Each reel is its own drum, separated by a real gutter.
       const inset = Math.max(3, cellW * 0.035);
-      ctx.fillStyle = '#131822';
+      ctx.fillStyle = '#121722';
       ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
+      // Faint drum ribs, so the strip reads as a turning cylinder.
+      ctx.fillStyle = 'rgba(255,255,255,.025)';
+      ctx.fillRect(x + inset, 0, cellW * 0.06, height);
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.fillRect(x + cellW - inset - cellW * 0.06, 0, cellW * 0.06, height);
 
       const fractional = reel.offset - Math.floor(reel.offset);
       const base = Math.floor(reel.offset);
@@ -318,28 +406,34 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
         if (!symbol) continue;
         const cy = (row - fractional + 0.5) * cellH;
         const cx = x + cellW / 2;
+        const key = `${reelIndex}:${row}`;
+        const stopped = reel.phase === 'stopped';
+        const isLit = stopped && presenting && litCells.has(key);
+        const isDim = stopped && presenting && !isLit;
 
-        // Every cell sits on a solid tile with a darker lower lip, so the
-        // symbols read as pieces on the drum rather than floating art.
         const tile = Math.min(cellW, cellH) * 0.88;
         const lip = Math.max(2, tile * 0.04);
         roundedRect(ctx, cx - tile / 2, cy - tile / 2 + lip, tile, tile, tile * 0.14);
         ctx.fillStyle = '#0a0d13';
         ctx.fill();
         roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
-        ctx.fillStyle = '#1b212d';
+        ctx.fillStyle = isLit ? '#2a2213' : '#1a202b';
         ctx.fill();
 
         if (ghosts === 1) {
-          const lit = reel.phase === 'stopped' && winning.has(`${reelIndex}:${row}`);
-          if (lit) {
-            // A winning cell sits on a solid plate in its gem's colour.
+          const grow = isLit && (active || tracing) ? pulse : 1;
+          const glint = isLit ? 0.5 + 0.5 * Math.abs(Math.sin(since / 260 + reelIndex)) : 0;
+          drawSymbol(ctx, symbol, cx, cy, symbolSize * grow, stopped ? 1 : 0.92, glint);
+          if (isLit) {
             roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
-            ctx.fillStyle = SYMBOL_COLOURS[symbol].edge;
+            ctx.strokeStyle = active ? NEON[active.lineIndex % NEON.length] : '#e0b055';
+            ctx.lineWidth = Math.max(2, tile * 0.045);
+            ctx.stroke();
+          }
+          if (isDim) {
+            roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
+            ctx.fillStyle = anyWin.has(key) ? 'rgba(7,9,13,.35)' : 'rgba(7,9,13,.6)';
             ctx.fill();
-            drawSymbol(ctx, symbol, cx, cy, symbolSize);
-          } else {
-            drawSymbol(ctx, symbol, cx, cy, symbolSize, reel.phase === 'stopped' ? 1 : 0.9);
           }
         } else {
           const spread = cellH * blur * 0.55;
@@ -365,91 +459,161 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       ctx.fillRect(x + inset, height * 0.16, cellW - inset * 2, height * 0.04);
 
       if (reelIndex > 0) {
-        ctx.fillStyle = '#5a4520';
+        ctx.fillStyle = '#3d2f15';
+        ctx.fillRect(x - 3, 0, 6, height);
+        ctx.fillStyle = '#a87b28';
         ctx.fillRect(x - 1, 0, 2, height);
       }
     }
 
-    if (winCellsRef.current.length && resolvedAtRef.current !== null) {
-
-      winCellsRef.current.forEach((line, i) => {
-        const colour = NEON[line.lineIndex % NEON.length];
+    // ---- Paylines ------------------------------------------------------------
+    if (presenting) {
+      const drawLine = (line: LitLine, progress: number, alpha: number, width: number) => {
         const rows = SLOTS_PAYLINES[line.lineIndex];
         if (!rows) return;
-
+        const points = rows.map((row, reelIndex) => [reelIndex * cellW + cellW / 2, (row + 0.5) * cellH] as const);
+        const span = (points.length - 1) * Math.max(0, Math.min(1, progress));
+        const colour = NEON[line.lineIndex % NEON.length];
         ctx.save();
-        ctx.globalAlpha = 0.7;
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = Math.max(3, cellH * 0.055);
+        ctx.globalAlpha = alpha;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-
-        ctx.beginPath();
-        rows.forEach((row, reelIndex) => {
-          const px = reelIndex * cellW + cellW / 2;
-          const py = (row + 0.5) * cellH;
-          if (reelIndex === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-
-        ctx.globalAlpha = 0.95;
-        ctx.lineWidth = Math.max(2, cellH * 0.03);
-        for (const [reelIndex, row] of line.cells) {
-          roundedRect(
-            ctx,
-            reelIndex * cellW + cellW * 0.06,
-            row * cellH + cellH * 0.06,
-            cellW * 0.88,
-            cellH * 0.88,
-            Math.min(cellW, cellH) * 0.12
-          );
+        // A dark casing under the colour keeps the line legible on any symbol.
+        for (const [stroke, w] of [['rgba(7,9,13,.85)', width * 1.9], [colour, width]] as const) {
+          ctx.beginPath();
+          ctx.moveTo(points[0][0], points[0][1]);
+          for (let i = 1; i <= Math.ceil(span); i += 1) {
+            const k = Math.min(1, span - (i - 1));
+            const [px, py] = points[i - 1];
+            const [nx, ny] = points[i];
+            ctx.lineTo(px + (nx - px) * k, py + (ny - py) * k);
+          }
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = w;
           ctx.stroke();
         }
-
-        ctx.globalAlpha = 0.9;
-        ctx.fillStyle = colour;
-        ctx.font = `800 ${Math.max(10, cellH * 0.14)}px ${SLOT_FONT.num}`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`${line.lineIndex + 1}`, cellW * 0.03, (rows[0] + 0.5) * cellH - i * 2);
         ctx.restore();
+        return points;
+      };
+
+      const stroke = Math.max(3, cellH * 0.05);
+      if (tracing) {
+        lines.forEach((line) => drawLine(line, since / TIMING.traceMs, 0.9, stroke));
+      } else if (active) {
+        lines.forEach((line) => {
+          if (line !== active) drawLine(line, 1, 0.18, stroke * 0.7);
+        });
+        const points = drawLine(active, Math.min(1, lineStart / 260), 1, stroke * 1.15);
+        // The line's own award, on a plate over its middle reel.
+        if (points && lineStart > 160) {
+          const [mx, my] = points[Math.floor(points.length / 2)];
+          const label = `+${formatDecimalString(active.payout, 2)}`;
+          const fontPx = Math.max(12, cellH * 0.17);
+          ctx.font = `800 ${fontPx}px ${SLOT_FONT.num}`;
+          const textW = ctx.measureText(label).width;
+          const padX = fontPx * 0.6;
+          const plateH = fontPx * 1.6;
+          const rise = Math.min(1, (lineStart - 160) / 220);
+          ctx.save();
+          ctx.globalAlpha = rise;
+          roundedRect(ctx, mx - textW / 2 - padX, my - plateH / 2 - (1 - rise) * 8, textW + padX * 2, plateH, plateH / 2);
+          ctx.fillStyle = '#0d1016';
+          ctx.fill();
+          ctx.strokeStyle = NEON[active.lineIndex % NEON.length];
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, mx, my - (1 - rise) * 8 + 1);
+          ctx.restore();
+        }
+      }
+
+      // Line number tabs on the left edge.
+      (active ? [active] : lines).forEach((line, i) => {
+        const rows = SLOTS_PAYLINES[line.lineIndex];
+        if (!rows) return;
+        const colour = NEON[line.lineIndex % NEON.length];
+        const tab = Math.max(14, cellH * 0.16);
+        const ty = (rows[0] + 0.5) * cellH - tab / 2 + i * 2;
+        roundedRect(ctx, 2, ty, tab, tab, tab * 0.3);
+        ctx.fillStyle = colour;
+        ctx.fill();
+        ctx.fillStyle = '#07090d';
+        ctx.font = `800 ${tab * 0.7}px ${SLOT_FONT.num}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${line.lineIndex + 1}`, 2 + tab / 2, ty + tab / 2 + 1);
       });
     }
-
   }, []);
 
   const canvasRef = useCanvasRenderer(draw);
 
   const totalWin = result?.totalWin ?? '0';
   const hasWin = compareDecimal(totalWin, '0') > 0;
+  const tier =
+    phase === 'RESULT' && result && hasWin
+      ? WIN_TIERS.find((entry) => result.multiplier >= entry.at) ?? null
+      : null;
+  const showBigWin = tier !== null && !bigWinDone;
+  // The chips describe the spin on screen: its stake, not the field, which
+  // may already hold the next bet.
+  const shownBet = phase === 'RESULT' && result ? result.betAmount : bet;
+
+  const lights = useMemo(() => Array.from({ length: LIGHTS }, (_, i) => i), []);
 
   return (
     <div className="slot neu">
       <StageFxLayer
-        className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}`}
+        className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}${
+          busy ? ' slot__cabinet--spin' : ''
+        }`}
       >
         <div className="slot__marquee">
           <h2 className="slot__title">{t('gameUi.slotsTitle')}</h2>
           <SoundToggle />
           <div className="slot__meta">
-            <span className="slot__chip">Bet {formatDecimalString(bet, 2)}</span>
+            <span className="slot__chip">Bet {formatDecimalString(shownBet, 2)}</span>
             <span className={`slot__chip${hasWin ? ' slot__chip--win' : ''}`}>
               Win {formatDecimalString(totalWin, 2)}
             </span>
           </div>
         </div>
 
-        <div className="slot__screen">
-          <canvas ref={canvasRef} className="slot__canvas" />
-          {phase === 'RESULT' && result && result.multiplier >= BIG_WIN_MULTIPLIER && (
-            <div className="slot__bigwin" role="status">
-              <span>{t('result.bigWin')}</span>
-              <b>
-                <CountUp value={result.totalWin} durationMs={countUpMs(true)} /> {wallet.currency}
-              </b>
-            </div>
-          )}
+        <div className="slot__lights" aria-hidden="true">
+          {lights.map((i) => (
+            <span key={i} className="slot__bulb" style={{ animationDelay: `${(i % 3) * 0.12}s` }} />
+          ))}
+        </div>
+
+        <div className="slot__frame">
+          <div className="slot__screen">
+            <canvas ref={canvasRef} className="slot__canvas" />
+            {showBigWin && result && tier && (
+              <button
+                type="button"
+                className={`slot__bigwin slot__bigwin--${tier.tier}`}
+                onClick={() => (skipCount ? setBigWinDone(true) : setSkipCount(true))}
+                aria-label={t('result.tapToSkip')}
+              >
+                <span className="slot__bigwin-title">{t(tier.key)}</span>
+                <b>
+                  <CountUp
+                    key={skipCount ? 'skip' : 'run'}
+                    value={result.totalWin}
+                    durationMs={skipCount ? 1 : tier.ms}
+                    ticking={!skipCount}
+                    onDone={() => window.setTimeout(() => setBigWinDone(true), 1600)}
+                  />{' '}
+                  <small>{wallet.currency}</small>
+                </b>
+                <span className="slot__bigwin-mult">{result.multiplier.toFixed(2)}×</span>
+                <span className="slot__bigwin-hint">{t('result.tapToSkip')}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {phase === 'RESULT' && result && (
@@ -470,6 +634,10 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
       </StageFxLayer>
 
       <div className="slot__panel">
+        <div className="slot__session">
+          <SessionPnl currency={wallet.currency} />
+        </div>
+        <GameHistoryBar entries={history} label={t('session.recent')} emptyMessage="No rounds yet" />
         <div>
           <label className="slot__label" htmlFor="slot-bet">
             <span>{t('gameUi.betAmount')}</span>
@@ -614,4 +782,3 @@ export default function SlotMachine({ sounds }: SlotMachineProps = {}) {
     </div>
   );
 }
-

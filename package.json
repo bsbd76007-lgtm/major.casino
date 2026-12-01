@@ -18,7 +18,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audit:prod": "npm audit --omit=dev --audit-level=high"
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "sim": "npm run sim -w apps/server --"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

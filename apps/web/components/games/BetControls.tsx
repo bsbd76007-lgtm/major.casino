@@ -13,6 +13,7 @@ import {
   STAKE_DECIMALS,
   sanitizeDecimalInput,
 } from '@/lib/decimal';
+import { useRegisterReplay } from '@/components/games/RoundSession';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { openPanel } from '@/lib/appPanels';
 import { sfx } from '@/lib/sound';
@@ -207,6 +208,23 @@ export function BetControls({
       }
     },
     [showCashout, disabled, busy, onCashout, betDisabled, onBet]
+  );
+
+  // The result card offers "play again" at the same stake; it runs exactly
+  // what this button would, with the same validation.
+  useRegisterReplay(
+    showCashout || !isDecimalString(amount)
+      ? null
+      : {
+          run: () => {
+            if (betDisabled) return;
+            sfx('bet');
+            onBet();
+          },
+          amount,
+          currency,
+          disabled: betDisabled,
+        }
   );
 
   return (

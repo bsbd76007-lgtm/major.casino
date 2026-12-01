@@ -23,7 +23,8 @@ export type SfxName =
   | 'land'
   | 'roll'
   | 'step'
-  | 'tick';
+  | 'tick'
+  | 'line';
 
 interface SoundPrefs {
   sfx: boolean;
@@ -217,7 +218,9 @@ function coin(ac: AudioContext, out: AudioNode, at = 0, pitch = 1, gain = 0.14) 
   tone(ac, out, { freq: 1318 * pitch, at, dur: 0.12, type: 'triangle', gain: gain * 0.4 });
 }
 
-const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode) => void> = {
+// `pitch` scales a recipe's frequencies where it makes sense (a reel stop
+// climbing reel by reel); recipes that ignore it play as written.
+const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode, pitch: number) => void> = {
   click: (ac, out) => burst(ac, out, { dur: 0.025, freq: 2600, filter: 'bandpass', q: 5, gain: 0.35 }),
   bet: (ac, out) => {
     chip(ac, out, 0, 0.55);
@@ -269,9 +272,16 @@ const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode) => void> = {
       burst(ac, out, { at: i * 0.055, dur: 0.02, freq: 2200 + (i % 3) * 400, filter: 'bandpass', q: 8, gain: 0.22 });
     }
   },
-  reelStop: (ac, out) => {
-    tone(ac, out, { freq: 140, to: 70, type: 'sine', dur: 0.14, gain: 0.35 });
+  reelStop: (ac, out, pitch) => {
+    tone(ac, out, { freq: 140 * pitch, to: 70 * pitch, type: 'sine', dur: 0.14, gain: 0.35 });
+    tone(ac, out, { freq: 660 * pitch, type: 'triangle', at: 0.01, dur: 0.12, gain: 0.05 });
     chip(ac, out, 0, 0.3);
+  },
+  // One payline lighting up: a short bright chime, pitched per line.
+  line: (ac, out, pitch) => {
+    tone(ac, out, { freq: NOTE(12) * pitch, type: 'sine', dur: 0.35, gain: 0.1 });
+    tone(ac, out, { freq: NOTE(19) * pitch, type: 'sine', at: 0.06, dur: 0.4, gain: 0.08 });
+    coin(ac, out, 0.08, pitch, 0.06);
   },
   flip: (ac, out) => {
     coin(ac, out, 0, 1, 0.12);
@@ -292,8 +302,8 @@ const RECIPES: Record<SfxName, (ac: AudioContext, out: AudioNode) => void> = {
     tone(ac, out, { freq: 420, to: 260, type: 'triangle', dur: 0.06, gain: 0.12 });
   },
   // A woodblock: the counter and the roulette frets.
-  tick: (ac, out) => {
-    tone(ac, out, { freq: 1750, type: 'triangle', dur: 0.025, gain: 0.08 });
+  tick: (ac, out, pitch) => {
+    tone(ac, out, { freq: 1750 * pitch, type: 'triangle', dur: 0.025, gain: 0.08 });
     burst(ac, out, { dur: 0.015, freq: 3000, filter: 'bandpass', q: 6, gain: 0.12 });
   },
 };
@@ -309,14 +319,14 @@ const HAPTICS: Partial<Record<SfxName, number | number[]>> = {
   explode: 60,
 };
 
-export function sfx(name: SfxName): void {
+export function sfx(name: SfxName, pitch = 1): void {
   if (!loadPrefs().sfx) return;
   const pattern = HAPTICS[name];
   if (pattern !== undefined && typeof navigator !== 'undefined') navigator.vibrate?.(pattern);
   const ac = audio();
   if (!ac || !sfxBus) return;
   try {
-    RECIPES[name](ac, sfxBus);
+    RECIPES[name](ac, sfxBus, pitch);
   } catch {
     // A sound must never take a round down with it.
   }

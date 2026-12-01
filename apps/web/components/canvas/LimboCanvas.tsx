@@ -8,6 +8,7 @@ import {
   type CanvasFrame,
 } from '@/lib/useCanvasRenderer';
 
+import { sfx } from '@/lib/sound';
 import { drawStage } from './stage';
 
 import {
@@ -68,9 +69,13 @@ export function LimboCanvas({
 }: LimboCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
 
-  const runRef = useRef<{ id: string; startedAt: number; done: boolean; doneAt: number } | null>(
-    null
-  );
+  const runRef = useRef<{
+    id: string;
+    startedAt: number;
+    done: boolean;
+    doneAt: number;
+    tickAt: number;
+  } | null>(null);
   const onCompleteRef = useRef(onRollComplete);
   onCompleteRef.current = onRollComplete;
 
@@ -80,7 +85,7 @@ export function LimboCanvas({
       return;
     }
     if (runRef.current?.id === round.id) return;
-    runRef.current = { id: round.id, startedAt: performance.now(), done: false, doneAt: 0 };
+    runRef.current = { id: round.id, startedAt: performance.now(), done: false, doneAt: 0, tickAt: 0 };
   }, [round]);
 
   const draw = useMemo(
@@ -98,6 +103,14 @@ export function LimboCanvas({
           // Climbs fast, then creeps toward the final multiplier.
           const eased = 1 - Math.pow(1 - t, 5);
           value = Math.exp(Math.log(Math.max(achieved, 1.0001)) * eased);
+          // The counter clicks as it climbs, pitch rising with the number on
+          // screen and slowing as the count creeps in — it follows the
+          // settled value, so it builds tension without implying anything.
+          const now = performance.now();
+          if (!reducedMotion && t < 1 && now - run.tickAt > 60 + t * 140) {
+            run.tickAt = now;
+            sfx('tick', 0.8 + Math.min(1.2, Math.log(value) / Math.log(10) * 0.4));
+          }
           if (t >= 1 && !run.done) {
             run.done = true;
             run.doneAt = performance.now();

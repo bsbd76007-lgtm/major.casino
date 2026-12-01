@@ -1,6 +1,26 @@
 import { roundedRect } from '@/lib/canvasShapes';
 import type { PickupSpec } from './config';
 
+// The racer: a low-wing aerobatic monoplane in a white, navy and gold
+// livery, seen side-on with a slight three-quarter tilt so both wings read.
+// Every fill is one flat colour; depth comes from tone steps, panel lines and
+// a dark keyline, never a gradient. Coordinates are in fractions of the
+// plane's length, nose pointing +x, so the art scales with the stage.
+const LIVERY = {
+  body: '#f4f6fa',
+  bodyShade: '#d9dfe8',
+  navy: '#1e3a8a',
+  navyDeep: '#172554',
+  navyLight: '#2b4fb3',
+  gold: '#e0b055',
+  goldDeep: '#a87b28',
+  glass: 'rgba(59,110,180,.5)',
+  frame: '#0b1220',
+  line: 'rgba(15,23,42,.28)',
+  metal: '#c3cad6',
+  tyre: '#1f2430',
+} as const;
+
 export function drawPlane(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -14,54 +34,201 @@ export function drawPlane(
   ctx.rotate(bank);
 
   const L = scale * 4.6;
-  const H = scale * 1.15;
+  const keyline = Math.max(1, scale * 0.09);
+  const fine = Math.max(0.75, scale * 0.05);
 
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.moveTo(-L * 0.5, 0);
-  ctx.lineTo(-L * 0.5, -H * 1.5);
-  ctx.lineTo(-L * 0.24, -H * 0.2);
-  ctx.closePath();
+  const shape = (points: Array<[number, number]>, fill: string, stroke = true) => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * L, y * L) : ctx.lineTo(x * L, y * L)));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = LIVERY.frame;
+      ctx.lineWidth = keyline;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  };
+  const seg = (x1: number, y1: number, x2: number, y2: number, colour: string, width: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x1 * L, y1 * L);
+    ctx.lineTo(x2 * L, y2 * L);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  };
+
+  // The far tailplane sits behind the fuselage, a tone darker.
+  shape([[-0.39, -0.04], [-0.46, -0.04], [-0.52, -0.13], [-0.47, -0.135]], LIVERY.navyDeep);
+
+  // Fin and rudder, with a gold cap and a white flash.
+  shape([[-0.35, -0.06], [-0.44, -0.27], [-0.51, -0.28], [-0.53, -0.04]], LIVERY.navy);
+  shape([[-0.432, -0.25], [-0.44, -0.27], [-0.51, -0.28], [-0.512, -0.255]], LIVERY.gold, false);
+  shape([[-0.37, -0.07], [-0.40, -0.14], [-0.47, -0.17], [-0.45, -0.09]], LIVERY.body, false);
+  seg(-0.475, -0.255, -0.49, -0.05, LIVERY.navyDeep, fine * 1.4);
+
+  // Fuselage.
+  const fuselage = () => {
+    ctx.beginPath();
+    ctx.moveTo(0.4 * L, -0.035 * L);
+    ctx.bezierCurveTo(0.3 * L, -0.1 * L, 0.14 * L, -0.105 * L, 0.02 * L, -0.1 * L);
+    ctx.lineTo(-0.3 * L, -0.07 * L);
+    ctx.lineTo(-0.52 * L, -0.05 * L);
+    ctx.lineTo(-0.53 * L, 0);
+    ctx.bezierCurveTo(-0.3 * L, 0.035 * L, -0.05 * L, 0.085 * L, 0.15 * L, 0.082 * L);
+    ctx.bezierCurveTo(0.3 * L, 0.078 * L, 0.38 * L, 0.06 * L, 0.4 * L, 0.04 * L);
+    ctx.closePath();
+  };
+  fuselage();
+  ctx.fillStyle = LIVERY.body;
   ctx.fill();
 
-  ctx.fillStyle = '#e5e7eb';
-  roundedRect(ctx, -L * 0.12, H * 0.25, L * 0.5, H * 0.42, H * 0.2);
-  ctx.fill();
+  ctx.save();
+  fuselage();
+  ctx.clip();
+  // Navy belly, a gold cheat line over it and a shaded lower flank.
+  ctx.fillStyle = LIVERY.bodyShade;
+  ctx.fillRect(-0.6 * L, 0.0, 1.1 * L, 0.03 * L);
+  ctx.fillStyle = LIVERY.navy;
+  ctx.fillRect(-0.6 * L, 0.03 * L, 1.1 * L, 0.1 * L);
+  ctx.fillStyle = LIVERY.gold;
+  ctx.fillRect(-0.6 * L, 0.012 * L, 1.1 * L, 0.016 * L);
+  // Polished cowling with its seam.
+  ctx.fillStyle = LIVERY.metal;
+  ctx.fillRect(0.27 * L, -0.12 * L, 0.2 * L, 0.24 * L);
+  ctx.fillStyle = LIVERY.bodyShade;
+  ctx.fillRect(0.27 * L, 0.02 * L, 0.2 * L, 0.1 * L);
+  ctx.restore();
 
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.moveTo(L * 0.52, 0);
-  ctx.quadraticCurveTo(L * 0.35, -H, -L * 0.1, -H * 0.85);
-  ctx.lineTo(-L * 0.5, -H * 0.3);
-  ctx.lineTo(-L * 0.5, H * 0.35);
-  ctx.lineTo(-L * 0.1, H * 0.8);
-  ctx.quadraticCurveTo(L * 0.35, H * 0.9, L * 0.52, 0);
-  ctx.closePath();
-  ctx.fill();
+  // Panel lines and the cowling seam.
+  seg(0.27, -0.085, 0.27, 0.068, LIVERY.line, fine);
+  seg(-0.13, -0.085, -0.13, 0.058, LIVERY.line, fine);
+  seg(-0.3, -0.07, -0.3, 0.03, LIVERY.line, fine);
+  seg(0.12, 0.04, 0.24, 0.04, LIVERY.line, fine);
+  // Exhaust stubs along the cowling.
+  for (const x of [0.3, 0.33, 0.36]) {
+    ctx.fillStyle = LIVERY.frame;
+    ctx.beginPath();
+    ctx.ellipse(x * L, 0.045 * L, 0.011 * L, 0.006 * L, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = '#f3f4f6';
-  roundedRect(ctx, -L * 0.18, -H * 1.55, L * 0.56, H * 0.4, H * 0.2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(15,23,42,.55)';
-  ctx.lineWidth = Math.max(1, scale * 0.12);
-  ctx.beginPath();
-  ctx.moveTo(-L * 0.1, -H * 1.2);
-  ctx.lineTo(-L * 0.06, -H * 0.7);
-  ctx.moveTo(L * 0.28, -H * 1.2);
-  ctx.lineTo(L * 0.24, -H * 0.7);
+  fuselage();
+  ctx.strokeStyle = LIVERY.frame;
+  ctx.lineWidth = keyline;
+  ctx.lineJoin = 'round';
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(15,23,42,.8)';
+  // Canopy: the pilot first, then tinted glass over them, a frame and a glint.
+  ctx.fillStyle = LIVERY.gold;
   ctx.beginPath();
-  ctx.ellipse(L * 0.02, -H * 0.55, scale * 0.42, scale * 0.3, 0, 0, Math.PI * 2);
+  ctx.arc(0.0, -0.118 * L, 0.028 * L, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = LIVERY.frame;
+  ctx.fillRect(0.004 * L, -0.128 * L, 0.024 * L, 0.012 * L);
+  ctx.beginPath();
+  ctx.ellipse(0.02 * L, -0.098 * L, 0.115 * L, 0.06 * L, 0, Math.PI, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = LIVERY.glass;
+  ctx.fill();
+  ctx.strokeStyle = LIVERY.frame;
+  ctx.lineWidth = keyline;
+  ctx.stroke();
+  seg(0.065, -0.152, 0.065, -0.1, LIVERY.frame, fine * 1.4);
+  ctx.beginPath();
+  ctx.moveTo(-0.05 * L, -0.11 * L);
+  ctx.lineTo(-0.02 * L, -0.142 * L);
+  ctx.lineTo(0.0, -0.14 * L);
+  ctx.lineTo(-0.032 * L, -0.106 * L);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.fill();
+  seg(0.085, -0.135, 0.11, -0.112, 'rgba(255,255,255,.5)', fine * 1.6);
+
+  // Tail letter.
+  ctx.fillStyle = LIVERY.body;
+  ctx.font = `800 ${Math.max(6, L * 0.075)}px 'Nunito', ui-sans-serif, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('M', -0.47 * L, -0.205 * L);
+
+  // Near tailplane.
+  shape([[-0.39, 0.0], [-0.47, 0.0], [-0.54, 0.13], [-0.49, 0.135]], LIVERY.navyLight);
+
+  // Wheel spat on its strut, under the wing root.
+  seg(0.215, 0.07, 0.21, 0.11, LIVERY.frame, keyline * 1.4);
+  ctx.beginPath();
+  ctx.ellipse(0.21 * L, 0.122 * L, 0.05 * L, 0.024 * L, 0, 0, Math.PI * 2);
+  ctx.fillStyle = LIVERY.navy;
+  ctx.fill();
+  ctx.strokeStyle = LIVERY.frame;
+  ctx.lineWidth = keyline;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0.21 * L, 0.138 * L, 0.016 * L, 0, Math.PI);
+  ctx.fillStyle = LIVERY.tyre;
   ctx.fill();
 
-  ctx.strokeStyle = 'rgba(250,204,21,.85)';
-  ctx.lineWidth = Math.max(1, scale * 0.14);
+  // Near wing: navy with a gold tip, aileron hinge and a white roundel.
+  shape([[0.17, 0.035], [0.0, 0.045], [-0.11, 0.245], [-0.0, 0.255]], LIVERY.navyLight);
+  shape([[0.012, 0.232], [-0.097, 0.222], [-0.11, 0.245], [0.0, 0.255]], LIVERY.gold, false);
+  seg(-0.03, 0.17, -0.085, 0.165, LIVERY.navyDeep, fine * 1.4);
   ctx.beginPath();
-  const spin = Math.sin(propellerPhase) * H * 1.5;
-  ctx.moveTo(L * 0.54, -spin);
-  ctx.lineTo(L * 0.54, spin);
+  ctx.ellipse(0.025 * L, 0.14 * L, 0.028 * L, 0.02 * L, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = LIVERY.body;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0.025 * L, 0.14 * L, 0.013 * L, 0.009 * L, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = LIVERY.gold;
+  ctx.fill();
+
+  // Propeller: a faint disc for the blur, then two foreshortened blades.
+  const hubX = 0.47 * L;
+  const hubY = 0.003 * L;
+  ctx.beginPath();
+  ctx.ellipse(hubX, hubY, 0.014 * L, 0.22 * L, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(226,232,240,.16)';
+  ctx.fill();
+  const reach = Math.cos(propellerPhase) * 0.21 * L;
+  for (const dir of [1, -1]) {
+    const tipY = hubY + reach * dir;
+    ctx.beginPath();
+    ctx.moveTo(hubX, hubY);
+    ctx.lineTo(hubX, tipY);
+    ctx.strokeStyle = LIVERY.tyre;
+    ctx.lineWidth = Math.max(1.5, scale * 0.22);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hubX, hubY + reach * dir * 0.82);
+    ctx.lineTo(hubX, tipY);
+    ctx.strokeStyle = LIVERY.gold;
+    ctx.stroke();
+  }
+
+  // Spinner, two-tone so it reads as a cone.
+  ctx.beginPath();
+  ctx.moveTo(0.4 * L, -0.038 * L);
+  ctx.quadraticCurveTo(0.47 * L, -0.03 * L, 0.505 * L, hubY);
+  ctx.lineTo(0.4 * L, hubY);
+  ctx.closePath();
+  ctx.fillStyle = LIVERY.gold;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0.4 * L, hubY);
+  ctx.lineTo(0.505 * L, hubY);
+  ctx.quadraticCurveTo(0.47 * L, 0.035 * L, 0.4 * L, 0.043 * L);
+  ctx.closePath();
+  ctx.fillStyle = LIVERY.goldDeep;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0.4 * L, -0.038 * L);
+  ctx.quadraticCurveTo(0.47 * L, -0.03 * L, 0.505 * L, hubY);
+  ctx.quadraticCurveTo(0.47 * L, 0.035 * L, 0.4 * L, 0.043 * L);
+  ctx.strokeStyle = LIVERY.frame;
+  ctx.lineWidth = keyline;
   ctx.stroke();
 
   ctx.restore();

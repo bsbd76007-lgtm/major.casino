@@ -960,6 +960,13 @@ h1, h2, h3, h4 {
 .game__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .game__title { margin: 0; font-size: 20px; font-weight: 700; }
 .game__sub { font-size: 13px; color: var(--mj-muted); }
+.game__pnl { margin-left: auto; align-self: center; }
+.game__pnl ~ .grules, .game__pnl ~ .sndt { margin-left: 0; }
+@media (max-width: 560px) {
+  .game__head { flex-wrap: wrap; row-gap: 8px; }
+  .game__pnl { order: 3; margin-left: 0; }
+  .game__pnl + .grules, .game__pnl + .sndt { margin-left: auto; }
+}
 .game__history { margin-bottom: 14px; }
 .game__grid {
   display: grid;

@@ -17,7 +17,8 @@
     "test:coverage": "vitest run --coverage",
     "admin:code": "tsx scripts/admin-code.ts",
     "telegram:icons": "tsx scripts/telegram-icons.ts",
-    "sim:beaver": "npm run shared && tsx scripts/beaver-dam.sim.ts"
+    "sim:beaver": "npm run shared && tsx scripts/beaver-dam.sim.ts",
+    "sim": "npm run shared && tsx scripts/slots.sim.ts"
   },
   "prisma": {
     "seed": "tsx ../../prisma/seed.ts"

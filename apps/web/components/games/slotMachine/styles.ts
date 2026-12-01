@@ -26,16 +26,50 @@ color: var(--mj-muted);
   font-variant-numeric: tabular-nums; }
 .slot__chip--win { color: #141419; background: var(--mj-gold); border-color: var(--mj-gold); }
 
+.slot__lights { display: flex; justify-content: space-between; gap: 4px; margin: 0 8px 8px; }
+.slot__bulb { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #5a4520;
+  box-shadow: 0 0 0 2px #1a1408; }
+.slot__cabinet--spin .slot__bulb { animation: slot-chase .36s steps(1) infinite; }
+.slot__cabinet--win .slot__bulb { animation: slot-chase .5s steps(1) infinite; }
+@keyframes slot-chase { 0%, 100% { background: #5a4520; } 33% { background: #f6dc9c; } }
+
+/* The reel window sits in a cast frame: dark rebate, gold rail, dark rebate,
+   with a rivet in each corner. Flat tones only. */
+.slot__frame { position: relative; padding: 8px; border-radius: 20px; background: #2a2010;
+  box-shadow: inset 0 0 0 2px #a87b28, inset 0 0 0 4px #1a1408, 0 4px 0 #07090d; }
+.slot__frame::before, .slot__frame::after { content: ''; position: absolute; top: 2px;
+  width: 6px; height: 6px; border-radius: 50%; background: #e0b055; box-shadow: 0 0 0 1px #3a2808; }
+.slot__frame::before { left: 8px; }
+.slot__frame::after { right: 8px; }
 .slot__screen { position: relative; width: 100%; aspect-ratio: 5 / 3;
   border-radius: 14px; overflow: hidden; background: #07090d;
   border: 3px solid var(--mj-gold-deep);
   box-shadow: 0 0 0 4px #07090d, 0 0 0 6px #5a4520; }
 .slot__canvas { display: block; width: 100%; height: 100%; }
-.slot__bigwin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex;
-  flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; white-space: nowrap;
-  background: #0d1016; border: 2px solid var(--mj-gold); border-radius: var(--mj-r-lg); }
-.slot__bigwin span { font-family: var(--mj-display); font-size: 14px; color: var(--mj-gold); }
-.slot__bigwin b { font-family: var(--mj-num); font-size: 28px; color: #fff; }
+
+/* Big / mega / epic win: a plate over the reels with the award counting up.
+   A tap finishes the count; a second tap (or the end) closes it. */
+.slot__bigwin { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; padding: 16px; margin: 0;
+  font: inherit; color: #fff; background: rgba(7,9,13,.78); border: 0; cursor: pointer;
+  animation: slot-bigwin-in .35s ease-out both; }
+.slot__bigwin:focus-visible { outline: none; box-shadow: inset var(--mj-ring); }
+.slot__bigwin-title { font-family: var(--mj-display); font-size: clamp(24px, 6vw, 44px);
+  font-weight: 900; line-height: 1.1; color: var(--mj-gold);
+  animation: slot-bigwin-beat .9s ease-in-out infinite; }
+.slot__bigwin b { font-family: var(--mj-num); font-size: clamp(28px, 7.5vw, 56px); font-weight: 800;
+  line-height: 1.1; font-variant-numeric: tabular-nums; color: #fff; }
+.slot__bigwin b small { font-size: .45em; color: var(--mj-gold-soft); }
+.slot__bigwin-mult { padding: 4px 12px; font-family: var(--mj-num); font-size: 14px; font-weight: 800;
+  color: #2a1a03; background: var(--mj-gold); border-radius: 999px; }
+.slot__bigwin-hint { margin-top: 4px; font-size: 11px; color: var(--mj-muted); }
+.slot__bigwin--mega .slot__bigwin-title { color: #f6dc9c; }
+.slot__bigwin--epic { background: rgba(20,10,30,.82); }
+.slot__bigwin--epic .slot__bigwin-title { color: #f2737f; }
+@keyframes slot-bigwin-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@keyframes slot-bigwin-beat { 50% { transform: scale(1.06); } }
+
+.slot__session { display: flex; justify-content: flex-start; }
 
 
 .slot__panel { display: flex; flex-direction: column; gap: 16px; width: 100%;
@@ -122,9 +156,13 @@ color: var(--mj-muted);
 .slot__paytable-val { text-align: right; color: var(--mj-muted); font-family: var(--mj-num); }
 .slot__foot { margin: 0; font-size: 10px; line-height: 1.5; color: var(--mj-line-2); }
 @media (prefers-reduced-motion: reduce) {
+  .slot__bulb, .slot__bigwin, .slot__bigwin-title { animation: none !important; }
 }
 @media (max-width: 1023px) {
   .slot__cabinet { padding: 12px; }
+  .slot__frame { padding: 6px; border-radius: 16px; }
+  .slot__lights { margin: 0 4px 6px; }
+  .slot__bulb { width: 6px; height: 6px; }
   .slot { gap: 10px; padding: 0; }
   .slot__panel { gap: 12px; padding: 12px; }
   .slot__spin { order: -2; min-height: 56px; }

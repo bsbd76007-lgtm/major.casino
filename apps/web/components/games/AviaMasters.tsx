@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { GameHistoryBar } from '@/components/games/GameHistoryBar';
 import { GameRules } from '@/components/games/GameRules';
+import {
+  RoundSessionProvider,
+  SessionPnl,
+  formatSigned,
+  roundNet,
+  useRoundSession,
+} from '@/components/games/RoundSession';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { sfx } from '@/lib/sound';
@@ -80,6 +88,8 @@ interface Floater {
 }
 
 interface Settlement {
+  // Payout less what the flight cost.
+  net?: bigint;
   landed: boolean;
   multiplier: number;
   payout: string;
@@ -90,10 +100,24 @@ const SAFE_FEE = AVIA.safeLanding.fee.toFixed(2);
 
 
 export default function AviaMasters() {
+  return (
+    <RoundSessionProvider>
+      <AviaMastersGame />
+    </RoundSessionProvider>
+  );
+}
+
+function AviaMastersGame() {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
 
-  const { balance } = useGameSocket();
+  const { balance, historyFor } = useGameSocket();
+  const session = useRoundSession();
+  const recordRef = useRef(session?.record);
+  recordRef.current = session?.record;
+  // What the flight in the air cost (stake plus any safe-landing fee), fixed
+  // at launch so editing the field mid-flight cannot change its result.
+  const flightCostRef = useRef<string | null>(null);
 
   const [phase, setPhase] = useState<Phase>('IDLE');
   const [bet, setBet] = useState('20.00');
@@ -241,7 +265,10 @@ export default function AviaMasters() {
       currency: 'USD',
       multiplier: paid ? result.multiplier : null,
     });
-    setSettled(result);
+    const cost = flightCostRef.current;
+    flightCostRef.current = null;
+    if (cost) recordRef.current?.(cost, result.payout);
+    setSettled(cost ? { ...result, net: roundNet(cost, result.payout) } : result);
     setPhaseBoth(result.landed ? 'LANDED' : 'CRASHED');
     setLaunchBalance(null);
     releaseControls();
@@ -268,6 +295,7 @@ export default function AviaMasters() {
     setSettled(null);
     setServerError(null);
     setLaunchBalance(balance.balance);
+    flightCostRef.current = charged;
     setHud({ altitude: ON_DECK, distance: 0, multiplier: 1 });
     setPhaseBoth('WAITING');
     sfx('bet');
@@ -640,12 +668,19 @@ export default function AviaMasters() {
               <>
                 {t('gameUi.aviaLanded', { multiplier: formatMultiplier(settled.multiplier) })}
                 {settled.spot && <small>{t(`gameUi.aviaSpot_${settled.spot}`)}</small>}
-                <small>+${formatDecimalString(settled.payout, 2)}</small>
+                <small>
+                  {settled.net !== undefined
+                    ? `${formatSigned(settled.net)} ${balance.currency}`
+                    : `+$${formatDecimalString(settled.payout, 2)}`}
+                </small>
               </>
             ) : (
               <>
                 {t('gameUi.aviaDitched')}
                 <small>{t('gameUi.aviaStakeLost')}</small>
+                {settled.net !== undefined && (
+                  <small>{`${formatSigned(settled.net)} ${balance.currency}`}</small>
+                )}
               </>
             )}
           </div>
@@ -657,10 +692,16 @@ export default function AviaMasters() {
       </StageFxLayer>
 
       <div className="avia__panel">
-        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end' }}>
+          <SessionPnl currency={balance.currency} className="avia__pnl" />
           <GameRules lines={['rules_ui.avia1', 'rules_ui.avia2', 'rules_ui.avia3']} />
           <SoundToggle />
         </div>
+        <GameHistoryBar
+          entries={historyFor('AVIA')}
+          label={t('session.recent')}
+          emptyMessage="No rounds yet"
+        />
         <div>
           <div className="avia__label">
             <span>{t('gameUi.betAmount')}</span>

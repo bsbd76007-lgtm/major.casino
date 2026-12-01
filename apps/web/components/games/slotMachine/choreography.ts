@@ -6,13 +6,25 @@ import { sfx } from '@/lib/sound';
 
 export const TIMING = {
   accelerateMs: 380,
-  minSpinMs: 1500,
+  minSpinMs: 1300,
   // Reels stop one by one with a real gap between them, so each one lands.
-  stagger: 420,
-  settleMs: 620,
+  stagger: 360,
+  // The braking run: long enough to see each reel slow, roll its last few
+  // symbols past and rock back into place.
+  settleMs: 1000,
   topSpeed: 26,
+  // How far past its mark a reel rocks before it settles back (easeOutBack's
+  // overshoot). With SETTLE_TRAVEL and settleMs this starts the braking run at
+  // about topSpeed, so the reel slows rather than jumping ahead.
+  overshoot: 0.8,
+  // Win presentation: all lines trace in, then each is shown on its own.
+  traceMs: 600,
+  lineMs: 1300,
 } as const;
 
+// Symbols a reel rolls through while braking. The settled column is written
+// this far ahead of the reel when braking starts — out of sight below the
+// window, so the landing is never visible early.
 export const SETTLE_TRAVEL = 7;
 
 export const STRIP_LENGTH = 64;
@@ -28,6 +40,11 @@ export interface Reel {
   settleFrom: number;
   settleTo: number;
   settleStartedAt: number;
+  // The server's column for this reel, written into the strip when braking
+  // starts. Null on an error stop: the reel then halts wherever it brakes.
+  landing: SlotSymbol[] | null;
+  // The last strip index a braking reel ticked past, for the click.
+  lastTick: number;
 }
 
 export interface SlotSpinResponse {
@@ -61,7 +78,8 @@ export interface SlotSounds {
 // stage reaction when the result is revealed.
 export const DEFAULT_SOUNDS: SlotSounds = {
   onSpinStart: () => sfx('spin'),
-  onReelStop: () => sfx('reelStop'),
+  // Each reel lands a step higher than the last, so the stops build up.
+  onReelStop: (reelIndex) => sfx('reelStop', 1 + reelIndex * 0.12),
   onWin: () => {},
   onLose: () => {},
 };

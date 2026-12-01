@@ -1069,10 +1069,7 @@
     "winnersTitle": "Promotion winners"
   },
   "result": {
-    "win": "You win!",
     "bigWin": "Big win!",
-    "lose": "No luck this time",
-    "bust": "Boom! Mine hit",
     "cashedOut": "Cashed out!",
     "rolled": "Rolled {roll} · needed {direction} {target}",
     "under": "under",
@@ -1087,7 +1084,10 @@
     "black": "black",
     "green": "green",
     "minesBust": "Round over. Try again",
-    "minesCash": "{tiles} safe tiles opened"
+    "minesCash": "{tiles} safe tiles opened",
+    "megaWin": "Mega win!",
+    "epicWin": "Epic win!",
+    "tapToSkip": "Tap to skip"
   },
   "sound": {
     "effects": "Sound effects",
@@ -1207,6 +1207,12 @@
     "even": "Even",
     "dozen": "{n} dozen",
     "lastSpins": "Last {count} spins"
+  },
+  "session": {
+    "pnl": "Session",
+    "pnlHint": "Profit or loss of the rounds you played since opening this game",
+    "rounds": "{count} rounds",
+    "recent": "Recent"
   },
   "beaverDam": {
     "manual": "Manual",

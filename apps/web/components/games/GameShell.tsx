@@ -6,9 +6,11 @@ import type { GameType } from '@major/shared/types';
 
 import { GameHistoryBar } from '@/components/games/GameHistoryBar';
 import { GameRules } from '@/components/games/GameRules';
+import { RoundSessionProvider, SessionPnl } from '@/components/games/RoundSession';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer } from '@/components/games/StageFx';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { handleSessionExpiry } from '@/lib/sessionExpiry';
 
 export interface GameShellProps {
@@ -22,7 +24,17 @@ export interface GameShellProps {
   rules?: readonly string[];
 }
 
-export function GameShell({
+// Each visit to a game is its own session: the tally of what it has won or
+// lost starts at zero when the page mounts.
+export function GameShell(props: GameShellProps) {
+  return (
+    <RoundSessionProvider>
+      <GameShellBody {...props} />
+    </RoundSessionProvider>
+  );
+}
+
+function GameShellBody({
   gameType,
   title,
   subtitle,
@@ -31,7 +43,8 @@ export function GameShell({
   history,
   rules,
 }: GameShellProps) {
-  const { historyFor, socket, setFairnessOpen } = useGameSocket();
+  const { historyFor, socket, setFairnessOpen, balance } = useGameSocket();
+  const { t } = useLanguage();
   const entries = history ?? historyFor(gameType);
 
   useEffect(() => {
@@ -43,6 +56,7 @@ export function GameShell({
       <div className="game__head">
         <h1 className="game__title">{title}</h1>
         {subtitle && <span className="game__sub">{subtitle}</span>}
+        <SessionPnl currency={balance.currency} className="game__pnl" />
         {rules && <GameRules lines={rules} />}
         <SoundToggle />
       </div>
@@ -51,6 +65,7 @@ export function GameShell({
         <GameHistoryBar
           entries={entries}
           onSelect={() => setFairnessOpen(true)}
+          label={t('session.recent')}
           emptyMessage="No rounds yet"
         />
       </div>

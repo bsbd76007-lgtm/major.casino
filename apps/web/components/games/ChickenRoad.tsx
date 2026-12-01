@@ -5,6 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvasRenderer, type CanvasFrame } from '@/lib/useCanvasRenderer';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
+import { GameHistoryBar } from '@/components/games/GameHistoryBar';
+import {
+  RoundSessionProvider,
+  SessionPnl,
+  formatSigned,
+  roundNet,
+  useRoundSession,
+} from '@/components/games/RoundSession';
 import { SoundToggle } from '@/components/games/SoundToggle';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { sfx } from '@/lib/sound';
@@ -97,8 +105,22 @@ const DOOM_FREEZE_MS = 500;
 const HIT_MS = 420;
 
 export default function ChickenRoad() {
+  return (
+    <RoundSessionProvider>
+      <ChickenRoadGame />
+    </RoundSessionProvider>
+  );
+}
+
+function ChickenRoadGame() {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
+  const session = useRoundSession();
+  const recordRef = useRef(session?.record);
+  recordRef.current = session?.record;
+  // The stake of the round in play, fixed when it was placed or resumed.
+  const roundStakeRef = useRef<string | null>(null);
+  const [lastNet, setLastNet] = useState<bigint | null>(null);
 
   const [phase, setPhase] = useState<Phase>('IDLE');
   const [lane, setLane] = useState(0);
@@ -136,7 +158,7 @@ export default function ChickenRoad() {
   const landingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stepPendingRef = useRef(false);
 
-  const { balance, send, socket } = useGameSocket();
+  const { balance, send, socket, historyFor } = useGameSocket();
 
   const isPlaying = phase === 'PLAYING';
   const isOver = phase === 'WON' || phase === 'LOST';
@@ -307,6 +329,12 @@ export default function ChickenRoad() {
     gateClosedAtRef.current.clear();
     setHopping(false);
     setPhaseBoth('LOST');
+    const lostStake = roundStakeRef.current;
+    roundStakeRef.current = null;
+    if (lostStake) {
+      recordRef.current?.(lostStake, '0');
+      setLastNet(roundNet(lostStake, '0'));
+    }
     fxRef.current?.({
       win: false,
       amount: Number.isFinite(betRef.current) ? betRef.current.toFixed(2) : null,
@@ -391,7 +419,10 @@ export default function ChickenRoad() {
             modeRef.current = resumedMode;
             setMode(resumedMode);
           }
-          if (typeof data.amount === 'string') setBet(Number(data.amount));
+          if (typeof data.amount === 'string') {
+            setBet(Number(data.amount));
+            roundStakeRef.current = data.amount;
+          }
           const at = typeof data.lane === 'number' ? data.lane : 0;
           visualLaneRef.current = at;
           cameraRef.current = Math.max(0, at - 1.4);
@@ -416,6 +447,12 @@ export default function ChickenRoad() {
       }
       const finish = () => {
         setLastWin(settled);
+        const wonStake = roundStakeRef.current;
+        roundStakeRef.current = null;
+        if (wonStake && settled) {
+          recordRef.current?.(wonStake, settled);
+          setLastNet(roundNet(wonStake, settled));
+        }
         setPhaseBoth('WON');
         fxRef.current?.({
           win: true,
@@ -442,7 +479,9 @@ export default function ChickenRoad() {
     if (betError || busy) return;
     resetBoard();
     setLastWin(null);
+    setLastNet(null);
     setServerError(null);
+    roundStakeRef.current = stake;
     // Medium is the only open table; a resumed round on another mode must not
     // carry its mode into the next bet.
     modeRef.current = DEFAULT_MODE;
@@ -768,17 +807,6 @@ export default function ChickenRoad() {
       >
         <canvas ref={canvasRef} className="chr__canvas" />
 
-        <div className="chr__hud">
-          <span className="chr__chip">
-            <i>{t('gameUi.chickenHudMultiplier')}</i>
-            <b>{formatMultiplier(multiplier)}x</b>
-          </span>
-          <span className="chr__chip chr__chip--profit">
-            <i>{t('gameUi.chickenHudProfit')}</i>
-            <b>{money(lane === 0 ? 0 : payout - bet)}</b>
-          </span>
-        </div>
-
         <button
           type="button"
           className="chr__chick"
@@ -826,7 +854,15 @@ export default function ChickenRoad() {
       </StageFxLayer>
 
       <div className="chr__panel">
-        <SoundToggle />
+        <div className="chr__top">
+          <SessionPnl currency={balance.currency} />
+          <SoundToggle />
+        </div>
+        <GameHistoryBar
+          entries={historyFor('CHICKEN')}
+          label={t('session.recent')}
+          emptyMessage="No rounds yet"
+        />
         <div>
           <div className="chr__label">
             <span>{t('gameUi.chickenDifficulty')}</span>
@@ -928,6 +964,7 @@ export default function ChickenRoad() {
         {phase === 'LOST' && (
           <div className="chr__banner chr__banner--lost" role="status">
             {t('gameUi.chickenHit')}
+            {lastNet !== null && <b className="chr__net">{formatSigned(lastNet)} {balance.currency}</b>}
           </div>
         )}
         {phase === 'WON' && (
@@ -935,6 +972,7 @@ export default function ChickenRoad() {
             {t('gameUi.chickenCashedOut', {
               amount: `${GAME_CONFIG.currency}${formatDecimalString(lastWin ?? '0')}`,
             })}
+            {lastNet !== null && <b className="chr__net">{formatSigned(lastNet)} {balance.currency}</b>}
           </div>
         )}
 
