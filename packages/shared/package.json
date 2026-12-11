@@ -33,10 +33,6 @@
       "types": "./dist/constants/tournament.constants.d.ts",
       "default": "./dist/constants/tournament.constants.js"
     },
-    "./beaver-dam": {
-      "types": "./dist/beaverDam/index.d.ts",
-      "default": "./dist/beaverDam/index.js"
-    },
     "./slots": {
       "types": "./dist/slots/index.d.ts",
       "default": "./dist/slots/index.js"
@@ -55,9 +51,6 @@
   },
   "typesVersions": {
     "*": {
-      "beaver-dam": [
-        "dist/beaverDam/index.d.ts"
-      ],
       "slots": [
         "dist/slots/index.d.ts"
       ]

@@ -3794,3 +3794,194 @@ border-radius: var(--mj-r);
 .dash__cta:hover,
 .dash__avatar:hover,
 .info__cta:hover { transform: none; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Game theme — one Stake-style look for every game (owner's request,
+   2026-12-11). Scoped to game containers and controls; the site's --mj-*
+   tokens are untouched. Each rule is prefixed with `body` so it outranks the
+   games' injected component styles, which load after this sheet.
+   Page #0f212e · panel #1a2c38 · controls #2f4553 (hover #3d5564) ·
+   inputs #0f212e with a 2px #2f4553 border (focus #557086) ·
+   primary action #00e701 (hover #1fff20) on #05080f with a 4px #00a301 lip.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --stk-page: #0f212e;
+  --stk-panel: #1a2c38;
+  --stk-raised: #213743;
+  --stk-control: #2f4553;
+  --stk-control-hover: #3d5564;
+  --stk-focus: #557086;
+  --stk-dim: #b1bad3;
+  --stk-green: #00e701;
+  --stk-green-hover: #1fff20;
+  --stk-green-lip: #00a301;
+  --stk-ink: #05080f;
+}
+
+/* Containers: the game area is the page colour, the controls sit on a panel. */
+body .neu,
+body .chr,
+body .avia,
+body .slot {
+  color: #ffffff;
+  background: var(--stk-page);
+  border-radius: 8px;
+  box-shadow: none;
+}
+body .neu .game__stage,
+body .game__stage {
+  background: var(--stk-page);
+  border: 1px solid var(--stk-raised);
+  border-radius: 8px;
+  box-shadow: none;
+}
+body .neu .game__panel,
+body .game__panel,
+body .chr__panel,
+body .avia__panel,
+body .slot__panel,
+body .neu .slot__panel {
+  background: var(--stk-panel);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* The panel sits left of the board on wide screens, under it on narrow ones. */
+@media (min-width: 901px) {
+  body .game__grid { grid-template-columns: 320px minmax(0, 1fr); }
+  body .game__grid > .game__panel { order: -1; }
+}
+@media (min-width: 1024px) {
+  body .chr__panel,
+  body .avia__panel,
+  body .slot__panel { order: -1; }
+}
+
+/* Labels and readouts. */
+body .opt__label,
+body .mj-bet__label,
+body .mj-bet__meta,
+body .opt__stat,
+body .chr__label,
+body .avia__label,
+body .slot__label { color: var(--stk-dim); }
+body .opt__stat b { color: #ffffff; }
+
+/* Inputs. */
+body .mj-bet__input,
+body .chr__input,
+body .avia__input,
+body .slot__input {
+  color: #ffffff;
+  background: var(--stk-page);
+  border: 2px solid var(--stk-control);
+  border-radius: 4px;
+  box-shadow: none;
+}
+body .mj-bet__input:hover:not(:disabled),
+body .chr__input:hover:not(:disabled),
+body .avia__input:hover:not(:disabled),
+body .slot__input:hover:not(:disabled) { border-color: var(--stk-control-hover); }
+body .mj-bet__input:focus-visible,
+body .chr__input:focus-visible,
+body .avia__input:focus-visible,
+body .slot__input:focus-visible,
+body .mj-bet__input:focus,
+body .chr__input:focus,
+body .avia__input:focus,
+body .slot__input:focus { border-color: var(--stk-focus); box-shadow: none; outline: none; }
+
+/* Secondary buttons: ½ / 2×, quick amounts, option chips, toggles. */
+body .mj-bet__mod,
+body .chr__mod,
+body .avia__mod,
+body .slot__mod,
+body .opt__chip,
+body .chr__quick button,
+body .slot__toggle,
+body .cbet,
+body .cbj-actions button {
+  color: #ffffff;
+  background: var(--stk-control);
+  border: 0;
+  border-radius: 4px;
+  font-weight: 600;
+  box-shadow: none;
+}
+body .mj-bet__mod:hover:not(:disabled),
+body .chr__mod:hover:not(:disabled),
+body .avia__mod:hover:not(:disabled),
+body .slot__mod:hover:not(:disabled),
+body .opt__chip:hover:not(:disabled),
+body .chr__quick button:hover:not(:disabled),
+body .slot__toggle:hover:not(:disabled),
+body .cbet:hover:not(:disabled),
+body .cbj-actions button:hover:not(:disabled) { color: #ffffff; background: var(--stk-control-hover); }
+body .opt__chip[aria-pressed='true'],
+body .chr__quick button[aria-pressed='true'],
+body .slot__toggle[aria-pressed='true'],
+body .cbet[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--stk-focus);
+  box-shadow: inset 0 0 0 2px var(--stk-green);
+}
+body .mj-bet__mod:focus-visible,
+body .chr__mod:focus-visible,
+body .avia__mod:focus-visible,
+body .slot__mod:focus-visible,
+body .opt__chip:focus-visible,
+body .cbet:focus-visible,
+body .cbj-actions button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--stk-focus); }
+body .cbet small { color: var(--stk-dim); }
+
+/* The primary action: Bet, Spin, Fly, Go, Deal, Cash out. */
+body .mj-bet__action,
+body .mj-bet__action--cashout,
+body .mj-bet__action--cashout-accent,
+body .chr__action,
+body .chr__action--go,
+body .chr__action--cash,
+body .avia__action,
+body .slot__spin,
+body .cbj-actions button:first-child {
+  min-height: 48px;
+  color: var(--stk-ink);
+  background: var(--stk-green);
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--stk-green-lip);
+  filter: none;
+  transition: background-color .12s, transform .06s, box-shadow .06s;
+}
+body .mj-bet__action:hover:not(:disabled),
+body .chr__action:hover:not(:disabled),
+body .avia__action:hover:not(:disabled),
+body .slot__spin:hover:not(:disabled),
+body .cbj-actions button:first-child:hover:not(:disabled) {
+  color: var(--stk-ink);
+  background: var(--stk-green-hover);
+  box-shadow: 0 4px 0 var(--stk-green-lip);
+  filter: none;
+}
+body .mj-bet__action:active:not(:disabled),
+body .chr__action:active:not(:disabled),
+body .avia__action:active:not(:disabled),
+body .slot__spin:active:not(:disabled),
+body .cbj-actions button:first-child:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--stk-green-lip);
+}
+body .mj-bet__action:focus-visible,
+body .chr__action:focus-visible,
+body .avia__action:focus-visible,
+body .slot__spin:focus-visible { outline: none; box-shadow: 0 4px 0 var(--stk-green-lip), 0 0 0 2px var(--stk-focus); }
+body .mj-bet__action:disabled,
+body .chr__action:disabled,
+body .avia__action:disabled,
+body .slot__spin:disabled,
+body .cbj-actions button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+body .mj-bet__quote,
+body .chr__action small,
+body .avia__action-sub { color: var(--stk-ink); opacity: .75; }

@@ -98,6 +98,14 @@ interface Settlement {
 
 const SAFE_FEE = AVIA.safeLanding.fee.toFixed(2);
 
+// Tap-to-climb, in metres of on-screen altitude (presentation only).
+const LIFT_PER_TAP = 140;
+const LIFT_MAX = 320;
+/** No lift within this distance of the next pickup, bomb or the landing… */
+const LIFT_CLEAR = 50;
+/** …and full lift once it is this much further away. */
+const LIFT_EASE = 130;
+
 
 export default function AviaMasters() {
   return (
@@ -144,6 +152,12 @@ function AviaMastersGame() {
   const eventAgeRef = useRef<number[]>([]);
   const particlesRef = useRef<Particle[]>([]);
   const tiltRef = useRef(0);
+  // A tap lifts the plane above its flight path, on screen only: the flight
+  // is settled at take-off. liftTargetRef is what the taps asked for (metres);
+  // liftRef eases toward it, and both give way before every pickup, bomb and
+  // the landing so the plane still meets each one on the path.
+  const liftRef = useRef(0);
+  const liftTargetRef = useRef(0);
   const landingStartedRef = useRef<number | null>(null);
   const hudClockRef = useRef(0);
   const propellerRef = useRef(0);
@@ -283,6 +297,8 @@ function AviaMastersGame() {
     planRef.current = null;
     resultRef.current = null;
     altitudeRef.current = ON_DECK;
+    liftRef.current = 0;
+    liftTargetRef.current = 0;
     distanceRef.current = 0;
     multiplierRef.current = 1;
     nextEventRef.current = 0;
@@ -313,9 +329,11 @@ function AviaMastersGame() {
   const onCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
       event.preventDefault();
-      // In flight a tap only tilts the plane on screen; the flight is settled.
+      // In flight a tap lifts the plane higher on screen; the flight is settled.
       if (phaseRef.current === 'FLYING') {
-        tiltRef.current = event.clientY < event.currentTarget.getBoundingClientRect().top + event.currentTarget.clientHeight / 2 ? -0.35 : 0.35;
+        liftTargetRef.current = Math.min(LIFT_MAX, liftTargetRef.current + LIFT_PER_TAP);
+        tiltRef.current = -0.35;
+        sfx('click');
         return;
       }
       launch();
@@ -348,6 +366,9 @@ function AviaMastersGame() {
 
       const altToY = (alt: number) =>
         seaY - (alt / GAME_CONFIG.maxAltitude) * (seaY - skyTop);
+      // Where the plane is drawn: its settled path plus any tap lift.
+      const shownAltitude = () =>
+        Math.min(GAME_CONFIG.maxAltitude * 0.94, altitudeRef.current + liftRef.current);
       const deckY = altToY(GAME_CONFIG.deckAltitude);
 
       const plan = planRef.current;
@@ -363,6 +384,17 @@ function AviaMastersGame() {
         const before = distanceRef.current;
         distanceRef.current = Math.min(plan.endX, before + speed * dt);
         altitudeRef.current = altitudeAt(plan, distanceRef.current);
+
+        // How much lift the path allows here: none close to the next pickup,
+        // bomb or the landing, all of it halfway between them.
+        const nextX = Math.min(
+          plan.events[nextEventRef.current]?.x ?? Number.POSITIVE_INFINITY,
+          plan.endX
+        );
+        const room = Math.max(0, Math.min(1, (nextX - distanceRef.current - LIFT_CLEAR) / LIFT_EASE));
+        liftTargetRef.current *= Math.exp(-dt * 1.1);
+        const allowed = liftTargetRef.current * room;
+        liftRef.current += (allowed - liftRef.current) * Math.min(1, dt * 7);
 
         while (
           nextEventRef.current < plan.events.length &&
@@ -431,6 +463,8 @@ function AviaMastersGame() {
         const rollout = (plan.spot?.length ?? GAME_CONFIG.carrierLength) * 0.4;
         distanceRef.current = plan.endX + rollout * eased;
         altitudeRef.current = ON_DECK;
+        liftRef.current = 0;
+        liftTargetRef.current = 0;
         if (t >= 1) settleRoundRef.current();
       }
 
@@ -442,7 +476,7 @@ function AviaMastersGame() {
 
       if (smokeRef.current > 0) {
         smokeRef.current = Math.max(0, smokeRef.current - dt);
-        if (flying) emitSmoke(planeX - 6, altToY(altitudeRef.current));
+        if (flying) emitSmoke(planeX - 6, altToY(shownAltitude()));
       }
 
       for (const particle of particlesRef.current) {
@@ -464,7 +498,7 @@ function AviaMastersGame() {
       if (hudClockRef.current > 0.08) {
         hudClockRef.current = 0;
         setHud({
-          altitude: altitudeRef.current,
+          altitude: shownAltitude(),
           distance: distanceRef.current,
           multiplier: multiplierRef.current,
         });
@@ -559,7 +593,7 @@ function AviaMastersGame() {
         drawPlane(
           ctx,
           planeX,
-          altToY(altitudeRef.current),
+          altToY(shownAltitude()),
           scale,
           phaseNow === 'CRASHED' ? 0.9 : climbing + tiltRef.current,
           propellerRef.current

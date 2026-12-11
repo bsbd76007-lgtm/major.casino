@@ -204,10 +204,6 @@
       "name": "Blackjack",
       "blurb": "Hit, stand or double against the dealer.",
       "subtitle": "Win 2.25× · Blackjack 2.5×"
-    },
-    "beaver-dam": {
-      "name": "Beaver Dam",
-      "blurb": "Beavers collect fruit and grow the dam."
     }
   },
   "footer": {
@@ -815,9 +811,6 @@
     "chickenCashOutShort": "Cash out",
     "slotsLinesWon": "{count} winning line(s)",
     "slotsNoLine": "No line this spin",
-    "chickenLookBack": "Look back along the path",
-    "chickenLookAhead": "Look at the road ahead",
-    "chickenLookHome": "Back to chicken",
     "rouletteRecent": "Last numbers",
     "rouletteNoSpins": "No spins yet"
   },
@@ -1175,8 +1168,8 @@
       },
       "iphone": {
         "name": "iPhone Tournament",
-        "prize": "iPhone Pro",
-        "lede": "An iPhone Pro for each of the top three players of the calendar month."
+        "prize": "iPhone Duo 1TB",
+        "lede": "An iPhone Duo 1TB for each of the top three players of the calendar month."
       }
     }
   },
@@ -1187,7 +1180,7 @@
     "crash2": "Tap the stage to tilt the rocket and fire its engine. That only changes the picture: it does not change the multiplier or the crash point.",
     "crash3": "Cash out any time before the crash. Long-run return: 85%.",
     "avia1": "Your flight's result is fixed by a provably fair generator at take-off.",
-    "avia2": "Tap during the flight to tilt the plane. That only changes the picture: it does not change the result or what you collect.",
+    "avia2": "Tap during the flight to climb higher. It only changes the picture: the result and what you collect were fixed at take-off.",
     "avia3": "Long-run return: 88%.",
     "blackjack1": "The deck is shuffled by a provably fair generator when you bet. Your decisions choose how many cards are taken from it.",
     "blackjack2": "Dealer stands on all 17s. The dealer wins all ties, and a dealer total of exactly 22 also beats you. Blackjack pays 2.5×, a win pays 2.25×, double on your first two cards. No split or insurance.",
@@ -1213,59 +1206,5 @@
     "pnlHint": "Profit or loss of the rounds you played since opening this game",
     "rounds": "{count} rounds",
     "recent": "Recent"
-  },
-  "beaverDam": {
-    "manual": "Manual",
-    "auto": "Auto",
-    "modeLabel": "Bet mode",
-    "bet": "Bet amount",
-    "halfLabel": "Halve the bet",
-    "doubleLabel": "Double the bet",
-    "spin": "Spin",
-    "spinning": "Spinning…",
-    "autoCount": "Number of spins",
-    "autoCountError": "Enter at least 1 spin",
-    "stopProfit": "Stop on profit",
-    "stopLoss": "Stop on loss",
-    "startAuto": "Start autoplay",
-    "stopAuto": "Stop autoplay ({left} left)",
-    "turbo": "Turbo",
-    "grid": "Grid",
-    "freeSpin": "Free spin",
-    "planks": "Planks",
-    "gridMax": "Max size",
-    "freeSpinsWon": "{count} free spins!",
-    "freeSpinsMore": "+{count} free spins",
-    "gridKept": "The {size}×{size} grid is kept",
-    "floorBroken": "Floor broken: {size}×{size}",
-    "maxWin": "Max win",
-    "totalWin": "Total win",
-    "limits": "Bet {min} – {max}",
-    "noRounds": "No rounds yet",
-    "connection": "Connection {status}. Spins resume when it is back.",
-    "verify": "Verify round",
-    "verifyTitle": "Verify a round",
-    "noRound": "Play a round to fill this in.",
-    "serverSeed": "Server seed",
-    "revealSeed": "The seed is shown after you rotate it in Provably fair",
-    "serverSeedHash": "Server seed hash",
-    "clientSeed": "Client seed",
-    "nonce": "Nonce",
-    "verifyRun": "Verify",
-    "verifying": "Checking…",
-    "verifyOk": "Match: these seeds give a {multiplier}× round.",
-    "verifyMismatch": "Mismatch: recorded {recorded}×, these seeds give {multiplier}×.",
-    "verifyBadSeed": "This seed does not match the published hash.",
-    "verifyDetail": "{spins} spins, {cascades} cascades, final grid {size}×{size}",
-    "finalBoard": "Final grid",
-    "close": "Close",
-    "rules": {
-      "r1": "4+ fruit of one colour touching side by side are collected by that colour's beaver.",
-      "r2": "A win pays the sum of the fruit values × bet. Cascades repeat until nothing connects.",
-      "r3": "Planks next to a collected group fill the meter. A full meter grows the grid, up to 8×8.",
-      "r4": "3+ bonus logs give 5 free spins (+5 on a retrigger, 50 max). The grid size is kept.",
-      "r5": "In free spins wins pay × the grid: 5×5 1×, 6×6 2×, 7×7 3×, 8×8 5×.",
-      "r6": "RTP 96%. Max win 5,000× bet per round, free spins included."
-    }
   }
 }

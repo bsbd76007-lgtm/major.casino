@@ -11,9 +11,8 @@ import * as chicken from './chicken.engine';
 import * as avia from './avia.engine';
 import * as cards from './cards.engine';
 import * as blackjack from './blackjack.engine';
-import * as beaverDam from './beaverDam.engine';
 
-export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards, blackjack, beaverDam };
+export { dice, coinflip, roulette, plinko, crash, mines, limbo, keno, slots, chicken, avia, cards, blackjack };
 
 import type { EngineResult, SeedContext } from '../types/engine.types';
 
@@ -35,7 +34,6 @@ export const INSTANT_ENGINES = {
   THREE_CARD_POKER: (p: Record<string, unknown>, s: SeedContext): EngineResult => cards.playThreeCard(p, s),
   CARD_FLIP: (p: Record<string, unknown>, s: SeedContext): EngineResult =>
     cards.playCardFlip(p as unknown as Parameters<typeof cards.playCardFlip>[0], s),
-  BEAVER_DAM: (p: Record<string, unknown>, s: SeedContext): EngineResult => beaverDam.play(p, s),
 } as const;
 
 export type InstantGameType = keyof typeof INSTANT_ENGINES;

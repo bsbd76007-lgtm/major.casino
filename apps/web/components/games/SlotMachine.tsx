@@ -383,13 +383,22 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
       const x = reelIndex * cellW;
 
       const inset = Math.max(3, cellW * 0.035);
-      ctx.fillStyle = '#121722';
+      // The drum: lit in the middle, falling away top and bottom (slots are
+      // the one place gradients are allowed — see CLAUDE.md).
+      const drum = ctx.createLinearGradient(0, 0, 0, height);
+      drum.addColorStop(0, '#0a0e15');
+      drum.addColorStop(0.5, '#1c2533');
+      drum.addColorStop(1, '#0a0e15');
+      ctx.fillStyle = drum;
       ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
-      // Faint drum ribs, so the strip reads as a turning cylinder.
-      ctx.fillStyle = 'rgba(255,255,255,.025)';
-      ctx.fillRect(x + inset, 0, cellW * 0.06, height);
-      ctx.fillStyle = 'rgba(0,0,0,.25)';
-      ctx.fillRect(x + cellW - inset - cellW * 0.06, 0, cellW * 0.06, height);
+      // Side ribs, so the strip reads as a turning cylinder.
+      const ribs = ctx.createLinearGradient(x + inset, 0, x + cellW - inset, 0);
+      ribs.addColorStop(0, 'rgba(255,255,255,.06)');
+      ribs.addColorStop(0.12, 'rgba(255,255,255,0)');
+      ribs.addColorStop(0.88, 'rgba(0,0,0,0)');
+      ribs.addColorStop(1, 'rgba(0,0,0,.35)');
+      ctx.fillStyle = ribs;
+      ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
 
       const fractional = reel.offset - Math.floor(reel.offset);
       const base = Math.floor(reel.offset);
@@ -413,17 +422,41 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
 
         const tile = Math.min(cellW, cellH) * 0.88;
         const lip = Math.max(2, tile * 0.04);
-        roundedRect(ctx, cx - tile / 2, cy - tile / 2 + lip, tile, tile, tile * 0.14);
-        ctx.fillStyle = '#0a0d13';
+        const top = cy - tile / 2;
+        roundedRect(ctx, cx - tile / 2, top + lip, tile, tile, tile * 0.14);
+        ctx.fillStyle = '#05070b';
         ctx.fill();
-        roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
-        ctx.fillStyle = isLit ? '#2a2213' : '#1a202b';
+        // A bevelled tile: lit from above, a gold one when it is part of a win.
+        const face = ctx.createLinearGradient(0, top, 0, top + tile);
+        face.addColorStop(0, isLit ? '#4a3a17' : '#2a3444');
+        face.addColorStop(0.55, isLit ? '#2c2210' : '#1a212c');
+        face.addColorStop(1, isLit ? '#1c1508' : '#121821');
+        roundedRect(ctx, cx - tile / 2, top, tile, tile, tile * 0.14);
+        ctx.fillStyle = face;
         ctx.fill();
+        ctx.strokeStyle = isLit ? 'rgba(240,203,133,.55)' : 'rgba(255,255,255,.07)';
+        ctx.lineWidth = Math.max(1, tile * 0.018);
+        ctx.stroke();
 
         if (ghosts === 1) {
           const grow = isLit && (active || tracing) ? pulse : 1;
           const glint = isLit ? 0.5 + 0.5 * Math.abs(Math.sin(since / 260 + reelIndex)) : 0;
+          // Settled symbols cast a soft shadow onto their tile.
+          ctx.save();
+          if (stopped) {
+            ctx.shadowColor = 'rgba(0,0,0,.6)';
+            ctx.shadowBlur = tile * 0.09;
+            ctx.shadowOffsetY = tile * 0.04;
+          }
           drawSymbol(ctx, symbol, cx, cy, symbolSize * grow, stopped ? 1 : 0.92, glint);
+          ctx.restore();
+          // Gloss: a soft highlight over the top of the tile.
+          const gloss = ctx.createLinearGradient(0, top, 0, top + tile * 0.55);
+          gloss.addColorStop(0, 'rgba(255,255,255,.16)');
+          gloss.addColorStop(1, 'rgba(255,255,255,0)');
+          roundedRect(ctx, cx - tile / 2 + lip, top + lip, tile - lip * 2, tile * 0.5, tile * 0.12);
+          ctx.fillStyle = gloss;
+          ctx.fill();
           if (isLit) {
             roundedRect(ctx, cx - tile / 2, cy - tile / 2, tile, tile, tile * 0.14);
             ctx.strokeStyle = active ? NEON[active.lineIndex % NEON.length] : '#e0b055';
@@ -445,26 +478,34 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
       }
       ctx.restore();
 
-      // Curved-glass read without a gradient: stepped flat bands darken the
-      // top and bottom of each reel, as if the drum turns away from the eye.
-      for (const [depth, shade] of [
-        [0.16, 'rgba(0,0,0,.32)'],
-        [0.08, 'rgba(0,0,0,.36)'],
-      ] as const) {
-        ctx.fillStyle = shade;
-        ctx.fillRect(x + inset, 0, cellW - inset * 2, height * depth);
-        ctx.fillRect(x + inset, height * (1 - depth), cellW - inset * 2, height * depth);
-      }
-      ctx.fillStyle = 'rgba(255,255,255,.035)';
-      ctx.fillRect(x + inset, height * 0.16, cellW - inset * 2, height * 0.04);
+      // Curved glass: the drum turns away from the eye top and bottom.
+      const glass = ctx.createLinearGradient(0, 0, 0, height);
+      glass.addColorStop(0, 'rgba(0,0,0,.62)');
+      glass.addColorStop(0.2, 'rgba(0,0,0,0)');
+      glass.addColorStop(0.8, 'rgba(0,0,0,0)');
+      glass.addColorStop(1, 'rgba(0,0,0,.62)');
+      ctx.fillStyle = glass;
+      ctx.fillRect(x + inset, 0, cellW - inset * 2, height);
 
       if (reelIndex > 0) {
-        ctx.fillStyle = '#3d2f15';
+        // Polished gold divider between reels.
+        ctx.fillStyle = '#1a1408';
+        ctx.fillRect(x - 4, 0, 8, height);
+        const rail = ctx.createLinearGradient(x - 3, 0, x + 3, 0);
+        rail.addColorStop(0, '#5a4520');
+        rail.addColorStop(0.5, '#f6dc9c');
+        rail.addColorStop(1, '#7a5a1e');
+        ctx.fillStyle = rail;
         ctx.fillRect(x - 3, 0, 6, height);
-        ctx.fillStyle = '#a87b28';
-        ctx.fillRect(x - 1, 0, 2, height);
       }
     }
+
+    // A sheen across the glass of the whole window.
+    const sheen = ctx.createLinearGradient(0, 0, 0, height * 0.38);
+    sheen.addColorStop(0, 'rgba(255,255,255,.10)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, width, height * 0.38);
 
     // ---- Paylines ------------------------------------------------------------
     if (presenting) {
@@ -567,6 +608,7 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
   return (
     <div className="slot neu">
       <StageFxLayer
+        winPanelBelow={WIN_TIERS[WIN_TIERS.length - 1].at}
         className={`slot__cabinet${phase === 'RESULT' && hasWin ? ' slot__cabinet--win' : ''}${
           busy ? ' slot__cabinet--spin' : ''
         }`}

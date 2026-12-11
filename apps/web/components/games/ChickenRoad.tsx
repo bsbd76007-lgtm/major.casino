@@ -145,11 +145,8 @@ function ChickenRoadGame() {
   const gateClosedAtRef = useRef<Map<number, number>>(new Map());
   const reducedMotionRef = useRef(false);
   const cameraRef = useRef(0);
-  // How far, in lanes, the player has panned the road away from the chicken:
-  // positive peeks at the lanes ahead, negative looks back down the path.
+  // The camera always follows the chicken; there is no manual panning.
   const lookRef = useRef(0);
-  const dragRef = useRef<{ x: number; look: number; moved: boolean } | null>(null);
-  const [looking, setLooking] = useState(0);
   const fxRef = useRef<Play | null>(null);
   const visualLaneRef = useRef(0);
   const hopRef = useRef<{ from: number; to: number; startedAt: number } | null>(null);
@@ -357,7 +354,6 @@ function ChickenRoadGame() {
     crashAtRef.current = null;
     stepPendingRef.current = false;
     lookRef.current = 0;
-    setLooking(0);
   }, [resetTraffic, setLaneBoth]);
 
   const playHop = useCallback(
@@ -494,22 +490,6 @@ function ChickenRoadGame() {
     });
   }, [betError, busy, resetBoard, placeBet, stake, balance.currency]);
 
-  const recentre = useCallback(() => {
-    lookRef.current = 0;
-    setLooking(0);
-  }, []);
-
-  // Pans the road by whole lanes; the draw loop eases the camera there and
-  // clamps it to the road, so a pan can never leave the board.
-  const pan = useCallback((lanes: number) => {
-    const visual = visualLaneRef.current;
-    const roadLast = lastLane(modeRef.current);
-    const min = -Math.max(0, visual - 1.4);
-    const max = Math.max(0, roadLast + 1.5 - GAME_CONFIG.visibleLanes - (visual - 1.4));
-    lookRef.current = Math.min(max, Math.max(min, lookRef.current + lanes));
-    setLooking(Math.round(lookRef.current));
-  }, []);
-
   const cashOut = useCallback(() => {
     if (phaseRef.current !== 'PLAYING') return;
     if (laneRef.current === 0 || hopRef.current || doomedRef.current) return;
@@ -524,11 +504,10 @@ function ChickenRoadGame() {
     if (hopRef.current || doomedRef.current || stepPendingRef.current) return;
     stepPendingRef.current = true;
     setServerError(null);
-    recentre();
     sfx('step');
     begin();
     send('STEP', 'CHICKEN');
-  }, [begin, send, recentre]);
+  }, [begin, send]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -776,33 +755,8 @@ function ChickenRoadGame() {
         className={`chr__stage${canStep ? ' chr__stage--tappable' : ''}`}
         ref={stageRef}
         controlRef={fxRef}
-        onPointerDown={(event) => {
-          dragRef.current = { x: event.clientX, look: lookRef.current, moved: false };
-        }}
-        onPointerMove={(event) => {
-          const drag = dragRef.current;
-          const stage = stageRef.current;
-          if (!drag || !stage) return;
-          const dx = event.clientX - drag.x;
-          if (!drag.moved && Math.abs(dx) < 8) return;
-          drag.moved = true;
-          const laneW = stage.clientWidth / GAME_CONFIG.visibleLanes;
-          // Dragging left pulls the road ahead into view, like a map.
-          lookRef.current = drag.look;
-          pan(-dx / laneW);
-        }}
         onPointerUp={(event) => {
-          const drag = dragRef.current;
-          dragRef.current = null;
-          if (drag?.moved) return;
           if (event.pointerType !== 'mouse') advance();
-        }}
-        onPointerCancel={() => {
-          dragRef.current = null;
-        }}
-        onWheel={(event) => {
-          const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : 0;
-          if (delta !== 0) pan(delta / 120);
         }}
       >
         <canvas ref={canvasRef} className="chr__canvas" />
@@ -815,42 +769,6 @@ function ChickenRoadGame() {
           aria-label={t('gameUi.chickenAria')}
         />
 
-        <div className="chr__pan">
-          <button
-            type="button"
-            className="chr__panbtn"
-            aria-label={t('gameUi.chickenLookBack')}
-            title={t('gameUi.chickenLookBack')}
-            onPointerUp={(event) => event.stopPropagation()}
-            onClick={() => pan(-2)}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          {looking !== 0 && (
-            <button
-              type="button"
-              className="chr__panbtn chr__panbtn--home"
-              onPointerUp={(event) => event.stopPropagation()}
-              onClick={recentre}
-            >
-              {t('gameUi.chickenLookHome')}
-            </button>
-          )}
-          <button
-            type="button"
-            className="chr__panbtn"
-            aria-label={t('gameUi.chickenLookAhead')}
-            title={t('gameUi.chickenLookAhead')}
-            onPointerUp={(event) => event.stopPropagation()}
-            onClick={() => pan(2)}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
       </StageFxLayer>
 
       <div className="chr__panel">

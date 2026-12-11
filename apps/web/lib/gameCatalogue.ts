@@ -44,8 +44,7 @@ export type GameEngineType =
   | 'AVIA'
   | 'THREE_CARD_POKER'
   | 'CARD_FLIP'
-  | 'BLACKJACK'
-  | 'BEAVER_DAM';
+  | 'BLACKJACK';
 
 export const CATALOGUE: readonly CatalogueEntry[] = [
   {
@@ -84,12 +83,6 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     slug: 'chicken',
     engine: 'CHICKEN',
     categories: ['new', 'instant', 'jackpots'],
-    badge: 'new',
-  },
-  {
-    slug: 'beaver-dam',
-    engine: 'BEAVER_DAM',
-    categories: ['new', 'slots', 'top'],
     badge: 'new',
   },
   {

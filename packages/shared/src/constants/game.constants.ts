@@ -71,10 +71,15 @@ export const AVIA = {
       },
     },
   },
+  // Landing spots multiply the flight. The landing chance is priced off
+  // E[flight] × E[spot] (aviaLandingChance), so richer spots mean fewer
+  // landings at the same RTP. These (E[spot] 2.15, up from 1.35) cut every
+  // mode's landing chance by ~37% — fewer wins, each worth more — while
+  // turbo stays above the 5% floor the pricing test holds.
   spots: [
-    { id: 'carrier', label: 'Carrier', mul: 1, weight: 6 },
-    { id: 'island', label: 'Island', mul: 1.5, weight: 3 },
-    { id: 'rig', label: 'Oil rig', mul: 3, weight: 1 },
+    { id: 'carrier', label: 'Carrier', mul: 1.5, weight: 6 },
+    { id: 'island', label: 'Island', mul: 2.5, weight: 3 },
+    { id: 'rig', label: 'Oil rig', mul: 5, weight: 1 },
   ],
   safeLanding: { fee: 5 },
 } as const;

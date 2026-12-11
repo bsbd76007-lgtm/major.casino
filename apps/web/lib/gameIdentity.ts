@@ -14,8 +14,7 @@ export type GameEngineType =
   | 'AVIA'
   | 'THREE_CARD_POKER'
   | 'CARD_FLIP'
-  | 'BLACKJACK'
-  | 'BEAVER_DAM';
+  | 'BLACKJACK';
 
 interface GameIdentity {
   slug: GameSlug;
@@ -37,7 +36,6 @@ const IDENTITY: Record<GameEngineType, GameIdentity> = {
   THREE_CARD_POKER: { slug: 'three-card-poker', name: 'Three Card Poker' },
   CARD_FLIP: { slug: 'card-flip', name: 'Card Flip' },
   BLACKJACK: { slug: 'blackjack', name: 'Blackjack' },
-  BEAVER_DAM: { slug: 'beaver-dam', name: 'Beaver Dam' },
 };
 
 const UNKNOWN: GameIdentity = { slug: 'crash', name: 'Unknown' };

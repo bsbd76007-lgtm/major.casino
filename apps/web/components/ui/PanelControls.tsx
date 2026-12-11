@@ -6,11 +6,11 @@ import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 // Reusable bet-panel controls. Each comes in two looks:
 //   default — the site's own tokens (--mj-accent-deep fill, --mj-on-accent text)
-//   beaver  — the green panel look Beaver Dam uses, kept to its own classes so
+//   stake   — the green Stake-style look every game shares, kept to its own classes so
 //             it can be rolled out to other games by passing the variant.
 // Nothing here touches the global --mj-* tokens.
 
-export type PanelVariant = 'default' | 'beaver';
+export type PanelVariant = 'default' | 'stake';
 
 const STYLE_ID = 'panel-controls';
 const CSS = `
@@ -21,10 +21,10 @@ const CSS = `
 .pbtn:disabled { opacity: .5; cursor: not-allowed; }
 .pbtn--default { color: var(--mj-on-accent); background: var(--mj-accent-deep); }
 .pbtn--default:not(:disabled):hover { background: var(--mj-accent-mid); }
-.pbtn--beaver { color: #05080f; background: #00e701; box-shadow: 0 4px 0 #00a301; }
-.pbtn--beaver:not(:disabled):hover { background: #1fff20; }
-.pbtn--beaver:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 #00a301; }
-.pbtn--beaver:focus-visible { box-shadow: 0 4px 0 #00a301, 0 0 0 2px #557086; }
+.pbtn--stake { color: #05080f; background: #00e701; box-shadow: 0 4px 0 #00a301; }
+.pbtn--stake:not(:disabled):hover { background: #1fff20; }
+.pbtn--stake:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 #00a301; }
+.pbtn--stake:focus-visible { box-shadow: 0 4px 0 #00a301, 0 0 0 2px #557086; }
 
 .sbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px;
   height: 36px; padding: 0 12px; border: 0; border-radius: 4px; font: inherit; font-weight: 600;
@@ -33,32 +33,32 @@ const CSS = `
 .sbtn:disabled { opacity: .5; cursor: not-allowed; }
 .sbtn--default { color: var(--mj-text); background: var(--mj-hover); }
 .sbtn--default:not(:disabled):hover { background: var(--mj-line-2); }
-.sbtn--beaver { color: #ffffff; background: #2f4553; }
-.sbtn--beaver:not(:disabled):hover { background: #3d5564; }
-.sbtn--beaver[aria-pressed="true"], .sbtn--beaver[aria-selected="true"] { background: #557086; }
-.sbtn--beaver:focus-visible { box-shadow: 0 0 0 2px #557086; }
+.sbtn--stake { color: #ffffff; background: #2f4553; }
+.sbtn--stake:not(:disabled):hover { background: #3d5564; }
+.sbtn--stake[aria-pressed="true"], .sbtn--stake[aria-selected="true"] { background: #557086; }
+.sbtn--stake:focus-visible { box-shadow: 0 0 0 2px #557086; }
 
 .pfield { display: grid; gap: 6px; }
 .pfield__label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
 .pfield--default .pfield__label { color: var(--mj-muted); }
-.pfield--beaver .pfield__label { color: #b1bad3; }
+.pfield--stake .pfield__label { color: #b1bad3; }
 .pfield__row { display: flex; align-items: stretch; gap: 6px; }
 .pinput { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border-radius: 4px; font-family: var(--mj-num);
   font-size: 14px; font-variant-numeric: tabular-nums; outline: none; transition: border-color .12s; }
 .pinput--default { color: var(--mj-text); background: var(--mj-panel-2); border: 2px solid var(--mj-line-2); }
 .pinput--default:focus { border-color: var(--mj-accent); }
-.pinput--beaver { color: #ffffff; background: #0f212e; border: 2px solid #2f4553; }
-.pinput--beaver:hover { border-color: #3d5564; }
-.pinput--beaver:focus { border-color: #557086; }
+.pinput--stake { color: #ffffff; background: #0f212e; border: 2px solid #2f4553; }
+.pinput--stake:hover { border-color: #3d5564; }
+.pinput--stake:focus { border-color: #557086; }
 .pinput:disabled { opacity: .6; }
 
 .ptabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 6px; }
 .ptabs--default { background: var(--mj-panel-2); }
-.ptabs--beaver { background: #0f212e; }
+.ptabs--stake { background: #0f212e; }
 .ptabs .sbtn { width: 100%; }
-.ptabs--beaver .sbtn--beaver { background: transparent; }
-.ptabs--beaver .sbtn--beaver:not(:disabled):hover { background: #213743; }
-.ptabs--beaver .sbtn--beaver[aria-selected="true"] { background: #2f4553; }
+.ptabs--stake .sbtn--stake { background: transparent; }
+.ptabs--stake .sbtn--stake:not(:disabled):hover { background: #213743; }
+.ptabs--stake .sbtn--stake[aria-selected="true"] { background: #2f4553; }
 `;
 
 function useControls() {
