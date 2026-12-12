@@ -3985,3 +3985,93 @@ body .cbj-actions button:disabled { opacity: .5; cursor: not-allowed; transform:
 body .mj-bet__quote,
 body .chr__action small,
 body .avia__action-sub { color: var(--stk-ink); opacity: .75; }
+
+/* Chicken Road action buttons (2026-12-12): chunky 3D keys with an icon.
+   Go and Start are the green primary; Cash out is gold and pulses once it
+   unlocks. Flat fills only — depth comes from the lip and the press. */
+body .chr__actions { gap: 10px; }
+body .chr__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: auto;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: 0 6px 0 var(--stk-green-lip), 0 10px 16px rgba(0, 0, 0, .35);
+  transition: background-color .12s, transform .08s, box-shadow .08s;
+}
+body .chr__action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 0 var(--stk-green-lip), 0 12px 20px rgba(0, 0, 0, .4);
+}
+body .chr__action:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--stk-green-lip), 0 2px 4px rgba(0, 0, 0, .3);
+}
+body .chr__action:focus-visible {
+  box-shadow: 0 6px 0 var(--stk-green-lip), 0 0 0 3px #ffffff;
+}
+body .chr__action:disabled {
+  opacity: 1;
+  color: #6f8392;
+  background: var(--stk-control);
+  box-shadow: 0 6px 0 #1f313d;
+}
+body .chr__action-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  text-align: left;
+  min-width: 0;
+}
+body .chr__action--start .chr__action-text { align-items: center; text-align: center; }
+body .chr__action small {
+  margin-top: 2px;
+  font-family: var(--mj-num);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+body .chr__action:disabled small { color: inherit; }
+body .chr__action-icon {
+  flex: 0 0 auto;
+  transition: transform .15s;
+}
+body .chr__action:hover:not(:disabled) .chr__action-icon { transform: translateX(3px); }
+body .chr__action--cash:hover:not(:disabled) .chr__action-icon { transform: rotate(-12deg) scale(1.1); }
+
+body .chr__action--cash {
+  color: #2a1a03;
+  background: #ffc21a;
+  box-shadow: 0 6px 0 #c48a00, 0 10px 16px rgba(0, 0, 0, .35);
+}
+body .chr__action--cash:hover:not(:disabled) {
+  color: #2a1a03;
+  background: #ffd24d;
+  box-shadow: 0 7px 0 #c48a00, 0 12px 20px rgba(0, 0, 0, .4);
+}
+body .chr__action--cash:active:not(:disabled) { box-shadow: 0 1px 0 #c48a00, 0 2px 4px rgba(0, 0, 0, .3); }
+body .chr__action--cash:focus-visible { box-shadow: 0 6px 0 #c48a00, 0 0 0 3px #ffffff; }
+body .chr__action--cash small { color: #2a1a03; }
+body .chr__action--ready { animation: chr-cash-ready 1.4s ease-out infinite; }
+body .chr__action--ready:hover,
+body .chr__action--ready:active { animation: none; }
+@keyframes chr-cash-ready {
+  0%   { box-shadow: 0 6px 0 #c48a00, 0 0 0 0 rgba(255, 194, 26, .55); }
+  70%  { box-shadow: 0 6px 0 #c48a00, 0 0 0 12px rgba(255, 194, 26, 0); }
+  100% { box-shadow: 0 6px 0 #c48a00, 0 0 0 0 rgba(255, 194, 26, 0); }
+}
+body .chr__action--start { font-size: 19px; }
+@media (max-width: 1023px) {
+  body .chr__actions { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .chr__action--ready { animation: none; }
+  body .chr__action-icon { transition: none; }
+}

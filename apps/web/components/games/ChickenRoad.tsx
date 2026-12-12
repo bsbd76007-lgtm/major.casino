@@ -14,6 +14,7 @@ import {
   useRoundSession,
 } from '@/components/games/RoundSession';
 import { SoundToggle } from '@/components/games/SoundToggle';
+import { ChevronRightIcon, CoinsIcon } from '@/components/icons/ui';
 import { StageFxLayer, type Play } from '@/components/games/StageFx';
 import { sfx } from '@/lib/sound';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
@@ -902,36 +903,45 @@ function ChickenRoadGame() {
               onClick={advance}
               disabled={!canStep}
             >
-              {t('gameUi.chickenGo')}
-              <small>
-                {nextLane > 0 ? `×${formatMultiplier(multiplierAt(nextLane, mode))}` : ''}
-              </small>
+              <ChevronRightIcon className="chr__action-icon" size={22} aria-hidden="true" />
+              <span className="chr__action-text">
+                {t('gameUi.chickenGo')}
+                <small>
+                  {nextLane > 0 ? `×${formatMultiplier(multiplierAt(nextLane, mode))}` : ''}
+                </small>
+              </span>
             </button>
             <button
               type="button"
-              className="chr__action chr__action--cash"
+              className={`chr__action chr__action--cash${canCash ? ' chr__action--ready' : ''}`}
               onClick={cashOut}
               disabled={!canCash}
             >
-              {cashLocked ? t('gameUi.chickenCashOutShort') : money(payout)}
-              <small>
-                {cashLocked
-                  ? t('gameUi.chickenCashLocked', {
-                      multiplier: `${formatMultiplier(multiplierAt(unlockAt, mode))}x`,
-                    })
-                  : t('gameUi.chickenCashOutShort')}
-              </small>
+              <CoinsIcon className="chr__action-icon" size={20} aria-hidden="true" />
+              <span className="chr__action-text">
+                {cashLocked ? t('gameUi.chickenCashOutShort') : money(payout)}
+                <small>
+                  {cashLocked
+                    ? t('gameUi.chickenCashLocked', {
+                        multiplier: `${formatMultiplier(multiplierAt(unlockAt, mode))}x`,
+                      })
+                    : t('gameUi.chickenCashOutShort')}
+                </small>
+              </span>
             </button>
           </div>
         ) : (
           <div className="chr__actions">
             <button
               type="button"
-              className="chr__action"
+              className="chr__action chr__action--start"
               onClick={startRound}
               disabled={betError !== null || busy}
             >
-              {isOver ? t('gameUi.chickenPlayAgain') : t('gameUi.chickenStartRound')}
+              <span className="chr__action-text">
+                {isOver ? t('gameUi.chickenPlayAgain') : t('gameUi.chickenStartRound')}
+              </span>
+              <ChevronRightIcon className="chr__action-icon chr__action-icon--end" size={22} aria-hidden="true" />
             </button>
           </div>
         )}
