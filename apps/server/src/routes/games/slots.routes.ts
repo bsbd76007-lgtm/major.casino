@@ -55,9 +55,6 @@ function parseStake(raw: unknown): { amount: string } | { error: string } {
   if (amount.lessThan(new D(BET_LIMITS.min))) {
     return { error: `betAmount is below the minimum of ${BET_LIMITS.min}` };
   }
-  if (amount.greaterThan(new D(BET_LIMITS.max))) {
-    return { error: `betAmount is above the maximum of ${BET_LIMITS.max}` };
-  }
 
   return { amount: amount.toDecimalPlaces(8, Prisma.Decimal.ROUND_DOWN).toString() };
 }

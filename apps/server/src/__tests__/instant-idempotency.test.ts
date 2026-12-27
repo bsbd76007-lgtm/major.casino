@@ -119,15 +119,18 @@ describe('instant bets with an idempotency key', () => {
     limbo.ws.close();
   });
 
-  it('holds the min and max bet on the server', async () => {
+  it('holds the min bet on the server and has no max bet', async () => {
     const userId = await seedPlayer('50000');
     const p = await connect(port, userId, 'DICE');
     p.send('BET', { amount: '0.01', currency: 'USD', idempotencyKey: randomUUID(), params });
     expect((await p.next(isError)).data.code).toBe('BET_LIMIT');
-    p.send('BET', { amount: '20000.00', currency: 'USD', idempotencyKey: randomUUID(), params });
-    expect((await p.next(isError)).data.code).toBe('BET_LIMIT');
     expect(await getBalance(userId)).toBe('50000');
     expect(await prisma.gameSession.count({ where: { userId } })).toBe(0);
+    // Above the old $10,000 cap: accepted and settled.
+    p.send('BET', { amount: '20000.00', currency: 'USD', idempotencyKey: randomUUID(), params });
+    const result = await p.next((f) => f.type === 'GAME_RESULT');
+    expect(result.data.betAmount).toBe('20000.00');
+    expect(await prisma.gameSession.count({ where: { userId } })).toBe(1);
     p.ws.close();
   });
 

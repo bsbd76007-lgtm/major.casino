@@ -27,7 +27,6 @@ import { openPanel } from '@/lib/appPanels';
 import { ApiError, apiJson } from '@/lib/api';
 import { consumedAsSessionExpiry } from '@/lib/sessionExpiry';
 import {
-  clampDecimal,
   compareDecimal,
   divideDecimal,
   formatDecimalString,
@@ -156,9 +155,6 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
     if (compareDecimal(safeBet, BET_LIMITS.min) < 0) {
       return `Minimum bet is ${formatDecimalString(BET_LIMITS.min, 2)}`;
     }
-    if (compareDecimal(safeBet, BET_LIMITS.max) > 0) {
-      return `Maximum bet is ${formatDecimalString(BET_LIMITS.max, 2)}`;
-    }
     if (balance !== null && compareDecimal(safeBet, balance) > 0) {
       return INSUFFICIENT;
     }
@@ -170,14 +166,12 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
     [bet, betError]
   );
 
-  const maxBet = useMemo(() => {
-    if (balance === null) return BET_LIMITS.max;
-    return compareDecimal(balance, BET_LIMITS.max) < 0 ? balance : BET_LIMITS.max;
-  }, [balance]);
+  // No maximum bet: "Max" stakes the whole balance.
+  const maxBet = balance ?? safeBet;
 
   const adjust = useCallback((next: string) => {
-    const clamped = clampDecimal(next, BET_LIMITS.min, BET_LIMITS.max);
-    setBet(toFixedDecimal(clamped, 2));
+    const floored = compareDecimal(next, BET_LIMITS.min) < 0 ? BET_LIMITS.min : next;
+    setBet(toFixedDecimal(floored, 2));
   }, []);
 
   const spin = useCallback(async () => {

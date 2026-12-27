@@ -169,14 +169,11 @@ function ChickenRoadGame() {
     if (!Number.isFinite(bet) || bet < GAME_CONFIG.minBet) {
       return `Minimum bet is ${money(GAME_CONFIG.minBet)}`;
     }
-    if (bet > GAME_CONFIG.maxBet) return `Maximum bet is ${money(GAME_CONFIG.maxBet)}`;
     if (balance.balance !== null && compareDecimal(stake, balance.balance) > 0) {
       return t('gameUi.chickenInsufficient');
     }
     return null;
   }, [bet, stake, balance.balance, t]);
-
-  const maxBet = GAME_CONFIG.maxBet;
 
   const setPhaseBoth = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -827,7 +824,7 @@ function ChickenRoadGame() {
               aria-label={t('gameUi.doubleBet')}
               onClick={() =>
                 setBet(
-                  Math.min(maxBet, Math.max(GAME_CONFIG.minBet, Number(((Number.isFinite(bet) ? bet : 0) * 2).toFixed(2))))
+                  Math.max(GAME_CONFIG.minBet, Number(((Number.isFinite(bet) ? bet : 0) * 2).toFixed(2)))
                 )
               }
             >

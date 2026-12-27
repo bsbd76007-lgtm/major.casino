@@ -20,14 +20,12 @@ import { sfx } from '@/lib/sound';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 export const DEFAULT_MIN_BET = '0.10';
-export const DEFAULT_MAX_BET = '10000.00';
 
 export interface BetControlsProps {
   amount: string;
   onAmountChange: (next: string) => void;
   balance?: string | null;
   minBet?: string;
-  maxBet?: string;
   currency?: string;
   onBet: () => void;
   onCashout?: () => void;
@@ -110,7 +108,6 @@ export function BetControls({
   onAmountChange,
   balance = null,
   minBet = DEFAULT_MIN_BET,
-  maxBet = DEFAULT_MAX_BET,
   currency = 'USD',
   onBet,
   onCashout,
@@ -130,12 +127,11 @@ export function BetControls({
   const inputId = useId();
   const errorId = `${inputId}-error`;
 
-  const ceiling = useMemo(() => {
-    if (balance && isDecimalString(balance) && compareDecimal(balance, maxBet) < 0) {
-      return normalizeDecimal(balance)!;
-    }
-    return normalizeDecimal(maxBet)!;
-  }, [balance, maxBet]);
+  // There is no maximum bet; "Max" stakes the whole balance once it is known.
+  const ceiling = useMemo(
+    () => (balance && isDecimalString(balance) ? normalizeDecimal(balance)! : null),
+    [balance]
+  );
 
   const validation = useMemo<Validation>(() => {
     if (amount.trim() === '') return { valid: false, message: null };
@@ -150,25 +146,24 @@ export function BetControls({
         }),
       };
     }
-    if (compareDecimal(amount, maxBet) > 0) {
-      return {
-        valid: false,
-        message: t('bet.maxBet', {
-          amount: formatDecimalString(maxBet, 2, locale),
-        }),
-      };
-    }
     if (balance && isDecimalString(balance) && compareDecimal(amount, balance) > 0) {
       return { valid: false, message: t('bet.insufficient'), needsFunds: true };
     }
     return { valid: true, message: null };
-  }, [amount, minBet, maxBet, balance, locale, t]);
+  }, [amount, minBet, balance, locale, t]);
 
   const applyModifier = useCallback(
     (transform: (current: string) => string) => {
       const base = isDecimalString(amount) ? amount : minBet;
       sfx('click');
-      onAmountChange(clampDecimal(transform(base), minBet, ceiling));
+      const next = transform(base);
+      onAmountChange(
+        ceiling
+          ? clampDecimal(next, minBet, ceiling)
+          : compareDecimal(next, minBet) < 0
+            ? normalizeDecimal(minBet)!
+            : normalizeDecimal(next)!
+      );
     },
     [amount, minBet, ceiling, onAmountChange]
   );
@@ -278,7 +273,7 @@ export function BetControls({
           <button
             type="button"
             className="mj-bet__mod"
-            onClick={() => applyModifier(() => ceiling)}
+            onClick={() => applyModifier((v) => ceiling ?? v)}
             disabled={modifiersDisabled}
             aria-label={t('bet.max')}
           >
@@ -289,8 +284,7 @@ export function BetControls({
 
       <div className="mj-bet__meta">
         <span>
-          {t('bet.min')} {formatDecimalString(minBet, 2, locale)} ·{' '}
-          {t('bet.maxShort')} {formatDecimalString(maxBet, 2, locale)}
+          {t('bet.min')} {formatDecimalString(minBet, 2, locale)}
         </span>
         {balance !== null && isDecimalString(balance) && (
           <span>

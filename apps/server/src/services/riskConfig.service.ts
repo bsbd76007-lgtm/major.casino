@@ -8,7 +8,6 @@ const CACHE_TTL_MS = 3000;
 export interface GameLimitView {
   gameType: GameType;
   minBet: string;
-  maxBet: string;
   maxWin: string;
 }
 
@@ -18,13 +17,13 @@ export interface RiskConfigView {
   updatedAt: string | null;
   updatedBy: string | null;
   limits: GameLimitView[];
-  defaults: { minBet: string; maxBet: string };
+  defaults: { minBet: string };
 }
 
 interface CacheEntry {
   maintenanceMode: boolean;
   maintenanceMessage: string | null;
-  limits: Map<GameType, { minBet: Prisma.Decimal; maxBet: Prisma.Decimal; maxWin: Prisma.Decimal }>;
+  limits: Map<GameType, { minBet: Prisma.Decimal; maxWin: Prisma.Decimal }>;
   loadedAt: number;
 }
 
@@ -48,7 +47,7 @@ async function load(): Promise<CacheEntry> {
     limits: new Map(
       limits.map((l) => [
         l.gameType,
-        { minBet: l.minBet, maxBet: l.maxBet, maxWin: l.maxWin },
+        { minBet: l.minBet, maxWin: l.maxWin },
       ])
     ),
     loadedAt: Date.now(),
@@ -84,12 +83,10 @@ export async function assertWagerAllowed(
 
   const limit = state.limits.get(gameType as GameType);
   const min = limit ? limit.minBet : new D(BET_LIMITS.min);
-  const max = limit ? limit.maxBet : new D(BET_LIMITS.max);
 
-  if (amount.lessThan(min) || amount.greaterThan(max)) {
-    throw new BetLimitError(
-      `bet amount out of range for ${gameType} [${min.toString()}, ${max.toString()}]`
-    );
+  // There is no maximum bet; GameLimit.maxBet is kept in the schema but ignored.
+  if (amount.lessThan(min)) {
+    throw new BetLimitError(`bet amount below the minimum of ${min.toString()} for ${gameType}`);
   }
 }
 
@@ -122,17 +119,15 @@ export async function readRiskConfig(): Promise<RiskConfigView> {
     limits: limits.map((l) => ({
       gameType: l.gameType,
       minBet: l.minBet.toFixed(8),
-      maxBet: l.maxBet.toFixed(8),
       maxWin: l.maxWin.toFixed(8),
     })),
-    defaults: { minBet: BET_LIMITS.min, maxBet: BET_LIMITS.max },
+    defaults: { minBet: BET_LIMITS.min },
   };
 }
 
 export interface LimitUpdate {
   gameType: GameType;
   minBet: string;
-  maxBet: string;
   maxWin: string;
 }
 
@@ -164,14 +159,14 @@ export async function writeRiskConfig(params: {
         where: { gameType: limit.gameType },
         update: {
           minBet: new D(limit.minBet),
-          maxBet: new D(limit.maxBet),
+          maxBet: new D(0),
           maxWin: new D(limit.maxWin),
           updatedBy: params.adminId,
         },
         create: {
           gameType: limit.gameType,
           minBet: new D(limit.minBet),
-          maxBet: new D(limit.maxBet),
+          maxBet: new D(0),
           maxWin: new D(limit.maxWin),
           updatedBy: params.adminId,
         },

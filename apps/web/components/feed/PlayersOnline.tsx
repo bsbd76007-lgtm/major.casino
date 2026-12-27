@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 const POLL_MS = 30_000;
-/** Below this many live players the counter is hidden rather than shown small. */
+
 const MIN_VISIBLE_ONLINE = 50;
 
 export function PlayersOnline() {

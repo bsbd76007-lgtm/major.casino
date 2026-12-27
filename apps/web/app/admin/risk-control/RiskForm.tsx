@@ -11,7 +11,6 @@ const DECIMAL = /^\d+(\.\d{1,8})?$/;
 export interface GameLimit {
   gameType: string;
   minBet: string;
-  maxBet: string;
   maxWin: string;
 }
 
@@ -20,7 +19,7 @@ export interface RiskConfig {
   maintenanceMessage: string | null;
   updatedAt: string | null;
   limits: GameLimit[];
-  defaults: { minBet: string; maxBet: string };
+  defaults: { minBet: string };
 }
 
 function tidy(value: string) {
@@ -40,10 +39,9 @@ export function RiskForm({ config }: { config: RiskConfig }) {
         ? {
             gameType: game,
             minBet: tidy(existing.minBet),
-            maxBet: tidy(existing.maxBet),
             maxWin: tidy(existing.maxWin),
           }
-        : { gameType: game, minBet: config.defaults.minBet, maxBet: config.defaults.maxBet, maxWin: '0' };
+        : { gameType: game, minBet: config.defaults.minBet, maxWin: '0' };
     }
     return byGame;
   });
@@ -56,11 +54,8 @@ export function RiskForm({ config }: { config: RiskConfig }) {
   const invalid = GAMES.flatMap((game) => {
     const l = limits[game];
     const errors: string[] = [];
-    for (const field of ['minBet', 'maxBet', 'maxWin'] as const) {
+    for (const field of ['minBet', 'maxWin'] as const) {
       if (!DECIMAL.test(l[field])) errors.push(`${game} ${field}`);
-    }
-    if (DECIMAL.test(l.minBet) && DECIMAL.test(l.maxBet) && Number(l.minBet) > Number(l.maxBet)) {
-      errors.push(`${game} min > max`);
     }
     return errors;
   });
@@ -125,7 +120,6 @@ export function RiskForm({ config }: { config: RiskConfig }) {
             <tr>
               <th>Game</th>
               <th className="tbl__num">Min bet</th>
-              <th className="tbl__num">Max bet</th>
               <th className="tbl__num">Max win (0 = uncapped)</th>
             </tr>
           </thead>
@@ -133,7 +127,7 @@ export function RiskForm({ config }: { config: RiskConfig }) {
             {GAMES.map((game) => (
               <tr key={game}>
                 <td><strong>{game}</strong></td>
-                {(['minBet', 'maxBet', 'maxWin'] as const).map((field) => (
+                {(['minBet', 'maxWin'] as const).map((field) => (
                   <td key={field} className="tbl__num">
                     <input
                       className="ainput"

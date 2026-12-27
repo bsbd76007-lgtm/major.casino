@@ -187,9 +187,6 @@ function AviaMastersGame() {
     if (compareDecimal(safeBet, minBet) < 0) {
       return t('gameUi.aviaMinBet', { amount: `$${formatDecimalString(minBet, 2)}` });
     }
-    if (compareDecimal(safeBet, GAME_CONFIG.maxBet) > 0) {
-      return t('gameUi.aviaMaxBet', { amount: `$${formatDecimalString(GAME_CONFIG.maxBet, 2)}` });
-    }
     if (safe && compareDecimal(safeBet, safeCap) > 0) {
       return t('gameUi.aviaSafeCap', { amount: `$${safeCap}` });
     }
@@ -652,11 +649,9 @@ function AviaMastersGame() {
   };
 
   const maxStake = () => {
-    const ceiling =
-      balance.hasSynced && balance.balance && compareDecimal(balance.balance, GAME_CONFIG.maxBet) < 0
-        ? balance.balance
-        : GAME_CONFIG.maxBet;
-    setBet(toFixedDecimal(ceiling, 2));
+    // No maximum bet: stake the whole balance once it is known.
+    if (!balance.hasSynced || !balance.balance) return;
+    setBet(toFixedDecimal(balance.balance, 2));
   };
 
   const shownBalance = isAirborne && launchBalance !== null ? launchBalance : balance.balance;

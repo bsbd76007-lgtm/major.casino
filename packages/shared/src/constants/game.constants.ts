@@ -1,6 +1,6 @@
+/** There is no maximum bet: only a minimum is enforced. */
 export const BET_LIMITS = {
   min: '0.10',
-  max: '10000.00',
 } as const;
 
 export const MINES = {

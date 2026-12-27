@@ -4,7 +4,6 @@ import { chickenMaxLanes, chickenMinCashoutLane, chickenMultiplierAt } from '@/l
 
 export const GAME_CONFIG = {
   minBet: 1,
-  maxBet: 1000,
   currency: '$',
   visibleLanes: 5,
   lookahead: 8,

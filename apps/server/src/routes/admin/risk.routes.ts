@@ -260,7 +260,7 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
     Body: {
       maintenanceMode?: boolean;
       maintenanceMessage?: string | null;
-      limits?: Array<{ gameType?: string; minBet?: string; maxBet?: string; maxWin?: string }>;
+      limits?: Array<{ gameType?: string; minBet?: string; maxWin?: string }>;
     };
   }>('/api/admin/risk', { preHandler: requireFreshAdmin }, async (req, reply) => {
     const { maintenanceMode, maintenanceMessage, limits } = req.body ?? {};
@@ -278,22 +278,16 @@ export function registerAdminRiskRoutes(app: FastifyInstance) {
       if (!limit?.gameType || !GAME_TYPES.includes(limit.gameType as GameType)) {
         return reply.code(400).send({ error: `unknown gameType: ${limit?.gameType}` });
       }
-      for (const field of ['minBet', 'maxBet', 'maxWin'] as const) {
+      for (const field of ['minBet', 'maxWin'] as const) {
         if (typeof limit[field] !== 'string' || !DECIMAL.test(limit[field]!)) {
           return reply
             .code(400)
             .send({ error: `${limit.gameType}.${field} must be a decimal string` });
         }
       }
-      if (new Prisma.Decimal(limit.minBet!).greaterThan(new Prisma.Decimal(limit.maxBet!))) {
-        return reply
-          .code(400)
-          .send({ error: `${limit.gameType}: minBet cannot exceed maxBet` });
-      }
       parsed.push({
         gameType: limit.gameType as GameType,
         minBet: limit.minBet!,
-        maxBet: limit.maxBet!,
         maxWin: limit.maxWin!,
       });
     }

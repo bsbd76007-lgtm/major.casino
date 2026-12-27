@@ -10,7 +10,6 @@ import { divideDecimal, multiplyDecimal } from '@/lib/decimal';
 export const GAME_CONFIG = {
   currency: 'USD',
   minBet: '1.00',
-  maxBet: '1000.00',
   maxAltitude: 1000,
   deckAltitude: 120,
   carrierLength: 300,
