@@ -4,11 +4,11 @@ export const alt = 'Major Casino | provably fair casino games';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const BG = '#0a0a0c';
+const BG = '#150e1d';
 const EDGE = '#1e1e23';
-const TEXT = '#f2f2f5';
-const MUTED = '#9b9ba6';
-const ACCENT = '#3b7cff';
+const TEXT = '#f6f0f8';
+const MUTED = '#b9a9c9';
+const ACCENT = '#ff7a59';
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -35,7 +35,7 @@ export default function OpengraphImage() {
               justifyContent: 'center',
               background: ACCENT,
               borderRadius: 6,
-              color: '#ffffff',
+              color: '#220a03',
               fontSize: 26,
               fontWeight: 700,
             }}

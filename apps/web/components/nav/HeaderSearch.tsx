@@ -31,7 +31,7 @@ const CSS = `
   transition: color var(--mj-t), background var(--mj-t); }
 .hsearch__clear:hover { color: var(--mj-text); background: var(--mj-hover-2); }
 .hsearch__clear:focus-visible { outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 124, 255, .35); }
+  box-shadow: 0 0 0 3px rgba(255, 122, 89, .35); }
 
 .hsearch__menu { position: absolute; top: calc(100% + 8px); left: 0; right: 0;
   z-index: 60; max-height: 340px; overflow-y: auto; padding: 6px;

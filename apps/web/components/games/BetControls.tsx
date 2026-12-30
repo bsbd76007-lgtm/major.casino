@@ -62,7 +62,7 @@ const CSS = `
   transition: border-color var(--mj-t), box-shadow var(--mj-t); }
 .mj-bet__input::placeholder { color: var(--mj-placeholder); }
 .mj-bet__input:focus-visible { border-color: transparent;
-  box-shadow: var(--mj-input-inset), 0 0 0 2px rgba(59, 124, 255,.5); }
+  box-shadow: var(--mj-input-inset), 0 0 0 2px rgba(255, 122, 89,.5); }
 .mj-bet__input[aria-invalid="true"] { border-color: var(--mj-red); }
 .mj-bet__input:disabled { opacity: .55; cursor: not-allowed; }
 .mj-bet__currency { position: absolute; top: 50%; right: 12px; transform: translateY(-50%);

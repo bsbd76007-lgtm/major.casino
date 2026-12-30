@@ -51,10 +51,10 @@ const CSS = `
 .mj-hist__badge--button { cursor: pointer; transition: transform var(--mj-t), filter var(--mj-t); }
 .mj-hist__badge--button:hover { filter: brightness(1.15); }
 .mj-hist__badge--button:focus-visible { outline: none; box-shadow: var(--mj-ring); }
-.mj-hist__badge--bust { background: rgba(240,97,109,.14); border-color: rgba(240,97,109,.32); color: var(--mj-red); }
+.mj-hist__badge--bust { background: rgba(255, 93, 126,.14); border-color: rgba(255, 93, 126,.32); color: var(--mj-red); }
 .mj-hist__badge--partial { background: rgba(240,146,97,.13); border-color: rgba(240,146,97,.3); color: #f09261; }
 .mj-hist__badge--low { background: rgba(139,151,166,.14); border-color: rgba(139,151,166,.3); color: var(--mj-text); }
-.mj-hist__badge--mid { background: rgba(59, 124, 255,.14); border-color: rgba(59, 124, 255,.32); color: var(--mj-accent); }
+.mj-hist__badge--mid { background: rgba(255, 122, 89,.14); border-color: rgba(255, 122, 89,.32); color: var(--mj-accent); }
 .mj-hist__badge--high { background: rgba(217, 164, 65,.16); border-color: rgba(217, 164, 65,.36); color: #d9a441; }
 .mj-hist__empty { font-size: 12.5px; color: var(--mj-dim); }
 @keyframes mj-hist-in { from { opacity: 0; transform: translateX(-6px) } to { opacity: 1; transform: none } }

@@ -48,14 +48,14 @@ const STYLE_ID = 'mj-win-panel';
 const CSS = `
 .wpanel { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; }
 .wpanel__card { display: grid; justify-items: center; gap: 8px; min-width: 148px; padding: 16px 24px;
-  border-radius: 8px; background: #1a2c38; border: 3px solid #00e701;
-  box-shadow: 0 8px 24px rgba(5, 8, 15, .55); animation: wpanel-in .22s cubic-bezier(.2, 1.4, .4, 1) both; }
+  border-radius: 8px; background: #20172d; border: 3px solid #ffc94d;
+  box-shadow: 0 8px 24px rgba(14, 9, 21, .55); animation: wpanel-in .22s cubic-bezier(.2, 1.4, .4, 1) both; }
 .wpanel__mult { font-family: var(--mj-num); font-size: 28px; font-weight: 800; line-height: 1;
-  color: #00e701; font-variant-numeric: tabular-nums; }
-.wpanel__rule { width: 48px; height: 2px; border-radius: 1px; background: #2f4553; }
+  color: #ffc94d; font-variant-numeric: tabular-nums; }
+.wpanel__rule { width: 48px; height: 2px; border-radius: 1px; background: #342648; }
 .wpanel__amount { font-family: var(--mj-num); font-size: 15px; font-weight: 700; color: #ffffff;
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wpanel__amount small { margin-left: 4px; font-size: 12px; font-weight: 700; color: #b1bad3; }
+.wpanel__amount small { margin-left: 4px; font-size: 12px; font-weight: 700; color: #b9a9c9; }
 .wpanel--out .wpanel__card { animation: wpanel-out .2s ease-in both; }
 @keyframes wpanel-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes wpanel-out { from { opacity: 1; } to { opacity: 0; transform: scale(.94); } }

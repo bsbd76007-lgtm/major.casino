@@ -69,10 +69,10 @@ const CSS = `
 .authm__link:hover { text-decoration: underline; }
 .authm__msg { margin: 0 0 12px; padding: 10px 8px; font-size: 12.5px;
   font-weight: 600; border-radius: var(--mj-r-lg); }
-.authm__msg--err { color: #d69199; background: rgba(240, 97, 109, .12);
-  border: 1px solid rgba(240, 97, 109, .35); }
-.authm__msg--ok { color: var(--mj-pos-soft); background: rgba(59, 124, 255, .1);
-  border: 1px solid rgba(59, 124, 255, .3); }
+.authm__msg--err { color: #d69199; background: rgba(255, 93, 126, .12);
+  border: 1px solid rgba(255, 93, 126, .35); }
+.authm__msg--ok { color: var(--mj-pos-soft); background: rgba(255, 122, 89, .1);
+  border: 1px solid rgba(255, 122, 89, .3); }
 `;
 
 export interface AuthModalProps {

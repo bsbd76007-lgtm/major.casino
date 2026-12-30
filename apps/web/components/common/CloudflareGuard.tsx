@@ -26,7 +26,7 @@ const CSS = `
   font-family: var(--mj-font, ui-sans-serif, system-ui, sans-serif); }
 
 .sec__brand { font-size: 24px; font-weight: 900; letter-spacing: .18em;
-  color: var(--mj-accent, #3b7cff); }
+  color: var(--mj-accent, #ff7a59); }
 .sec__title { margin: 14px 0 6px; font-size: 17px; font-weight: 700; }
 .sec__sub { margin: 0; font-size: 13px; line-height: 1.6;
   color: var(--mj-muted, var(--mj-muted)); }
