@@ -160,17 +160,20 @@ describe('tournament admin', () => {
     }
   });
 
-  it('reschedules the Mega draw without touching its name', async () => {
+  it('reschedules the Mega draw and changes its photo without touching its name', async () => {
     const { headers } = await adminHeaders();
     const original = await prisma.tournament.findUniqueOrThrow({ where: { id: 'mega' } });
     const move = (startsAt: Date, endsAt: Date) =>
       app.inject({
         method: 'PATCH', url: '/api/admin/tournaments/mega', headers,
-        payload: { startsAt, endsAt, active: true, nameEn: 'Other' },
+        payload: { startsAt, endsAt, active: true, nameEn: 'Other', image: jpeg.toString('base64') },
       });
     try {
       const past = await move(new Date('2022-01-01T00:00:00Z'), new Date('2022-02-01T00:00:00Z'));
       expect(past.json()).toMatchObject({ endsAt: '2022-02-01T00:00:00.000Z', name: { en: 'Mega draw' } });
+      const { draws } = (await app.inject({ url: '/api/tournaments' })).json();
+      const { image } = draws.find((d: { id: string }) => d.id === 'mega');
+      expect((await app.inject({ url: image })).rawPayload.equals(jpeg)).toBe(true);
       expect(await megaDrawOpen()).toBe(false);
       await move(new Date(Date.now() - 1000), new Date(Date.now() + 60_000));
       expect(await megaDrawOpen()).toBe(true);

@@ -33,7 +33,7 @@ async function preparePicture(file: File): Promise<string> {
 }
 
 // Adds a tournament, or edits the one passed in. The Urus and Mega draws have
-// fixed rules, so only their dates and visibility can change.
+// fixed rules, so only their dates, picture and visibility can change.
 export function TournamentForm({ tournament }: { tournament?: AdminTournament }) {
   const router = useRouter();
   const isDraw = tournament?.kind === 'draw';
@@ -136,12 +136,10 @@ export function TournamentForm({ tournament }: { tournament?: AdminTournament })
           <p style={{ margin: 0 }}>Only bets placed between these dates count, so moving the start can change standings or tickets.</p>
         </>
       )}
-      {!isDraw && (
-        <label style={LABEL}>
-          Picture{tournament ? ' (leave empty to keep the current one)' : ''}
-          <input ref={fileRef} className="dash__input" type="file" accept="image/*" />
-        </label>
-      )}
+      <label style={LABEL}>
+        Picture{tournament ? ' (leave empty to keep the current one)' : ''}
+        <input ref={fileRef} className="dash__input" type="file" accept="image/*" />
+      </label>
       <label>
         <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} /> Show on the site
       </label>

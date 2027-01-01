@@ -125,8 +125,8 @@ export function registerAdminTournamentRoutes(app: FastifyInstance) {
       if (!before) return reply.code(404).send({ error: 'not_found', detail: 'That tournament no longer exists.' });
       try {
         const body = req.body ?? {};
-        // The built-in draws have their own rules and copy; only their schedule is editable.
-        const data = before.kind === 'draw' ? { ...fixedDates(body), active: active(body) } : leaderboard(body);
+        // The built-in draws have their own rules and copy; only their schedule and picture are editable.
+        const data = before.kind === 'draw' ? { ...fixedDates(body), active: active(body), ...image(body) } : leaderboard(body);
         const row = await prisma.$transaction(async (tx) => {
           const updated = await tx.tournament.update({ where: { id }, data, select: TOURNAMENT_FIELDS });
           await auditWithin(tx, {

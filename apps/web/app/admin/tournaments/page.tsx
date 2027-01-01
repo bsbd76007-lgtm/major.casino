@@ -52,7 +52,7 @@ export default async function TournamentsPage() {
             {entry.period ? `, repeats every ${entry.period}` : ''} · {entry.prize.en}
           </p>
           <details>
-            <summary>{entry.kind === 'draw' ? 'Change dates' : 'Edit'}</summary>
+            <summary>{entry.kind === 'draw' ? 'Change dates or photo' : 'Edit'}</summary>
             <TournamentForm tournament={entry} />
           </details>
         </section>

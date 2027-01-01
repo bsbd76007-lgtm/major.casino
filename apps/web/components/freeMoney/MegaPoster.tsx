@@ -6,10 +6,11 @@ import { MEGA_DRAW } from '@major/shared/constants';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useTournaments } from '@/hooks/useTournaments';
+import { API_URL } from '@/lib/token';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
-// The poster photo. Until the file exists the frame is a flat card showing the
-// prize, never a drawing.
+// Used until a photo is uploaded in the admin panel. With neither, the frame is
+// a flat card showing the prize, never a drawing.
 const PHOTO = '/promo/mega-draw.jpg';
 
 const STYLE_ID = 'mj-mega-poster-styles';
@@ -54,17 +55,20 @@ export interface MegaTickets {
 export function MegaPoster({ full = false, mine }: { full?: boolean; mine?: MegaTickets | null }) {
   useInjectedStyles(STYLE_ID, CSS);
   const { t, locale } = useLanguage();
-  const [hasPhoto, setHasPhoto] = useState(true);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const photoRef = useRef<HTMLImageElement>(null);
   const list = useTournaments();
   const draw = list?.draws.find((entry) => entry.id === 'mega');
   const drawAt = draw?.endsAt ? Date.parse(draw.endsAt) : null;
   const ended = drawAt !== null && Date.now() >= drawAt;
 
-  // A server-rendered image can fail before React attaches onError.
+  const photo = draw?.image ? `${API_URL}${draw.image}` : PHOTO;
+
+  // The server-rendered default can fail before React attaches onError. Mount
+  // only: an uploaded photo arrives later, and would look failed until it loads.
   useEffect(() => {
     const img = photoRef.current;
-    if (img?.complete && img.naturalWidth === 0) setHasPhoto(false);
+    if (img?.complete && img.naturalWidth === 0) setFailedSrc(PHOTO);
   }, []);
 
   // Switched off in the admin panel, or over.
@@ -109,8 +113,8 @@ export function MegaPoster({ full = false, mine }: { full?: boolean; mine?: Mega
         )}
       </div>
       <div className="mega__media">
-        {hasPhoto ? (
-          <img ref={photoRef} src={PHOTO} alt="" onError={() => setHasPhoto(false)} />
+        {failedSrc !== photo ? (
+          <img key={photo} ref={photoRef} src={photo} alt="" onError={() => setFailedSrc(photo)} />
         ) : (
           <span className="mega__sum" aria-hidden="true">
             $500K

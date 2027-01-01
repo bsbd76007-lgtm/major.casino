@@ -50,6 +50,7 @@ const CSS = `
 .fm__stripe { position: absolute; top: 0; right: 0; bottom: 0; width: calc(58% + 16px);
   background: var(--mj-accent); clip-path: polygon(96px 0, 112px 0, 16px 100%, 0 100%); }
 .fm__photo { object-fit: cover; object-position: 60% 70%; }
+.fm__photo--upload { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fm__badge { position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; font-size: 11px;
   font-weight: 800;color: var(--mj-bg);
   background: var(--mj-gold); border-radius: var(--mj-r-pill); }
@@ -214,14 +215,22 @@ export default function FreeMoneyPage() {
       <section className="fm__hero">
         <div className="fm__stripe" aria-hidden="true" />
         <div className="fm__media">
-          <Image
-            className="fm__photo"
-            src="/promo/urus.png"
-            alt={t('freeMoney.photoAlt')}
-            fill
-            priority
-            sizes="(max-width: 860px) 100vw, 640px"
-          />
+          {urus?.image ? (
+            <img
+              className="fm__photo fm__photo--upload"
+              src={`${API_URL}${urus.image}`}
+              alt="Lamborghini Urus"
+            />
+          ) : (
+            <Image
+              className="fm__photo"
+              src="/promo/urus.png"
+              alt={t('freeMoney.photoAlt')}
+              fill
+              priority
+              sizes="(max-width: 860px) 100vw, 640px"
+            />
+          )}
           <span className="fm__badge">{t('freeMoney.prizeTitle')}</span>
         </div>
 
