@@ -12,6 +12,7 @@ const NAV = [
   { href: '/promotions', label: 'Promotions' },
   { href: '/partner-program', label: 'Partner program' },
   { href: '/rules', label: 'Rules' },
+  { href: '/responsible-gaming', label: 'Responsible gaming' },
   { href: '/terms', label: 'Terms' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/refunds', label: 'Refunds' },

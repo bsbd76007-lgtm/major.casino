@@ -1,22 +1,24 @@
 import { Prisma, TransactionType } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
+import type { BonusView } from './bonusPage.service';
 
 const D = Prisma.Decimal;
 
-export const DEPOSIT_BONUSES = [
-  { deposit: 1, rate: 1.5 },
-  { deposit: 2, rate: 0.05 },
-  { deposit: 3, rate: 0.03 },
-] as const;
-
-export const BONUS_CAP = '100';
 export const BONUS_WAGER_MULTIPLIER = 20;
 
-export function bonusFor(priorDeposits: number, amount: Prisma.Decimal): Prisma.Decimal | null {
-  const step = DEPOSIT_BONUSES.find((b) => b.deposit === priorDeposits + 1);
-  if (!step) return null;
-  const bonus = Prisma.Decimal.min(amount.mul(step.rate), new D(BONUS_CAP)).toDecimalPlaces(
+/** What the next deposit earns, from the bonuses an admin has switched on. */
+export async function bonusFor(
+  db: Pick<Prisma.TransactionClient, 'bonus'>,
+  priorDeposits: number,
+  amount: Prisma.Decimal
+): Promise<Prisma.Decimal | null> {
+  const step = await db.bonus.findUnique({
+    where: { deposit: priorDeposits + 1 },
+    select: { rate: true, cap: true, active: true },
+  });
+  if (!step?.active || !step.rate || !step.cap) return null;
+  const bonus = Prisma.Decimal.min(amount.mul(step.rate), step.cap).toDecimalPlaces(
     8,
     Prisma.Decimal.ROUND_DOWN
   );
@@ -69,43 +71,50 @@ export async function wageringRemaining(userId: string): Promise<Prisma.Decimal>
   return remaining.gt(0) ? remaining.toDecimalPlaces(2, Prisma.Decimal.ROUND_UP) : new D(0);
 }
 
+/** The ledger key of the bonus a payment earned. */
+export const depositBonusTxHash = (paymentId: string) => `deposit-bonus:${paymentId}`;
+
 export interface BonusStatus {
-  ladder: Array<{ deposit: number; rate: number; claimed: boolean; amount: string | null }>;
-  cap: string;
+  ladder: Array<BonusView & { deposit: number; claimed: boolean; next: boolean; amount: string | null }>;
   wagerMultiplier: number;
-  nextRate: number | null;
   wageringRemaining: string;
   /** Bonus money not yet converted to cash; playable, not withdrawable. */
   bonusBalance: string;
 }
 
-export async function getBonusStatus(userId: string): Promise<BonusStatus> {
-  const [bonuses, remaining] = await Promise.all([
+export async function getBonusStatus(userId: string, steps: BonusView[]): Promise<BonusStatus> {
+  const [earned, remaining, payments, wallet] = await Promise.all([
     prisma.transaction.findMany({
       where: { type: TransactionType.DEPOSIT_BONUS, wallet: { userId } },
-      orderBy: { createdAt: 'asc' },
-      select: { amount: true },
+      select: { amount: true, txHash: true },
     }),
     wageringRemaining(userId),
-  ]);
-  const [deposits, wallet] = await Promise.all([
-    prisma.payment.count({ where: { userId, transactionId: { not: null } } }),
+    // updatedAt is when a deposit was credited: nothing touches the row after.
+    prisma.payment.findMany({
+      where: { userId, transactionId: { not: null } },
+      orderBy: { updatedAt: 'asc' },
+      select: { id: true },
+    }),
     prisma.wallet.findUnique({
       where: { userId_currency: { userId, currency: 'USD' } },
       select: { bonusBalance: true },
     }),
   ]);
+  const amounts = new Map(earned.map((row) => [row.txHash, row.amount.toFixed(2)]));
 
   return {
-    ladder: DEPOSIT_BONUSES.map((step, i) => ({
-      deposit: step.deposit,
-      rate: step.rate,
-      claimed: deposits >= step.deposit,
-      amount: bonuses[i]?.amount.toFixed(2) ?? null,
-    })),
-    cap: BONUS_CAP,
+    ladder: steps.map((step) => {
+      const deposit = step.deposit!;
+      const payment = payments[deposit - 1];
+      return {
+        ...step,
+        deposit,
+        claimed: payments.length >= deposit,
+        next: payments.length + 1 === deposit,
+        amount: (payment && amounts.get(depositBonusTxHash(payment.id))) ?? null,
+      };
+    }),
     wagerMultiplier: BONUS_WAGER_MULTIPLIER,
-    nextRate: DEPOSIT_BONUSES.find((b) => b.deposit === deposits + 1)?.rate ?? null,
     wageringRemaining: remaining.toFixed(2),
     bonusBalance: (wallet?.bonusBalance ?? new D(0)).toFixed(2),
   };

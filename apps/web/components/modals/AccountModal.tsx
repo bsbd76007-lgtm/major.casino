@@ -690,6 +690,16 @@ export function AccountModal({
               <AccountSecurity />
             </section>
 
+            <section className="acc__section">
+              <h3 className="acc__section-title">{t('saferPlay.title')}</h3>
+              <p className="acc__note">
+                {t('saferPlay.accountNote')}{' '}
+                <Link href="/responsible-gaming" onClick={onClose} style={{ color: 'var(--mj-accent)' }}>
+                  {t('saferPlay.manage')}
+                </Link>
+              </p>
+            </section>
+
             {vip && (
               <section className="acc__section">
                 <h3 className="acc__section-title">{t('account.vip')}</h3>

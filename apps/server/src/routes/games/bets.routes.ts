@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 
 const DEFAULT_LIMIT = 20;
@@ -10,11 +11,15 @@ export function publicHandle(userId: string): string {
   return `Player_${digest.slice(0, 6)}`;
 }
 
+// Admin accounts play for testing, so their rounds stay off every public list:
+// the feed, the big wins and the tournament boards.
+export const PUBLIC_PLAYER = { role: 'USER' } satisfies Prisma.UserWhereInput;
+
 export function registerBetRoutes(app: FastifyInstance) {
   // The biggest real payouts of the last week, straight from settled rounds.
   app.get('/api/bets/big-wins', async () => {
     const rows = await prisma.gameSession.findMany({
-      where: { createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }, multiplier: { gt: 1 } },
+      where: { createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }, multiplier: { gt: 1 }, user: PUBLIC_PLAYER },
       orderBy: { payout: 'desc' },
       take: 10,
       select: { id: true, userId: true, gameType: true, betAmount: true, payout: true, multiplier: true, createdAt: true },
@@ -39,6 +44,7 @@ export function registerBetRoutes(app: FastifyInstance) {
       : DEFAULT_LIMIT;
 
     const rows = await prisma.gameSession.findMany({
+      where: { user: PUBLIC_PLAYER },
       orderBy: { createdAt: 'desc' },
       take: limit,
       select: {

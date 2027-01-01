@@ -8,10 +8,13 @@ import { GameLaunchModal } from '@/components/modals/GameLaunchModal';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useFavorites } from '@/context/FavoritesContext';
 import type { CatalogueEntry } from '@/lib/gameCatalogue';
+import { useIsGameHidden } from '@/lib/hiddenGames';
 
 export default function FavoritesPage() {
   const { t } = useLanguage();
-  const { favoriteGames } = useFavorites();
+  const { favoriteGames: saved } = useFavorites();
+  const isHidden = useIsGameHidden();
+  const favoriteGames = saved.filter((entry) => !isHidden(entry.slug));
   const [launching, setLaunching] = useState<CatalogueEntry | null>(null);
 
   return (

@@ -4015,3 +4015,22 @@ body .chr__action--start { font-size: 19px; }
   body .chr__action--ready { animation: none; }
   body .chr__action-icon { transition: none; }
 }
+
+/* Real play / demo switch above every game (app/(dashboard)/games/layout.tsx). */
+.gmode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.gmode__switch { display: inline-flex; gap: 4px; padding: 4px; background: var(--stk-panel); border-radius: 8px; }
+.gmode__opt {
+  padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; color: var(--stk-dim);
+  background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+}
+.gmode__opt:hover { color: #ffffff; }
+.gmode__opt[aria-pressed="true"] { color: #ffffff; background: var(--stk-control); }
+.gmode__opt:focus-visible, .gmode__refill:focus-visible { outline: none; box-shadow: var(--mj-ring); }
+.gmode__money { font-size: 13px; color: var(--stk-dim); }
+.gmode__money b { font-family: var(--mj-num); color: #ffffff; font-variant-numeric: tabular-nums; }
+.gmode__refill {
+  padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; color: #ffffff;
+  background: var(--stk-control); border: 0; border-radius: 6px; cursor: pointer;
+}
+.gmode__refill:hover { background: var(--stk-control-hover); }
+.gmode__note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--stk-dim); }

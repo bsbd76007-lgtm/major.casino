@@ -5,32 +5,14 @@ import { useRouter } from 'next/navigation';
 
 import type { Tournament } from '@/hooks/useTournaments';
 import { adminFetch } from '@/lib/adminClient';
+import { preparePicture } from '@/lib/adminPicture';
 
 export type AdminTournament = Tournament;
 
 const LABEL = { display: 'grid', gap: 4 } as const;
-const PICTURE = { width: 1280, height: 800 };
 
 const toInput = (iso: string | null | undefined) => iso?.slice(0, 16) ?? '';
 const toIso = (value: string) => (value ? `${value.slice(0, 16)}:00.000Z` : null);
-
-// Crops the chosen photo to the card's 16:10 and returns it as a base64 JPEG,
-// so a phone photo never has to be resized by hand.
-async function preparePicture(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement('canvas');
-  canvas.width = PICTURE.width;
-  canvas.height = PICTURE.height;
-  const scale = Math.max(PICTURE.width / bitmap.width, PICTURE.height / bitmap.height);
-  const width = bitmap.width * scale;
-  const height = bitmap.height * scale;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, PICTURE.width, PICTURE.height);
-  ctx.drawImage(bitmap, (PICTURE.width - width) / 2, (PICTURE.height - height) / 2, width, height);
-  bitmap.close();
-  return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
-}
 
 // Adds a tournament, or edits the one passed in. The Urus and Mega draws have
 // fixed rules, so only their dates, picture and visibility can change.

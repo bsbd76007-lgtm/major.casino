@@ -34,4 +34,4 @@ export const OPERATOR: OperatorDetails = {
   minimumAge: 18,
 };
 
-export const LEGAL_LAST_UPDATED = '2026-08-29';
+export const LEGAL_LAST_UPDATED = '2027-01-01';

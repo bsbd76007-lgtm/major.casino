@@ -3,7 +3,8 @@ import type { FastifyInstance } from 'fastify';
 import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
 import { TOURNAMENT_FIELDS, listTournaments, serializeTournament, windowOf } from '../services/tournament.service';
-import { publicHandle } from './games/bets.routes';
+import { sendPicture } from './picture';
+import { PUBLIC_PLAYER, publicHandle } from './games/bets.routes';
 
 const BOARD_PLACES = 100;
 
@@ -24,11 +25,7 @@ export function registerTournamentRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>('/api/tournaments/:id/image', async (req, reply) => {
     const row = await prisma.tournament.findUnique({ where: { id: req.params.id }, select: { image: true } });
     if (!row?.image) return reply.code(404).send({ error: 'not_found' });
-    return reply
-      .header('content-type', 'image/jpeg')
-      .header('cross-origin-resource-policy', 'cross-origin')
-      .header('cache-control', 'public, max-age=31536000, immutable')
-      .send(Buffer.from(row.image));
+    return sendPicture(reply, row.image);
   });
 
   app.get<{ Params: { id: string } }>('/api/tournaments/:id', async (req, reply) => {
@@ -39,7 +36,7 @@ export function registerTournamentRoutes(app: FastifyInstance) {
 
     const rows = await prisma.gameSession.groupBy({
       by: ['userId'],
-      where: { createdAt: { gte: startsAt, lt: endsAt } },
+      where: { createdAt: { gte: startsAt, lt: endsAt }, user: PUBLIC_PLAYER },
       _sum: { betAmount: true },
       orderBy: { _sum: { betAmount: 'desc' } },
       take: BOARD_PLACES,
@@ -62,7 +59,7 @@ export function registerTournamentRoutes(app: FastifyInstance) {
         you = { place: mine.place, points: mine.points };
       } else {
         const own = await prisma.gameSession.aggregate({
-          where: { userId: identity.userId, createdAt: { gte: startsAt, lt: endsAt } },
+          where: { userId: identity.userId, user: PUBLIC_PLAYER, createdAt: { gte: startsAt, lt: endsAt } },
           _sum: { betAmount: true },
         });
         you = { place: null, points: (own._sum.betAmount ?? 0).toString() };

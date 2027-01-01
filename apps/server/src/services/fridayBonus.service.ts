@@ -6,24 +6,24 @@ import { getLiquidityReport } from './liquidity.service';
 import { sendTelegram, siteUrl } from './telegram.service';
 
 const D = Prisma.Decimal;
-type Db = Pick<typeof prisma, 'payment' | 'transaction' | 'wallet' | 'user'>;
+type Db = Pick<typeof prisma, 'payment' | 'transaction' | 'wallet' | 'user' | 'bonus'>;
 
 /**
  * The Friday bonus for regular players.
  *
  * - Only deposits after a player's first FIRST_DEPOSITS_EXCLUDED count (the
  *   first deposits already have their own welcome ladder).
+ * - The rate and the weekly cap are set by an admin (the 'friday' Bonus row);
+ *   switching that row off closes the bonus.
  * - On Friday the player claims RATE of the counting deposits they made in the
  *   week before, as cash: no wagering, withdrawable straight away.
  * - No cash gap: the bonus is capped at LOSS_SHARE of the player's net cash
  *   loss over that same week, so it is always paid out of money that player
  *   already lost to the house (with room left for rakeback and referral
- *   commission), and at WEEKLY_CAP. Claims pause while the cash reserve
+ *   commission), and at the weekly cap. Claims pause while the cash reserve
  *   coverage is in the danger zone.
  */
 export const FRIDAY_BONUS = {
-  rate: '0.10',
-  weeklyCap: '500',
   lossShare: '0.5',
   firstDepositsExcluded: 5,
   /** Friday (UTC). */
@@ -61,6 +61,15 @@ export function fridayWindow(now: Date): FridayWindow {
     closesAt,
     open: now >= opensAt && now < closesAt,
   };
+}
+
+/** The admin's terms, or null while the bonus is switched off. */
+async function fridayTerms(db: Db): Promise<{ rate: Prisma.Decimal; cap: Prisma.Decimal } | null> {
+  const row = await db.bonus.findUnique({
+    where: { id: 'friday' },
+    select: { rate: true, cap: true, active: true },
+  });
+  return row?.active && row.rate && row.cap ? { rate: row.rate, cap: row.cap } : null;
 }
 
 export interface FridayBonusQuote {
@@ -122,7 +131,10 @@ export function resetFridayPauseCache() {
   pausedCache = null;
 }
 
-export async function quoteFridayBonus(userId: string, now = new Date(), db: Db = prisma): Promise<FridayBonusQuote> {
+/** Null while an admin has the bonus switched off. */
+export async function quoteFridayBonus(userId: string, now = new Date(), db: Db = prisma): Promise<FridayBonusQuote | null> {
+  const terms = await fridayTerms(db);
+  if (!terms) return null;
   const w = fridayWindow(now);
   const wallet = await db.wallet.findUnique({
     where: { userId_currency: { userId, currency: 'USD' } },
@@ -136,8 +148,8 @@ export async function quoteFridayBonus(userId: string, now = new Date(), db: Db 
 
   const netLoss = wallet ? await netCashLoss(db, wallet.id, w.periodStart, w.opensAt) : new D(0);
   const amount = D.min(
-    qualifying.mul(FRIDAY_BONUS.rate),
-    new D(FRIDAY_BONUS.weeklyCap),
+    qualifying.mul(terms.rate),
+    terms.cap,
     netLoss.mul(FRIDAY_BONUS.lossShare)
   ).toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN);
 
@@ -147,8 +159,8 @@ export async function quoteFridayBonus(userId: string, now = new Date(), db: Db 
 
   return {
     window: { day: w.day, opensAt: w.opensAt.toISOString(), closesAt: w.closesAt.toISOString(), open: w.open },
-    rate: FRIDAY_BONUS.rate,
-    weeklyCap: FRIDAY_BONUS.weeklyCap,
+    rate: terms.rate.toString(),
+    weeklyCap: terms.cap.toString(),
     firstDepositsExcluded: FRIDAY_BONUS.firstDepositsExcluded,
     depositsTotal: all.length,
     qualifyingDeposits: qualifying.toFixed(2),
@@ -160,7 +172,7 @@ export async function quoteFridayBonus(userId: string, now = new Date(), db: Db 
 }
 
 export class FridayBonusError extends Error {
-  constructor(readonly code: 'not_open' | 'nothing_to_claim' | 'already_claimed' | 'paused' | 'frozen') {
+  constructor(readonly code: 'not_open' | 'nothing_to_claim' | 'already_claimed' | 'paused' | 'frozen' | 'self_excluded') {
     super(code);
     this.name = 'FridayBonusError';
   }
@@ -178,9 +190,11 @@ export async function claimFridayBonus(userId: string, now = new Date()): Promis
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({ where: { id: userId }, select: { frozen: true, role: true } });
+      const user = await tx.user.findUnique({ where: { id: userId }, select: { frozen: true, role: true, selfExcludedUntil: true } });
       if (!user || user.frozen) throw new FridayBonusError('frozen');
+      if (user.selfExcludedUntil && user.selfExcludedUntil > now) throw new FridayBonusError('self_excluded');
       const quote = await quoteFridayBonus(userId, now, tx);
+      if (!quote) throw new FridayBonusError('not_open');
       if (quote.claimed) throw new FridayBonusError('already_claimed');
       const amount = new D(quote.amount);
       if (amount.lte(0)) throw new FridayBonusError('nothing_to_claim');
@@ -241,14 +255,21 @@ export function startFridayBonusNotices(log: FastifyBaseLogger): () => void {
     running = true;
     try {
       const players = await prisma.user.findMany({
-        where: { role: 'USER', frozen: false, deletedAt: null, telegramId: { not: null } },
+        where: {
+          role: 'USER',
+          frozen: false,
+          deletedAt: null,
+          telegramId: { not: null },
+          // Never advertise to someone who has excluded themselves.
+          OR: [{ selfExcludedUntil: null }, { selfExcludedUntil: { lte: new Date() } }],
+        },
         select: { id: true, telegramId: true, _count: { select: { payments: true } } },
       });
       let notified = 0;
       for (const player of players) {
         if (player._count.payments <= FRIDAY_BONUS.firstDepositsExcluded || !player.telegramId) continue;
         const quote = await quoteFridayBonus(player.id);
-        if (quote.claimed || new D(quote.amount).lte(0)) continue;
+        if (!quote || quote.claimed || new D(quote.amount).lte(0)) continue;
         if (await sendTelegram(player.telegramId, message(quote.amount))) notified += 1;
         await new Promise((resolve) => setTimeout(resolve, SEND_GAP_MS));
       }

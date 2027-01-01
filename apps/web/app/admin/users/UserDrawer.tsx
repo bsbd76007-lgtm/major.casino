@@ -13,6 +13,7 @@ export interface AdminUserRow {
   role: 'USER' | 'ADMIN';
   frozen: boolean;
   frozenReason: string | null;
+  selfExcludedUntil: string | null;
   createdAt: string;
   balance: string;
   currency: string;
@@ -161,6 +162,14 @@ export function UserDrawer({
               </span>
             </b>
           </div>
+          {user.selfExcludedUntil && (
+            <p className="metric__note" style={{ marginTop: 6 }}>
+              Self-excluded{' '}
+              {user.selfExcludedUntil.startsWith('9999')
+                ? 'permanently'
+                : `until ${new Date(user.selfExcludedUntil).toLocaleString('en-GB')}`}
+            </p>
+          )}
           {user.frozen && user.frozenReason && (
             <p className="metric__note" style={{ marginTop: 6 }}>
               Reason: {user.frozenReason}

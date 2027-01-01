@@ -91,6 +91,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         hint: 'Cash owed vs reserve',
       },
       {
+        href: '/admin/games',
+        label: 'Games',
+        icon: '▦',
+        hint: 'Remove games, add them back',
+      },
+      {
+        href: '/admin/bonuses',
+        label: 'Bonuses',
+        icon: '✚',
+        hint: 'Add, change, remove bonuses',
+      },
+      {
         href: '/admin/tournaments',
         label: 'Tournaments',
         icon: '★',

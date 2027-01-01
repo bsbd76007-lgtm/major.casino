@@ -3,7 +3,6 @@ import { Prisma, Role, TransactionType } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
 import {
-  FRIDAY_BONUS,
   FridayBonusError,
   claimFridayBonus,
   fridayWindow,
@@ -88,20 +87,20 @@ describe('friday bonus amount', () => {
     for (let i = 0; i < 5; i++) await deposit(p.userId, '200', IN_PERIOD);
     await lose(p.walletId, '1000');
     const q = await quoteFridayBonus(p.userId, OPEN);
-    expect(q.depositsTotal).toBe(5);
-    expect(q.amount).toBe('0.00');
+    expect(q!.depositsTotal).toBe(5);
+    expect(q!.amount).toBe('0.00');
   });
 
   it('pays 10% of this week’s deposits from the sixth on', async () => {
     const p = await regular(['300', '200'], '1000');
     const q = await quoteFridayBonus(p.userId, OPEN);
-    expect(q.qualifyingDeposits).toBe('500.00');
-    expect(q.amount).toBe('50.00');
+    expect(q!.qualifyingDeposits).toBe('500.00');
+    expect(q!.amount).toBe('50.00');
   });
 
   it('never pays more than half of what the player lost that week (no cash gap)', async () => {
     const p = await regular(['1000'], '60');
-    expect((await quoteFridayBonus(p.userId, OPEN)).amount).toBe('30.00');
+    expect((await quoteFridayBonus(p.userId, OPEN))!.amount).toBe('30.00');
   });
 
   it('pays nothing to a player who is up for the week', async () => {
@@ -109,19 +108,19 @@ describe('friday bonus amount', () => {
     await prisma.transaction.create({
       data: { walletId: p.walletId, type: TransactionType.WIN, amount: new D('400'), status: 'COMPLETED', createdAt: IN_PERIOD },
     });
-    expect((await quoteFridayBonus(p.userId, OPEN)).amount).toBe('0.00');
+    expect((await quoteFridayBonus(p.userId, OPEN))!.amount).toBe('0.00');
   });
 
   it('is capped at $500 a week', async () => {
     const p = await regular(['20000'], '20000');
-    expect((await quoteFridayBonus(p.userId, OPEN)).amount).toBe(FRIDAY_BONUS.weeklyCap + '.00');
+    expect((await quoteFridayBonus(p.userId, OPEN))!.amount).toBe('500.00');
   });
 
   it('counts only deposits and losses inside the week', async () => {
     const p = await regular([], '0');
     await deposit(p.userId, '1000', BEFORE_PERIOD);
     await lose(p.walletId, '1000', BEFORE_PERIOD);
-    expect((await quoteFridayBonus(p.userId, OPEN)).amount).toBe('0.00');
+    expect((await quoteFridayBonus(p.userId, OPEN))!.amount).toBe('0.00');
   });
 });
 
@@ -136,7 +135,7 @@ describe('claiming', () => {
     });
     expect(row.status).toBe('COMPLETED');
     await expect(claimFridayBonus(p.userId, OPEN)).rejects.toMatchObject({ code: 'already_claimed' });
-    expect((await quoteFridayBonus(p.userId, OPEN)).claimed).toBe(true);
+    expect((await quoteFridayBonus(p.userId, OPEN))!.claimed).toBe(true);
   });
 
   it('cannot be double-claimed by simultaneous requests', async () => {

@@ -129,7 +129,10 @@ export const CATEGORIES: ReadonlyArray<{
   { id: 'instant', labelKey: 'home.filters.instant', icon: TimerIcon },
 ];
 
-export function gamesIn(category: GameCategory): readonly CatalogueEntry[] {
-  if (category === 'all') return CATALOGUE;
-  return CATALOGUE.filter((entry) => entry.categories.includes(category));
+export function gamesIn(
+  category: GameCategory,
+  games: readonly CatalogueEntry[]
+): readonly CatalogueEntry[] {
+  if (category === 'all') return games;
+  return games.filter((entry) => entry.categories.includes(category));
 }

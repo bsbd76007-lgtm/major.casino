@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { GameSocketContext } from '@/components/providers/GameSocketProvider';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { formatDecimalString, isDecimalString } from '@/lib/decimal';
 import { sfx } from '@/lib/sound';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -57,6 +59,10 @@ const CSS = `
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wpanel__amount small { margin-left: 4px; font-size: 12px; font-weight: 700; color: #b9a9c9; }
 .wpanel--out .wpanel__card { animation: wpanel-out .2s ease-in both; }
+.demo-chip { position: absolute; right: 10px; bottom: 10px; z-index: 41;
+  padding: 4px 12px; font-size: 12px; font-weight: 800; line-height: 1.3; color: #ffffff;
+  background: #20172d; border: 2px solid #6a5590; border-radius: 999px; pointer-events: none; }
+.avia__stage .demo-chip { bottom: 36px; }
 @keyframes wpanel-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes wpanel-out { from { opacity: 1; } to { opacity: 0; transform: scale(.94); } }
 @media (max-width: 480px) {
@@ -100,6 +106,8 @@ export const StageFxLayer = forwardRef<HTMLDivElement, StageFxLayerProps>(functi
   ref
 ) {
   useInjectedStyles(STYLE_ID, CSS);
+  const { t } = useLanguage();
+  const demo = useContext(GameSocketContext)?.demo ?? null;
   const [panel, setPanel] = useState<WinPanel | null>(null);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const idRef = useRef(0);
@@ -150,6 +158,8 @@ export const StageFxLayer = forwardRef<HTMLDivElement, StageFxLayerProps>(functi
         style={{ position: 'relative', isolation: 'isolate', ...style }}
       >
         {children}
+        {/* On the board itself, so no clip of a demo win passes for a real one. */}
+        {demo && <span className="demo-chip">{t('demo.label')}</span>}
         {panel && (
           <div className={`wpanel${panel.leaving ? ' wpanel--out' : ''}`} role="status" aria-live="polite">
             <div className="wpanel__card" key={panel.id}>

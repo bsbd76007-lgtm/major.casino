@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { CATALOGUE } from '@/lib/gameCatalogue';
+import { useCatalogue } from '@/lib/hiddenGames';
 import { SHOW_SOCIALS, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
@@ -46,6 +47,7 @@ const JSON_LD = JSON.stringify([
 export function HomeIntro() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
+  const games = useCatalogue();
 
   return (
     <section className="intro intro--footer">
@@ -58,7 +60,7 @@ export function HomeIntro() {
       </p>
       <h3>{t('home.intro.gamesHeading')}</h3>
       <ul className="intro__games">
-        {CATALOGUE.map((game) => (
+        {games.map((game) => (
           <li key={game.slug}>
             <Link href={`/games/${game.slug}`}>{t(`games.${game.slug}.name`)}</Link>
           </li>

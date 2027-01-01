@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { GameType } from '@major/shared';
 import { HOUSE_EDGE } from '../../config/game.config';
+import { hiddenGames } from '../../services/riskConfig.service';
 
 const ROULETTE_POCKETS = 37;
 const ROULETTE_STRAIGHT_PAYOUT = 36;
@@ -17,6 +18,9 @@ function round2(n: number): number {
 }
 
 export function registerRtpRoutes(app: FastifyInstance) {
+  // The site lists every game but these.
+  app.get('/api/games/hidden', async () => ({ hidden: await hiddenGames() }));
+
   app.get('/api/games/rtp', async () => {
     const games = Object.keys(HOUSE_EDGE) as GameType[];
     return {

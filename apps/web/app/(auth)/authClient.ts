@@ -1,10 +1,12 @@
 'use client';
 
+import { isGameHidden } from '@/lib/hiddenGames';
 import { API_URL, writeStoredToken } from '@/lib/token';
 import { sameOriginPath } from '@/lib/safePath';
 import { readStoredLocale } from '@/components/providers/LanguageProvider';
 
-export const DEFAULT_DESTINATION = '/games/crash';
+/** Where signing in leads: Crash, or the lobby while Crash is off the site. */
+export const defaultDestination = () => (isGameHidden('crash') ? '/' : '/games/crash');
 
 export const ADMIN_DESTINATION = '/admin/dashboard';
 
@@ -303,5 +305,5 @@ export async function confirmRegistration(
 }
 
 export function safeDestination(next: string | null): string {
-  return sameOriginPath(next, DEFAULT_DESTINATION);
+  return sameOriginPath(next, defaultDestination());
 }

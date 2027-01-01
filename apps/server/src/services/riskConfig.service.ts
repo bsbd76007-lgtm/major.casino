@@ -24,6 +24,7 @@ interface CacheEntry {
   maintenanceMode: boolean;
   maintenanceMessage: string | null;
   limits: Map<GameType, { minBet: Prisma.Decimal; maxWin: Prisma.Decimal }>;
+  hiddenGames: ReadonlySet<GameType>;
   loadedAt: number;
 }
 
@@ -36,9 +37,10 @@ export function invalidateRiskCache() {
 async function load(): Promise<CacheEntry> {
   if (cache && Date.now() - cache.loadedAt < CACHE_TTL_MS) return cache;
 
-  const [config, limits] = await Promise.all([
+  const [config, limits, hidden] = await Promise.all([
     prisma.platformConfig.findUnique({ where: { id: 'singleton' } }),
     prisma.gameLimit.findMany(),
+    prisma.hiddenGame.findMany({ select: { gameType: true } }),
   ]);
 
   cache = {
@@ -50,15 +52,31 @@ async function load(): Promise<CacheEntry> {
         { minBet: l.minBet, maxWin: l.maxWin },
       ])
     ),
+    hiddenGames: new Set(hidden.map((row) => row.gameType)),
     loadedAt: Date.now(),
   };
   return cache;
 }
 
+/** Games an admin has taken off the site, at most CACHE_TTL_MS out of date. */
+export async function hiddenGames(): Promise<GameType[]> {
+  return [...(await load()).hiddenGames];
+}
+
 export class MaintenanceModeError extends Error {
+  /** What a player's socket is told. */
+  readonly code: string = 'MAINTENANCE_MODE';
   constructor(message: string) {
     super(message);
     this.name = 'MaintenanceModeError';
+  }
+}
+
+export class GameHiddenError extends MaintenanceModeError {
+  override readonly code = 'GAME_HIDDEN';
+  constructor() {
+    super('This game is not available right now');
+    this.name = 'GameHiddenError';
   }
 }
 
@@ -71,7 +89,9 @@ export class BetLimitError extends Error {
 
 export async function assertWagerAllowed(
   gameType: string,
-  amount: Prisma.Decimal
+  amount: Prisma.Decimal,
+  /** More stake on a round already running, which a hidden game must let finish. */
+  midRound = false
 ): Promise<void> {
   const state = await load();
 
@@ -80,6 +100,8 @@ export async function assertWagerAllowed(
       state.maintenanceMessage ?? 'Platform is in maintenance mode'
     );
   }
+
+  if (!midRound && state.hiddenGames.has(gameType as GameType)) throw new GameHiddenError();
 
   const limit = state.limits.get(gameType as GameType);
   const min = limit ? limit.minBet : new D(BET_LIMITS.min);

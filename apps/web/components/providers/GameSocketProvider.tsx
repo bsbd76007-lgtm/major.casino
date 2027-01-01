@@ -66,9 +66,12 @@ export interface GameSocketContextValue {
   // screen — once it has landed. Anything that would give the result away
   // early (the history strip, the live feed) goes through this.
   whenRevealed: (reveal: () => void) => void;
+  // Set only inside DemoProvider: this page is playing with play money, and
+  // `refill` tops it back up. Null means real money.
+  demo: { refill: () => void } | null;
 }
 
-const GameSocketContext = createContext<GameSocketContextValue | null>(null);
+export const GameSocketContext = createContext<GameSocketContextValue | null>(null);
 
 export function useGameSocket(): GameSocketContextValue {
   const ctx = useContext(GameSocketContext);
@@ -82,53 +85,22 @@ function readNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-export function GameSocketProvider({
-  children,
-  socketUrl = WS_URL,
-  apiUrl = API_URL,
-}: {
-  children: ReactNode;
-  socketUrl?: string;
-  apiUrl?: string;
-}) {
-  const [token, setTokenState] = useState<string | null>(null);
-  const [seed, setSeed] = useState<SeedInfo | null>(null);
-  const [seedLoading, setSeedLoading] = useState(false);
-  const [seedError, setSeedError] = useState<string | null>(null);
-  const [revealedServerSeed, setRevealedServerSeed] = useState<string | null>(null);
-  const [revealedHashedServerSeed, setRevealedHashedServerSeed] = useState<string | null>(
-    null
-  );
+/**
+ * What a run of settled rounds looks like on screen: the balance (and its
+ * hold), the history strip and the crash points. The real socket and the demo
+ * one (DemoProvider) each get their own, so neither shows the other's rounds.
+ */
+export function useRoundFeed(
+  socket: Pick<UseSocketResult, 'subscribe'>,
+  currency?: string
+): Pick<
+  GameSocketContextValue,
+  'balance' | 'holdBalance' | 'whenRevealed' | 'history' | 'historyFor' | 'crashRounds'
+> {
+  const { subscribe } = socket;
   const [history, setHistory] = useState<GameHistoryEntry[]>([]);
   const [crashRounds, setCrashRounds] = useState<CrashRound[]>([]);
-  const [fairnessOpen, setFairnessOpen] = useState(false);
-  const [rotating, setRotating] = useState(false);
-  const [rotateError, setRotateError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const fromUrl = new URLSearchParams(window.location.search).get('token');
-    if (fromUrl) {
-      writeStoredToken(fromUrl);
-      setTokenState(fromUrl);
-      const url = new URL(window.location.href);
-      url.searchParams.delete('token');
-      window.history.replaceState({}, '', url.toString());
-    } else {
-      setTokenState(readStoredToken());
-    }
-
-    return subscribeToToken(setTokenState);
-  }, []);
-
-  const setToken = useCallback((next: string | null) => {
-    setTokenState(next);
-    writeStoredToken(next);
-  }, []);
-
-  const socket = useSocket({ url: socketUrl, token });
-  const ledgerBalance = useBalance(socket, { fractionDigits: 2 });
+  const ledgerBalance = useBalance(socket, { fractionDigits: 2, currency });
   const [heldBalance, setHeldBalance] = useState<string | null>(null);
   const heldRef = useRef(false);
   const revealQueue = useRef<Array<() => void>>([]);
@@ -157,31 +129,6 @@ export function GameSocketProvider({
           },
     [heldBalance, ledgerBalance]
   );
-  const { subscribe, send: rawSend } = socket;
-
-  const seedEpoch = useRef(0);
-
-  const applySeed = useCallback((next: SeedInfo) => {
-    seedEpoch.current += 1;
-    setSeed(next);
-  }, []);
-
-  useEffect(() => {
-    const capture = (data: Record<string, unknown>) => {
-      const clientSeed = data.clientSeed;
-      const hashedServerSeed = data.hashedServerSeed;
-      const nonce = readNumber(data.nonce);
-      if (
-        typeof clientSeed === 'string' &&
-        typeof hashedServerSeed === 'string' &&
-        nonce !== null
-      ) {
-        applySeed({ clientSeed, hashedServerSeed, nonce: nonce + 1 });
-      }
-    };
-    const off = [subscribe('GAME_RESULT', capture), subscribe('BET_ACCEPTED', capture)];
-    return () => off.forEach((fn) => fn());
-  }, [subscribe, applySeed]);
 
   useEffect(() => {
     const onResult = (data: Record<string, unknown>) => {
@@ -228,16 +175,90 @@ export function GameSocketProvider({
     return subscribe('CRASH_ROUND_END', onRoundEnd);
   }, [subscribe]);
 
+  const historyFor = useCallback(
+    (gameType: GameType) => history.filter((entry) => entry.gameType === gameType),
+    [history]
+  );
+
+  return { balance, holdBalance, whenRevealed, history, historyFor, crashRounds };
+}
+
+export function GameSocketProvider({
+  children,
+  socketUrl = WS_URL,
+  apiUrl = API_URL,
+}: {
+  children: ReactNode;
+  socketUrl?: string;
+  apiUrl?: string;
+}) {
+  const [token, setTokenState] = useState<string | null>(null);
+  const [seed, setSeed] = useState<SeedInfo | null>(null);
+  const [seedLoading, setSeedLoading] = useState(false);
+  const [seedError, setSeedError] = useState<string | null>(null);
+  const [revealedServerSeed, setRevealedServerSeed] = useState<string | null>(null);
+  const [revealedHashedServerSeed, setRevealedHashedServerSeed] = useState<string | null>(
+    null
+  );
+  const [fairnessOpen, setFairnessOpen] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [rotateError, setRotateError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const fromUrl = new URLSearchParams(window.location.search).get('token');
+    if (fromUrl) {
+      writeStoredToken(fromUrl);
+      setTokenState(fromUrl);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('token');
+      window.history.replaceState({}, '', url.toString());
+    } else {
+      setTokenState(readStoredToken());
+    }
+
+    return subscribeToToken(setTokenState);
+  }, []);
+
+  const setToken = useCallback((next: string | null) => {
+    setTokenState(next);
+    writeStoredToken(next);
+  }, []);
+
+  const socket = useSocket({ url: socketUrl, token });
+  const { balance, holdBalance, whenRevealed, history, historyFor, crashRounds } = useRoundFeed(socket);
+  const { subscribe, send: rawSend } = socket;
+
+  const seedEpoch = useRef(0);
+
+  const applySeed = useCallback((next: SeedInfo) => {
+    seedEpoch.current += 1;
+    setSeed(next);
+  }, []);
+
+  useEffect(() => {
+    const capture = (data: Record<string, unknown>) => {
+      const clientSeed = data.clientSeed;
+      const hashedServerSeed = data.hashedServerSeed;
+      const nonce = readNumber(data.nonce);
+      if (
+        typeof clientSeed === 'string' &&
+        typeof hashedServerSeed === 'string' &&
+        nonce !== null
+      ) {
+        applySeed({ clientSeed, hashedServerSeed, nonce: nonce + 1 });
+      }
+    };
+    const off = [subscribe('GAME_RESULT', capture), subscribe('BET_ACCEPTED', capture)];
+    return () => off.forEach((fn) => fn());
+  }, [subscribe, applySeed]);
+
   const send = useCallback(
     (type: ClientActionType, gameType: GameType, payload: Record<string, unknown> = {}) => {
       rawSend({ type, gameType, payload });
     },
     [rawSend]
-  );
-
-  const historyFor = useCallback(
-    (gameType: GameType) => history.filter((entry) => entry.gameType === gameType),
-    [history]
   );
 
   const refreshSeed = useCallback(async () => {
@@ -354,6 +375,7 @@ export function GameSocketProvider({
       rotateError,
       holdBalance,
       whenRevealed,
+      demo: null,
     }),
     [
       socket,

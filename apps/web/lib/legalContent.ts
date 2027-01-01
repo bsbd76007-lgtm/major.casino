@@ -345,6 +345,7 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         heading: 'Responsible play',
         paragraphs: [
           'Games of chance carry a house edge. Over time the expected result of play is a loss, and no strategy changes that. Stake only what you can afford to lose.',
+          'You can set deposit limits, take a break or exclude yourself on the Responsible gaming page. A self-exclusion cannot be cancelled or shortened, and you can still withdraw your balance while it runs.',
           'If your play stops feeling like a choice, stop and seek support. We will close an account on request and will not solicit you to reopen it.',
         ],
       },
@@ -455,6 +456,7 @@ export const TERMS_AND_CONDITIONS: LocalisedDocument = {
         heading: 'Ответственная игра',
         paragraphs: [
           'В играх на удачу заложено преимущество заведения. На длинной дистанции ожидаемый результат игры — проигрыш, и никакая стратегия этого не меняет. Ставьте только то, что готовы потерять.',
+          'На странице «Ответственная игра» можно установить лимиты депозитов, сделать перерыв или исключить себя из игры. Самоисключение нельзя отменить или сократить, но вывести баланс во время него можно.',
           'Если игра перестала быть вашим свободным выбором — остановитесь и обратитесь за помощью. Мы закроем аккаунт по вашей просьбе и не будем предлагать открыть его снова.',
         ],
       },

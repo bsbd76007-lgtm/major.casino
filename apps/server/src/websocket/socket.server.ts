@@ -9,12 +9,10 @@ import {
   isInstantGame,
   mines,
   chicken,
-  avia,
-  cards,
   blackjack,
 } from '../engines';
 import type { BlackjackState } from './gameState.store';
-import { AVIA, MINES, hashServerSeed } from '@major/shared';
+import { MINES, hashServerSeed } from '@major/shared';
 import {
   processBet,
   processWin,
@@ -37,8 +35,11 @@ import {
   AuthError,
   type AuthedIdentity,
 } from './auth.middleware';
+import { SelfExcludedError, assertMayPlay } from '../services/saferPlay.service';
 import { earnsMegaTicket } from '../services/giveaway.service';
 import { gameState, type ChickenState } from './gameState.store';
+import { checkInstantBet, blackjackView, CHICKEN_OPEN_MODES } from './betRules';
+import { DemoTable } from './demo';
 import { publicHandle } from '../routes/games/bets.routes';
 import { CrashRoundManager, type CrashRound } from './crashRound.manager';
 import { computeCrashPoint } from '../engines/crash.engine';
@@ -188,6 +189,14 @@ const crashManager = new CrashRoundManager(
   (round) => settleCrashBust(round)
 );
 
+// Play-money rounds. They live entirely in demo.ts and reach the player only
+// inside a DEMO envelope, so nothing listening for real frames can see one.
+export const demoTable = new DemoTable(
+  (userId, frame) =>
+    sendToUser(userId, { type: 'DEMO', data: { type: frame.type, data: frame.data } }),
+  assertMayPlay
+);
+
 let logError: (obj: Record<string, unknown>, msg: string) => void = () => {};
 
 function accrueAffiliate(input: {
@@ -229,6 +238,12 @@ async function broadcastLiveBet(event: {
   // The public feed shows wins only: a bet that returned no more than its
   // stake is not announced.
   if (!new D(event.payout).gt(event.betAmount)) return;
+  // Admins are never announced. Read from the database, not the connection: a
+  // Crash bet can cash out after its socket has closed. Any doubt, say nothing.
+  const player = await prisma.user
+    .findUnique({ where: { id: event.userId }, select: { role: true } })
+    .catch(() => null);
+  if (player?.role !== 'USER') return;
   broadcastAll('LIVE_BET', {
     ...event,
     timestamp: Date.now(),
@@ -385,36 +400,13 @@ async function handleInstantBet(
 
   const amount = String(payload.amount ?? '');
   const currency = String(payload.currency ?? 'USD');
-  let params = (payload.params as Record<string, unknown>) ?? payload;
-
-  let charged = amount;
-
-  if (gameType === 'AVIA') {
-    const mode = params.mode ?? 'fast';
-    if (!avia.isAviaMode(mode)) return fail(ws, `Unknown Avia mode: ${String(mode)}`, 'BAD_REQUEST');
-    const safe = params.safe === true;
-    if (safe) {
-      const cap = avia.safeLandingMaxStake(mode);
-      let stake: Prisma.Decimal;
-      try {
-        stake = new D(amount);
-      } catch {
-        return fail(ws, 'Invalid bet amount', 'BAD_REQUEST');
-      }
-      if (stake.gt(cap)) {
-        return fail(
-          ws,
-          `Safe landing covers bets up to $${cap.toFixed(2)} at this speed`,
-          'SAFE_LANDING_LIMIT'
-        );
-      }
-      charged = stake.plus(AVIA.safeLanding.fee).toFixed(2);
-    }
-    params = { mode, safe };
-  }
-
-  const validate = cards.CARD_VALIDATORS[gameType as keyof typeof cards.CARD_VALIDATORS];
-  if (validate && !validate(params)) return fail(ws, 'Invalid bet for this table', 'BAD_PARAMS');
+  const check = checkInstantBet(
+    gameType,
+    amount,
+    (payload.params as Record<string, unknown>) ?? payload
+  );
+  if (!check.ok) return fail(ws, check.message, check.code);
+  const { charged, params } = check;
 
   const engine = INSTANT_ENGINES[gameType as keyof typeof INSTANT_ENGINES];
 
@@ -962,8 +954,6 @@ async function settleChickenCashout(ws: WebSocket, state: ChickenState, auto: bo
   });
 }
 
-const CHICKEN_OPEN_MODES: ReadonlySet<string> = new Set(['medium']);
-
 const crashBetsInFlight = new Set<string>();
 
 async function handleCrashBet(
@@ -1227,18 +1217,6 @@ async function recordCrashSession(input: {
 
 // --- Blackjack ---------------------------------------------------------------
 
-function blackjackView(state: BlackjackState) {
-  const { hand } = state;
-  return {
-    gameType: 'BLACKJACK',
-    player: hand.player,
-    // Only the up-card: the hole card and the deck stay on the server.
-    dealerUp: hand.dealer[0],
-    total: blackjack.handTotal(hand.player).total,
-    canDouble: hand.player.length === 2,
-  };
-}
-
 async function handleBlackjackStart(ws: WebSocket, userId: string, payload: Record<string, unknown>) {
   if (gameState.blackjack.get(userId)?.active) {
     return fail(ws, 'Finish the hand you are playing', 'GAME_IN_PROGRESS');
@@ -1267,7 +1245,7 @@ async function handleBlackjackStart(ws: WebSocket, userId: string, payload: Reco
   send(ws, {
     type: 'BET_ACCEPTED',
     data: {
-      ...blackjackView(state),
+      ...blackjackView(state.hand),
       hashedServerSeed: seed.hashedServerSeed,
       clientSeed: seed.clientSeed,
       nonce: seed.nonce,
@@ -1403,6 +1381,7 @@ async function handleBlackjackMove(ws: WebSocket, userId: string, move: 'HIT' | 
         amount: state.bets[0].amount,
         gameType: 'BLACKJACK',
         currency: state.currency,
+        midRound: true,
       });
       state.bets.push({ transactionId: extra.transactionId, amount: state.bets[0].amount });
     } catch (err) {
@@ -1416,7 +1395,7 @@ async function handleBlackjackMove(ws: WebSocket, userId: string, move: 'HIT' | 
 
   blackjack.drawToPlayer(state.hand);
   if (blackjack.handTotal(state.hand.player).total >= 21) return finishBlackjack(ws, state);
-  send(ws, { type: 'STATE_UPDATE', data: blackjackView(state) });
+  send(ws, { type: 'STATE_UPDATE', data: blackjackView(state.hand) });
 }
 
 function handleBlackjackResume(ws: WebSocket, userId: string) {
@@ -1424,7 +1403,7 @@ function handleBlackjackResume(ws: WebSocket, userId: string) {
   if (!state?.active) return send(ws, { type: 'RESUME_NONE', data: { gameType: 'BLACKJACK' } });
   send(ws, {
     type: 'BET_ACCEPTED',
-    data: { ...blackjackView(state), amount: state.bets[0].amount, resumed: true },
+    data: { ...blackjackView(state.hand), amount: state.bets[0].amount, resumed: true },
   });
 }
 
@@ -1463,6 +1442,9 @@ async function route(ws: WebSocket, userId: string, msg: ClientMessage, username
       if (gameType === 'CHICKEN') return handleChickenResume(ws, userId);
       if (gameType === 'MINES') return handleMinesResume(ws, userId);
       return fail(ws, `RESUME is not supported for ${gameType}`);
+
+    case 'DEMO':
+      return demoTable.handle(userId, actualGameType, payload);
 
     case 'CHAT':
       return handleChat(ws, userId, username, payload);
@@ -1553,8 +1535,11 @@ export function registerSocketServer(app: FastifyInstance) {
           if (err instanceof AccountFrozenError) {
             return fail(ws, 'Account is frozen', 'ACCOUNT_FROZEN');
           }
+          if (err instanceof SelfExcludedError) {
+            return fail(ws, err.message, 'SELF_EXCLUDED');
+          }
           if (err instanceof MaintenanceModeError) {
-            return fail(ws, err.message, 'MAINTENANCE_MODE');
+            return fail(ws, err.message, err.code);
           }
           if (err instanceof BetLimitError) {
             return fail(ws, err.message, 'BET_LIMIT');
@@ -1597,5 +1582,6 @@ export function registerSocketServer(app: FastifyInstance) {
   app.addHook('onClose', async () => {
     clearInterval(heartbeat);
     crashManager.stopAll();
+    demoTable.stop();
   });
 }

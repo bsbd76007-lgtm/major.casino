@@ -4,6 +4,7 @@ import { registerHealthRoutes } from './health.routes';
 import { registerAuthRoutes } from './auth.routes';
 import { registerAccountRoutes } from './account.routes';
 import { registerAdminRoutes } from './admin';
+import { registerSaferPlayRoutes } from './saferPlay.routes';
 import { registerPaymentRoutes } from './payment.routes';
 import { registerSupportRoutes } from './support.routes';
 import { registerReferralRoutes } from './referral.routes';
@@ -21,6 +22,7 @@ export function registerRoutes(app: FastifyInstance) {
   registerAuthRoutes(app);
 
   registerAccountRoutes(app);
+  registerSaferPlayRoutes(app);
   registerTelegramRoutes(app);
 
   registerAdminRoutes(app);

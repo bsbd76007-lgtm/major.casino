@@ -20,6 +20,7 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { LanguageSwitcher } from '@/components/nav/LanguageSwitcher';
 
 import { openPanel } from '@/lib/appPanels';
+import { useIsGameHidden } from '@/lib/hiddenGames';
 import { NAV_GROUPS } from '@/lib/navigation';
 
 interface SidebarProps {
@@ -34,6 +35,11 @@ const COLLAPSE_KEY = 'major.rail.collapsed';
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const isHidden = useIsGameHidden();
+  const navGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    games: group.games.filter((game) => !isHidden(game.slug)),
+  })).filter((group) => group.games.length > 0);
 
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
@@ -133,7 +139,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
           <div className="rail__divider" />
 
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div className="rail__group" key={group.id}>
               <p className="rail__heading">{group.label}</p>
               <nav className="rail__section">

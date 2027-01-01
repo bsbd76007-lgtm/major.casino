@@ -16,7 +16,7 @@ import { PASSWORD_POLICY, passwordProblems } from '@major/shared/constants';
 import {
   AuthError,
   confirmRegistration,
-  DEFAULT_DESTINATION,
+  defaultDestination,
   requestRegistrationCode,
   signInWithGoogle,
   signInWithTelegram,
@@ -122,7 +122,7 @@ function RegisterForm() {
       setError(null);
       try {
         await confirmRegistration(challenge.email, code, ref);
-        router.replace(DEFAULT_DESTINATION);
+        router.replace(defaultDestination());
         router.refresh();
       } catch (err) {
         setError(err instanceof AuthError ? err.message : 'Could not verify that code.');
@@ -168,7 +168,7 @@ function RegisterForm() {
     setError(null);
     try {
       await signInWithGoogle(code, redirectUri, ref);
-      router.replace(DEFAULT_DESTINATION);
+      router.replace(defaultDestination());
       router.refresh();
     } catch (err) {
       if (err instanceof TotpRequiredError) reportGoogleError(t('auth.googleUseSignIn'));
@@ -183,7 +183,7 @@ function RegisterForm() {
     setError(null);
     try {
       await signInWithTelegram(data, ref);
-      router.replace(DEFAULT_DESTINATION);
+      router.replace(defaultDestination());
       router.refresh();
     } catch (err) {
       if (err instanceof TotpRequiredError) reportGoogleError(t('auth.telegramUseSignIn'));

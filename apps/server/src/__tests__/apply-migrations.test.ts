@@ -103,6 +103,8 @@ describe('production catch-up', () => {
       '20261109120000_promo_rank_bonuses',
       '20261130120000_beaver_dam',
       '20270101120000_tournaments',
+      '20270101180000_safer_play',
+      '20270102120000_bonuses_and_hidden_games',
     ];
     // Production's state: these were never recorded. (Here the objects exist,
     // which is the harder, drifted case: every statement must tolerate that.)
@@ -131,6 +133,8 @@ describe('the migrations production is missing are safe to re-run', () => {
     '20261105120000_blackjack_highway_draws',
     '20261109120000_promo_rank_bonuses',
     '20270101120000_tournaments',
+    '20270101180000_safer_play',
+    '20270102120000_bonuses_and_hidden_games',
   ]) {
     it(`${name} re-applies cleanly on a database that already has it`, async () => {
       const sql = readFileSync(join(MIGRATIONS_DIR, name, 'migration.sql'), 'utf8');

@@ -273,7 +273,7 @@ function AviaMastersGame() {
     fxRef.current?.({
       win: paid,
       amount: paid ? result.payout : safeBetRef.current,
-      currency: 'USD',
+      currency: balance.currency,
       multiplier: paid ? result.multiplier : null,
     });
     const cost = flightCostRef.current;
@@ -283,7 +283,7 @@ function AviaMastersGame() {
     setPhaseBoth(result.landed ? 'LANDED' : 'CRASHED');
     setLaunchBalance(null);
     releaseControls();
-  }, [releaseControls, setPhaseBoth]);
+  }, [releaseControls, setPhaseBoth, balance.currency]);
   settleRoundRef.current = settleRound;
 
   const launch = useCallback(() => {

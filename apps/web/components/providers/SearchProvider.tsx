@@ -10,7 +10,8 @@ import {
 } from 'react';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { CATALOGUE, type CatalogueEntry } from '@/lib/gameCatalogue';
+import type { CatalogueEntry } from '@/lib/gameCatalogue';
+import { useCatalogue } from '@/lib/hiddenGames';
 
 export interface SearchMatch {
   entry: CatalogueEntry;
@@ -37,13 +38,14 @@ function normalise(value: string): string {
 
 export function SearchProvider({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
+  const catalogue = useCatalogue();
   const [query, setQuery] = useState('');
 
   const clear = useCallback(() => setQuery(''), []);
 
   const matches = useMemo(() => {
     const needle = normalise(query);
-    const all = CATALOGUE.map((entry) => ({
+    const all = catalogue.map((entry) => ({
       entry,
       name: t(`games.${entry.slug}.name`),
     }));
@@ -52,7 +54,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       ({ entry, name }) =>
         normalise(name).includes(needle) || normalise(entry.slug).includes(needle)
     );
-  }, [query, t]);
+  }, [query, t, catalogue]);
 
   const value = useMemo<SearchContextValue>(
     () => ({

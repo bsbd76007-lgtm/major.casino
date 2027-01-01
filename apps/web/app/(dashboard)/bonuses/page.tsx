@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 import { GiftIcon, TimerIcon } from '@/components/icons/ui';
@@ -7,18 +8,21 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { ApiError, apiJson } from '@/lib/api';
 import { openPanel } from '@/lib/appPanels';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
+import { ratePercent, type Bonus } from '@/lib/bonuses';
 import { consumedAsSessionExpiry } from '@/lib/sessionExpiry';
+import { API_URL } from '@/lib/token';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 interface BonusStatus {
-  ladder: Array<{ deposit: number; rate: number; claimed: boolean; amount: string | null }>;
-  cap: string;
+  ladder: Array<
+    Bonus & { deposit: number; rate: string; cap: string; claimed: boolean; next: boolean; amount: string | null }
+  >;
   wagerMultiplier: number;
-  nextRate: number | null;
   wageringRemaining: string;
   bonusBalance: string;
   minWithdrawal: string;
-  friday: {
+  /** Null while the bonus is switched off. */
+  friday: (Bonus & {
     window: { day: string; opensAt: string; closesAt: string; open: boolean };
     rate: string;
     weeklyCap: string;
@@ -29,7 +33,8 @@ interface BonusStatus {
     amount: string;
     claimed: boolean;
     paused: boolean;
-  };
+  }) | null;
+  cards: Bonus[];
 }
 
 interface Missions {
@@ -44,6 +49,10 @@ const CSS = `
   border: 1px solid var(--mj-line); border-radius: var(--mj-r-lg); }
 .bon-card--next { border: 2px solid var(--mj-gold); }
 .bon-card--done { opacity: .7; }
+.bon-picture { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--mj-r); }
+.bon-weekly .bon-picture { grid-column: 1 / -1; max-width: 480px; }
+.bon-card h2 { margin: 0; font-size: 16px; }
+.bon-text { white-space: pre-line; overflow-wrap: anywhere; }
 .bon-step { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--mj-dim); }
 .bon-rate { font-family: var(--mj-display); font-size: 44px; font-weight: 700; line-height: 1;
   color: var(--mj-gold); }
@@ -69,6 +78,12 @@ const CSS = `
 `;
 
 const ORDINAL_KEYS = ['bonuses.first', 'bonuses.second', 'bonuses.third'] as const;
+const CARD_LINKS: Record<Exclude<NonNullable<Bonus['link']>, 'deposit'>, { href: string; label: string }> = {
+  games: { href: '/', label: 'bonuses.linkGames' },
+  vip: { href: '/vip', label: 'bonuses.linkVip' },
+  'free-money': { href: '/free-money', label: 'nav.freeMoney' },
+  referrals: { href: '/referrals', label: 'nav.referrals' },
+};
 const whole = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 function useCountdown(at: string | null) {
@@ -83,7 +98,7 @@ function useCountdown(at: string | null) {
 
 export default function BonusesPage() {
   useInjectedStyles(STYLE_ID, CSS);
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [status, setStatus] = useState<BonusStatus | null>(null);
   const [failed, setFailed] = useState(false);
   const [missions, setMissions] = useState<Missions | null>(null);
@@ -117,15 +132,15 @@ export default function BonusesPage() {
     } catch (err) {
       if (consumedAsSessionExpiry(err)) return;
       const code = err instanceof ApiError ? err.message : '';
-      setClaimNote(t(code === 'paused' ? 'bonuses.fridayPaused' : code === 'already_claimed' ? 'bonuses.fridayAlready' : 'gameUi.errorGeneric'));
+      setClaimNote(t(code === 'paused' ? 'bonuses.fridayPaused' : code === 'already_claimed' ? 'bonuses.fridayAlready' : code === 'self_excluded' ? 'saferPlay.betExcluded' : 'gameUi.errorGeneric'));
     } finally {
       setClaiming(false);
     }
   };
   const fridayReady = Boolean(friday?.window.open && !friday.claimed && !friday.paused && compareDecimal(friday.amount, '0') > 0);
 
-  const nextIndex = status ? status.ladder.findIndex((s) => !s.claimed) : -1;
-  const cap = status ? Number(status.cap) : 0;
+  const picture = (bonus: Bonus) =>
+    bonus.image && <img className="bon-picture" src={`${API_URL}${bonus.image}`} alt="" width={1280} height={800} />;
 
   return (
     <div className="doc" style={{ maxWidth: 980 }}>
@@ -136,22 +151,27 @@ export default function BonusesPage() {
 
       {status && (
         <>
-          <div className="bon-ladder">
-            {status.ladder.map((step, i) => {
-              const state = step.claimed ? 'done' : i === nextIndex ? 'next' : 'locked';
-              const percent = `${Math.round(step.rate * 100)}%`;
+          {status.ladder.length > 0 && <div className="bon-ladder">
+            {status.ladder.map((step) => {
+              const state = step.claimed ? 'done' : step.next ? 'next' : 'locked';
+              const percent = `${ratePercent(step.rate)}%`;
+              const cap = Number(step.cap);
+              const ordinal = ORDINAL_KEYS[step.deposit - 1];
               return (
                 <div key={step.deposit} className={`bon-card bon-card--${state}`}>
+                  {picture(step)}
                   <span className="bon-step">
                     <GiftIcon size={14} />
-                    {t(ORDINAL_KEYS[i] ?? 'bonuses.first')}
+                    {ordinal ? t(ordinal) : t('bonuses.nth', { n: step.deposit })}
                   </span>
+                  {step.name[locale] && <h2>{step.name[locale]}</h2>}
                   <span className="bon-rate">{t('bonuses.bigRate', { percent })}</span>
-                  <p>{t('bonuses.ofDeposit', { cap: `$${status.cap}` })}</p>
+                  <p>{t('bonuses.ofDeposit', { cap: `$${step.cap}` })}</p>
+                  {step.text[locale] && <p className="bon-text">{step.text[locale]}</p>}
                   <p>
                     <b>
                       {t('bonuses.exampleMax', {
-                        deposit: whole(Math.ceil((cap / step.rate) * 100) / 100),
+                        deposit: whole(Math.ceil((cap / Number(step.rate)) * 100) / 100),
                         bonus: whole(cap),
                       })}
                     </b>
@@ -177,22 +197,24 @@ export default function BonusesPage() {
                 </div>
               );
             })}
-          </div>
+          </div>}
 
           {friday && (
             <section className="info__section bon-weekly">
+              {picture(friday)}
               <div>
-                <h2>{t('bonuses.fridayTitle')}</h2>
+                <h2>{friday.name[locale] || t('bonuses.fridayTitle')}</h2>
                 <b className="bon-amount">
                   {friday.window.open
                     ? t('bonuses.fridayAmount', { amount: formatDecimalString(friday.amount, 2) })
-                    : t('bonuses.fridayRate', { rate: Math.round(Number(friday.rate) * 100) })}
+                    : t('bonuses.fridayRate', { rate: ratePercent(friday.rate) })}
                 </b>
                 <p style={{ marginTop: 6 }}>
                   {friday.depositsTotal < friday.firstDepositsExcluded
                     ? t('bonuses.fridayLocked', { count: friday.firstDepositsExcluded - friday.depositsTotal })
-                    : t('bonuses.fridayWho', { rate: Math.round(Number(friday.rate) * 100) })}
+                    : t('bonuses.fridayWho', { rate: ratePercent(friday.rate) })}
                 </p>
+                {friday.text[locale] && <p className="bon-text">{friday.text[locale]}</p>}
                 <ul className="bon-friday-rules">
                   <li>{t('bonuses.fridayRuleCash')}</li>
                   <li>{t('bonuses.fridayRuleCap', { cap: formatDecimalString(friday.weeklyCap, 0) })}</li>
@@ -219,6 +241,29 @@ export default function BonusesPage() {
                 </b>
               </div>
             </section>
+          )}
+
+          {status.cards.length > 0 && (
+            <div className="bon-ladder">
+              {status.cards.map((card) => (
+                <div key={card.id} className="bon-card">
+                  {picture(card)}
+                  <h2>{card.name[locale]}</h2>
+                  <p className="bon-text">{card.text[locale]}</p>
+                  {card.link === 'deposit' ? (
+                    <button type="button" className="info__cta" onClick={() => openPanel('deposit')}>
+                      {t('bonuses.linkDeposit')}
+                    </button>
+                  ) : (
+                    card.link && (
+                      <Link className="info__cta" href={CARD_LINKS[card.link].href}>
+                        {t(CARD_LINKS[card.link].label)}
+                      </Link>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
           )}
 
           <section className="info__section bon-mine">
@@ -253,7 +298,7 @@ export default function BonusesPage() {
             <h2>{t('bonuses.rulesTitle')}</h2>
             <ul className="info__list">
               <li>{t('bonuses.ruleCredit')}</li>
-              <li>{t('bonuses.ruleCap', { cap: `$${status.cap}` })}</li>
+              <li>{t('bonuses.ruleCap')}</li>
               <li>{t('bonuses.ruleWager', { times: status.wagerMultiplier })}</li>
               <li>{t('bonuses.ruleMin', { amount: `$${status.minWithdrawal}` })}</li>
               <li>{t('bonuses.ruleAbuse')}</li>

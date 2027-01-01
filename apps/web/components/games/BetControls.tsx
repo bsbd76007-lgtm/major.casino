@@ -14,6 +14,7 @@ import {
   sanitizeDecimalInput,
 } from '@/lib/decimal';
 import { useRegisterReplay } from '@/components/games/RoundSession';
+import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { openPanel } from '@/lib/appPanels';
 import { sfx } from '@/lib/sound';
@@ -122,6 +123,7 @@ export function BetControls({
   className,
 }: BetControlsProps) {
   const { t } = useLanguage();
+  const { demo } = useGameSocket();
   useInjectedStyles(STYLE_ID, CSS);
 
   const inputId = useId();
@@ -300,9 +302,9 @@ export function BetControls({
             <button
               type="button"
               className="mj-bet__deposit"
-              onClick={() => openPanel('deposit')}
+              onClick={() => (demo ? demo.refill() : openPanel('deposit'))}
             >
-              {t('bet.deposit')}
+              {t(demo ? 'demo.refill' : 'bet.deposit')}
             </button>
           )}
         </p>

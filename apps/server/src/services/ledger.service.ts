@@ -5,6 +5,7 @@ import { assertWagerAllowed } from './riskConfig.service';
 import { HOUSE_EDGE } from '../config/game.config';
 import { randomUUID } from 'crypto';
 import { BONUS_TYPES, BONUS_WAGER_MULTIPLIER, bonusRequirement } from './depositBonus.service';
+import { assertNotExcluded } from './saferPlay.service';
 import { consumeSeed } from './provableFair.service';
 import type { SeedContext } from '../types/engine.types';
 
@@ -82,6 +83,8 @@ export interface ProcessBetInput {
   amount: string;
   gameType: string;
   currency?: string;
+  /** More stake on a round already running, such as a Blackjack double. */
+  midRound?: boolean;
 }
 
 export interface ProcessBetResult {
@@ -96,14 +99,15 @@ export async function processBet(
   const currency = input.currency ?? 'USD';
   const amount = toAmount(input.amount, 'bet amount');
 
-  await assertWagerAllowed(input.gameType, amount);
+  await assertWagerAllowed(input.gameType, amount, input.midRound);
 
   const result = await prisma.$transaction(async (tx) => {
     const account = await tx.user.findUnique({
       where: { id: input.userId },
-      select: { frozen: true },
+      select: { frozen: true, selfExcludedUntil: true },
     });
     if (account?.frozen) throw new AccountFrozenError();
+    assertNotExcluded(account?.selfExcludedUntil);
 
     const [wallet] = await tx.$queryRaw<
       Array<{ id: string; balance: Prisma.Decimal; bonusBalance: Prisma.Decimal }>
@@ -366,8 +370,8 @@ export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promis
     const seed = await consumeSeed(tx, input.userId);
 
     const [wallet] = await tx.$queryRaw<
-      Array<{ id: string; balance: Prisma.Decimal; bonusBalance: Prisma.Decimal; frozen: boolean }>
-    >`SELECT w.id, w.balance, w."bonusBalance", u.frozen
+      Array<{ id: string; balance: Prisma.Decimal; bonusBalance: Prisma.Decimal; frozen: boolean; selfExcludedUntil: Date | null }>
+    >`SELECT w.id, w.balance, w."bonusBalance", u.frozen, u."selfExcludedUntil"
       FROM "Wallet" w JOIN "User" u ON u.id = w."userId"
       WHERE w."userId" = ${input.userId} AND w.currency = ${currency}
       FOR UPDATE OF w`;
@@ -377,6 +381,7 @@ export async function settleInstantRound<R>(input: InstantRoundInput<R>): Promis
       throw new WalletNotFoundError();
     }
     if (wallet.frozen) throw new AccountFrozenError();
+    assertNotExcluded(wallet.selfExcludedUntil);
 
     const balance = new D(wallet.balance);
     const bonusBalance = new D(wallet.bonusBalance);

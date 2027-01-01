@@ -43,7 +43,7 @@ function GameShellBody({
   history,
   rules,
 }: GameShellProps) {
-  const { historyFor, socket, setFairnessOpen, balance } = useGameSocket();
+  const { historyFor, socket, setFairnessOpen, balance, demo } = useGameSocket();
   const { t } = useLanguage();
   const entries = history ?? historyFor(gameType);
 
@@ -64,7 +64,8 @@ function GameShellBody({
       <div className="game__history">
         <GameHistoryBar
           entries={entries}
-          onSelect={() => setFairnessOpen(true)}
+          // The fairness panel shows the real seed pair, which demo rounds never use.
+          onSelect={demo ? undefined : () => setFairnessOpen(true)}
           label={t('session.recent')}
           emptyMessage="No rounds yet"
         />

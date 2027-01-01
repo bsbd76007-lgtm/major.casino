@@ -206,6 +206,7 @@ export function registerAccountRoutes(app: FastifyInstance) {
           passwordHash: true,
           totpEnabled: true,
           deletedAt: true,
+          selfExcludedUntil: true,
           wallets: { select: { balance: true } },
         },
       });
@@ -215,6 +216,14 @@ export function registerAccountRoutes(app: FastifyInstance) {
         return reply.code(403).send({
           error: 'admin_cannot_self_delete',
           message: 'Admin accounts cannot be deleted from here. Ask another admin to remove the role first.',
+        });
+      }
+
+      // Deleting frees the email, so it would be a way out of a self-exclusion.
+      if (user.selfExcludedUntil && user.selfExcludedUntil > new Date()) {
+        return reply.code(409).send({
+          error: 'self_excluded',
+          message: 'The account cannot be deleted while your self-exclusion is running.',
         });
       }
 

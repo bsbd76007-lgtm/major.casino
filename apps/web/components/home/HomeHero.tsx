@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CrownIcon, GiftIcon, ShieldCheckIcon, TrophyIcon, CoinsIcon, GridIcon, ZapIcon } from '@/components/icons/ui';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { CATALOGUE } from '@/lib/gameCatalogue';
+import { useCatalogue } from '@/lib/hiddenGames';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const LINKS = [
@@ -111,6 +111,7 @@ export function HomeHero() {
 export function HomeFacts() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t } = useLanguage();
+  const gameCount = useCatalogue().length;
   const facts = [
     { key: 'fair', Icon: ShieldCheckIcon },
     { key: 'ledger', Icon: ZapIcon },
@@ -124,7 +125,7 @@ export function HomeFacts() {
         <div className="facts__item" key={key}>
           <Icon size={20} />
           <div>
-            <b>{t(`home.facts.${key}Title`, { count: CATALOGUE.length })}</b>
+            <b>{t(`home.facts.${key}Title`, { count: gameCount })}</b>
             <small>{t(`home.facts.${key}Text`)}</small>
           </div>
         </div>

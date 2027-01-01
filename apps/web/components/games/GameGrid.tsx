@@ -11,6 +11,7 @@ import {
   type CatalogueEntry,
   type GameCategory,
 } from '@/lib/gameCatalogue';
+import { useCatalogue } from '@/lib/hiddenGames';
 
 interface GameGridProps {
   category: GameCategory;
@@ -21,6 +22,7 @@ interface GameGridProps {
 export function GameGrid({ category, onLaunch, onCategoryChange }: GameGridProps) {
   const { t } = useLanguage();
   const { matches, isSearching } = useSearch();
+  const catalogue = useCatalogue();
 
   if (isSearching) {
     if (matches.length === 0) {
@@ -38,7 +40,7 @@ export function GameGrid({ category, onLaunch, onCategoryChange }: GameGridProps
   if (category === 'all') {
     const rows = SECTIONS.map((section) => ({
       ...section,
-      games: gamesIn(section.id),
+      games: gamesIn(section.id, catalogue),
     })).filter((section) => section.games.length > 0);
 
     return (
@@ -59,7 +61,7 @@ export function GameGrid({ category, onLaunch, onCategoryChange }: GameGridProps
     );
   }
 
-  const games = gamesIn(category);
+  const games = gamesIn(category, catalogue);
   if (games.length === 0) {
     return <p className="grid__empty">{t('home.filters.empty')}</p>;
   }

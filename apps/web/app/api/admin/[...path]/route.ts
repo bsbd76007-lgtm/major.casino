@@ -34,6 +34,8 @@ const ALLOWED: Array<{ pattern: RegExp; upstream?: (suffix: string) => string }>
   { pattern: /^draws$/ },
   { pattern: /^promocodes(\/[A-Za-z0-9_-]+)?$/ },
   { pattern: /^tournaments(\/[A-Za-z0-9_-]+)?$/ },
+  { pattern: /^bonuses(\/[A-Za-z0-9_-]+)?$/ },
+  { pattern: /^games(\/[A-Z_]+)?$/ },
   { pattern: /^support\/(tickets|message|close)$/, upstream: (suffix) => `/api/${suffix}` },
 ];
 
@@ -132,4 +134,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ path: strin
 }
 export async function PATCH(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
   return forward(request, (await ctx.params).path, 'PATCH');
+}
+export async function DELETE(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  return forward(request, (await ctx.params).path, 'DELETE');
 }

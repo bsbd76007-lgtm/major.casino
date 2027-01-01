@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { useIsGameHidden } from '@/lib/hiddenGames';
+import { MAIN_HELPLINE } from '@/lib/helplines';
 import { openConsentSettings } from '@/lib/consent';
 
 interface FooterLink {
@@ -60,7 +62,7 @@ const COLUMNS: readonly FooterColumn[] = [
       { key: 'footer.terms', href: '/terms' },
       { key: 'footer.privacy', href: '/privacy' },
       { key: 'footer.refunds', href: '/refunds' },
-      { key: 'footer.responsible', href: '/rules#age' },
+      { key: 'footer.responsible', href: '/responsible-gaming' },
     ],
   },
   {
@@ -103,6 +105,7 @@ function useCurrentYear() {
 export function Footer() {
   const { t } = useLanguage();
   const year = useCurrentYear();
+  const isHidden = useIsGameHidden();
   // The admin panel is a tool, not a page of the site: no public footer.
   const inAdmin = usePathname()?.startsWith('/admin') ?? false;
   if (inAdmin) return null;
@@ -120,7 +123,7 @@ export function Footer() {
             <div className="foot__col" key={column.key}>
               <h2 className="foot__head">{t(column.key)}</h2>
               <ul className="foot__list">
-                {column.links.map((link) => (
+                {column.links.filter((link) => !isHidden(link.href.replace('/games/', ''))).map((link) => (
                   <li key={link.key}>
                     {link.external ? (
                       <a
@@ -158,6 +161,9 @@ export function Footer() {
           <p className="foot__copy">
             <span>{t('footer.copyright', { year })}</span>
             <span className="foot__disclaimer">{t('footer.disclaimer')}</span>
+            <a className="foot__link" href={MAIN_HELPLINE.href} target="_blank" rel="noopener noreferrer">
+              {t('saferPlay.footerHelp', { name: MAIN_HELPLINE.name })}
+            </a>
           </p>
 
           <div className="foot__meta">

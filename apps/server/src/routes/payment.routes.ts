@@ -8,6 +8,7 @@ import {
 import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
 import { recordAccountFailure, throttled } from '../services/rateLimit.service';
+import { DepositLimitError, SelfExcludedError } from '../services/saferPlay.service';
 import { spendSecondFactor } from '../services/totp.service';
 import { pushBalanceToUser } from '../websocket/socket.server';
 import {
@@ -321,6 +322,17 @@ function replyForPaymentError(
       error: 'below_minimum_withdrawal',
       minimum: MIN_WITHDRAWAL_USD,
       detail: err.message,
+    });
+  }
+  if (err instanceof SelfExcludedError) {
+    return reply.code(403).send({ error: 'self_excluded', message: err.message });
+  }
+  if (err instanceof DepositLimitError) {
+    return reply.code(403).send({
+      error: 'deposit_limit',
+      message: err.message,
+      period: err.period,
+      remaining: err.remaining,
     });
   }
   if (err instanceof AccountFrozenError) {

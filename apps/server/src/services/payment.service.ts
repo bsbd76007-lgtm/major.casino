@@ -1,4 +1,5 @@
-import { bonusFor } from './depositBonus.service';
+import { withinDepositRules } from './saferPlay.service';
+import { bonusFor, depositBonusTxHash } from './depositBonus.service';
 import { createHash, timingSafeEqual } from 'crypto';
 import { Prisma, TransactionType, type CryptoPaymentStatus } from '@prisma/client';
 
@@ -241,6 +242,13 @@ export async function createDeposit(
   if (!account) throw new WalletNotFoundError();
   if (account.frozen) throw new AccountFrozenError();
 
+  return withinDepositRules(input.userId, amount, () => openInvoice(input, amount));
+}
+
+async function openInvoice(
+  input: CreateDepositInput,
+  amount: Prisma.Decimal
+): Promise<CreateDepositResult> {
   const orderId = `dep_${input.userId}_${Date.now().toString(36)}`;
 
   if (config.paymentsProvider === NOWPAYMENTS_PROVIDER) {
@@ -549,7 +557,14 @@ async function settleDeposit(input: SettleDepositInput): Promise<WebhookResult> 
     const priorDeposits = await tx.payment.count({
       where: { userId: payment.userId, transactionId: { not: null }, id: { not: payment.id } },
     });
-    const bonus = bonusFor(priorDeposits, creditAmount);
+    // Crypto sent to an open invoice is always credited, even during a
+    // self-exclusion, but it earns no bonus then.
+    const player = await tx.user.findUnique({
+      where: { id: payment.userId },
+      select: { selfExcludedUntil: true },
+    });
+    const excluded = player?.selfExcludedUntil != null && player.selfExcludedUntil > new Date();
+    const bonus = excluded ? null : await bonusFor(tx, priorDeposits, creditAmount);
     if (bonus) {
       // Bonus money is playable but not withdrawable: it sits in
       // bonusBalance as a PENDING bonus until its wagering is met.
@@ -564,7 +579,7 @@ async function settleDeposit(input: SettleDepositInput): Promise<WebhookResult> 
           type: TransactionType.DEPOSIT_BONUS,
           amount: bonus,
           status: 'PENDING',
-          txHash: `deposit-bonus:${payment.id}`,
+          txHash: depositBonusTxHash(payment.id),
         },
       });
       return { balance: withBonus.balance.toString() };

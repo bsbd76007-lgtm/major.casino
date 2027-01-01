@@ -35,6 +35,10 @@ export function gameErrorKey(code: string): string {
       return 'gameUi.errorLimit';
     case 'ACCOUNT_FROZEN':
       return 'gameUi.errorFrozen';
+    case 'SELF_EXCLUDED':
+      return 'saferPlay.betExcluded';
+    case 'GAME_HIDDEN':
+      return 'gameUi.errorHidden';
     case 'MAINTENANCE_MODE':
       return 'gameUi.errorMaintenance';
     case 'CASHOUT_LOCKED':

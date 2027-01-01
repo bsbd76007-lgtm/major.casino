@@ -8,13 +8,12 @@ export default defineConfig({
     // vitest cannot be imported from plain CJS output.
     include: ['src/**/*.test.ts'],
     exclude: ['dist/**', 'node_modules/**'],
-    // One fork: the integration tests share a single database and several
+    // One file at a time: the integration tests share a single database and several
     // deliberately race requests against each other. Parallel files hitting
     // the same rows would make a failure mean "two tests collided" rather
     // than "the invariant broke".
     pool: 'forks',
-    maxForks: 1,
-    minForks: 1,
+    fileParallelism: false,
     hookTimeout: 120_000,
     testTimeout: 60_000,
   },

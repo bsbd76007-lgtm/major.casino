@@ -1,26 +1,11 @@
-import { randomBytes } from 'crypto';
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
 
 import { prisma } from '../../config/prisma';
 import { requireAdmin, requireFreshAdmin } from '../../middleware/auth';
-import { auditWithin, isUnknownAdminError } from '../../services/audit.service';
+import { auditWithin } from '../../services/audit.service';
 import { TOURNAMENT_FIELDS, listTournaments, serializeTournament } from '../../services/tournament.service';
-
-type Body = Record<string, unknown>;
-
-const MAX_IMAGE_BYTES = 600_000;
-const AMOUNT = /^\d{1,9}(\.\d{1,2})?$/;
-
-class BadInput extends Error {}
-
-function text(body: Body, key: string, label: string, max: number, required = true): string {
-  const value = typeof body[key] === 'string' ? (body[key] as string).trim() : '';
-  if ((required && !value) || value.length > max) {
-    throw new BadInput(`${label} ${required ? 'is required and ' : ''}can be at most ${max} characters.`);
-  }
-  return value;
-}
+import { AMOUNT, BadInput, active, image, newId, refuse, text, type Body } from './input';
 
 function fixedDates(body: Body): { startsAt: Date; endsAt: Date } {
   const startsAt = new Date(typeof body.startsAt === 'string' ? body.startsAt : NaN);
@@ -30,21 +15,6 @@ function fixedDates(body: Body): { startsAt: Date; endsAt: Date } {
   }
   if (endsAt <= startsAt) throw new BadInput('The end must be after the start.');
   return { startsAt, endsAt };
-}
-
-// A JPEG the admin page has already scaled down; undefined leaves the picture alone.
-function image(body: Body) {
-  if (body.image == null) return {};
-  const bytes = Buffer.from(String(body.image), 'base64');
-  if (bytes.length > MAX_IMAGE_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
-    throw new BadInput('The picture must be a JPEG under 600 KB.');
-  }
-  return { image: bytes, imageAt: new Date() };
-}
-
-function active(body: Body): boolean {
-  if (typeof body.active !== 'boolean') throw new BadInput('active must be true or false.');
-  return body.active;
 }
 
 function leaderboard(body: Body) {
@@ -73,19 +43,6 @@ function leaderboard(body: Body) {
   };
 }
 
-function newId(name: string): string {
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-  return `${slug || 'tournament'}-${randomBytes(3).toString('hex')}`;
-}
-
-function refuse(reply: FastifyReply, err: unknown) {
-  if (err instanceof BadInput) return reply.code(400).send({ error: 'bad_request', detail: err.message });
-  if (isUnknownAdminError(err)) {
-    return reply.code(409).send({ error: 'unknown_admin', detail: 'Nothing was changed.' });
-  }
-  throw err;
-}
-
 export function registerAdminTournamentRoutes(app: FastifyInstance) {
   app.get('/api/admin/tournaments', { preHandler: requireAdmin }, async () => ({
     tournaments: (await listTournaments()).map(serializeTournament),
@@ -99,7 +56,7 @@ export function registerAdminTournamentRoutes(app: FastifyInstance) {
         const data = leaderboard(req.body ?? {});
         const row = await prisma.$transaction(async (tx) => {
           const created = await tx.tournament.create({
-            data: { id: newId(data.nameEn), ...data },
+            data: { id: newId(data.nameEn, 'tournament'), ...data },
             select: TOURNAMENT_FIELDS,
           });
           await auditWithin(tx, {

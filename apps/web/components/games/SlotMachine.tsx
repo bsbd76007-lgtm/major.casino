@@ -105,7 +105,7 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
   const { t } = useLanguage();
   useInjectedStyles(STYLE_ID, CSS);
 
-  const { balance: wallet, holdBalance } = useGameSocket();
+  const { balance: wallet, holdBalance, demo } = useGameSocket();
   const holdRef = useRef(holdBalance);
   holdRef.current = holdBalance;
   useEffect(() => () => holdRef.current(null), []);
@@ -145,6 +145,7 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
   const settledRef = useRef(true);
   const pendingResultRef = useRef<SlotSpinResponse | null>(null);
 
+  const spinPath = demo ? 'api/games/slots/demo-spin' : 'api/games/slots/spin';
   const balance = wallet.balance;
   const busy = phase === 'SPINNING';
 
@@ -208,7 +209,7 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
     }
 
     try {
-      const response = await apiJson<SlotSpinResponse>('api/games/slots/spin', {
+      const response = await apiJson<SlotSpinResponse>(spinPath, {
         method: 'POST',
         body: JSON.stringify({ betAmount: toFixedDecimal(safeDecimal(bet, BET_LIMITS.min), 2) }),
       });
@@ -243,7 +244,7 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
       });
       settledRef.current = true;
     }
-  }, [busy, betReady, bet, balance, holdBalance]);
+  }, [busy, betReady, bet, balance, holdBalance, spinPath]);
 
   useRegisterReplay(
     isDecimalString(bet)
@@ -746,9 +747,9 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
               <button
                 type="button"
                 className="slot__deposit"
-                onClick={() => openPanel('deposit')}
+                onClick={() => (demo ? demo.refill() : openPanel('deposit'))}
               >
-                Deposit
+                {demo ? t('demo.refill') : 'Deposit'}
               </button>
             )}
           </p>
@@ -760,9 +761,9 @@ function SlotMachineGame({ sounds }: SlotMachineProps) {
               <button
                 type="button"
                 className="slot__deposit"
-                onClick={() => openPanel('deposit')}
+                onClick={() => (demo ? demo.refill() : openPanel('deposit'))}
               >
-                Deposit
+                {demo ? t('demo.refill') : 'Deposit'}
               </button>
             )}
           </p>

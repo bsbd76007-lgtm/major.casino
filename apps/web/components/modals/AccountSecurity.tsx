@@ -22,6 +22,7 @@ const ERROR_KEYS: Record<string, string> = {
   withdrawal_pending: 'security.deleteWithdrawal',
   game_in_progress: 'security.deleteGame',
   admin_cannot_self_delete: 'security.deleteAdmin',
+  self_excluded: 'saferPlay.deleteExcluded',
   too_many_requests: 'security.tooMany',
 };
 

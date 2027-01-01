@@ -18,7 +18,12 @@ export type AdminAction =
   | 'PROMO_CODE_CREATED'
   | 'PROMO_CODE_TOGGLED'
   | 'TOURNAMENT_CREATED'
-  | 'TOURNAMENT_UPDATED';
+  | 'TOURNAMENT_UPDATED'
+  | 'BONUS_CREATED'
+  | 'BONUS_UPDATED'
+  | 'BONUS_REMOVED'
+  | 'GAME_HIDDEN'
+  | 'GAME_RESTORED';
 
 export interface AuditParams {
   adminId: string;

@@ -457,7 +457,7 @@ function ChickenRoadGame() {
         fxRef.current?.({
           win: true,
           amount: settled,
-          currency: 'USD',
+          currency: balance.currency,
           multiplier: typeof raw.multiplier === 'number' ? raw.multiplier : null,
         });
       };

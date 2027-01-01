@@ -6,7 +6,7 @@ import { buildApp } from '../index';
 import { prisma } from '../config/prisma';
 import { settleAffiliateReward } from '../services/ledger.service';
 import { VIP_TIERS, tierFor } from '../services/bonus.service';
-import { BONUS_CAP, bonusFor, wageringRemaining } from '../services/depositBonus.service';
+import { bonusFor, wageringRemaining } from '../services/depositBonus.service';
 import { ticketsFor } from '../services/giveaway.service';
 import { WithdrawalBelowMinimumError, createWithdrawal } from '../services/payment.service';
 
@@ -110,13 +110,14 @@ describe('VIP ladder', () => {
 });
 
 describe('deposit bonuses', () => {
-  it('pays 150%, 5% and 3% on the first three deposits, capped, and nothing after', () => {
-    const d = (n: string) => new Prisma.Decimal(n);
-    expect(bonusFor(0, d('50'))?.toFixed(2)).toBe('75.00');
-    expect(bonusFor(1, d('100'))?.toFixed(2)).toBe('5.00');
-    expect(bonusFor(2, d('100'))?.toFixed(2)).toBe('3.00');
-    expect(bonusFor(3, d('100'))).toBeNull();
-    expect(bonusFor(0, d('100000'))?.toFixed(2)).toBe(new Prisma.Decimal(BONUS_CAP).toFixed(2));
+  it('pays 150%, 5% and 3% on the first three deposits, capped, and nothing after', async () => {
+    const bonus = async (prior: number, amount: string) =>
+      (await bonusFor(prisma, prior, new Prisma.Decimal(amount)))?.toFixed(2) ?? null;
+    expect(await bonus(0, '50')).toBe('75.00');
+    expect(await bonus(1, '100')).toBe('5.00');
+    expect(await bonus(2, '100')).toBe('3.00');
+    expect(await bonus(3, '100')).toBeNull();
+    expect(await bonus(0, '100000')).toBe('100.00');
   });
 
   it('credits the bonus as bonus money, never as withdrawable cash', async () => {

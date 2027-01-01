@@ -2,12 +2,14 @@
 
 import { STAKE_DECIMALS, sanitizeDecimalInput } from '@/lib/decimal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { cryptoSpec } from '@major/shared/crypto';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { CurrencyGrid, paymentEndpoint, type CurrencyCode } from '@/components/modals/CurrencyGrid';
+import { useSaferPlay } from '@/hooks/useSaferPlay';
 import { LogoLoader } from '@/components/common/LogoLoader';
 
 import { apiJson, ApiError } from '@/lib/api';
@@ -96,6 +98,11 @@ export default function DepositModal({ open }: { open: boolean }) {
   const { balance, setToken } = useGameSocket();
   const { t } = useLanguage();
   const router = useRouter();
+  const { state: saferPlay, reload: reloadLimits } = useSaferPlay(open);
+  // The tightest limit decides what can still go in.
+  const roomLeft = (saferPlay?.limits ?? [])
+    .flatMap((limit) => (limit.remaining === null ? [] : [limit.remaining]))
+    .sort((a, b) => Number(a) - Number(b))[0];
   const pathname = usePathname();
 
   const [currency, setCurrency] = useState<CurrencyCode>('USDT');
@@ -174,7 +181,13 @@ export default function DepositModal({ open }: { open: boolean }) {
       baselineRef.current = balance.balance;
       setInvoice(result);
     } catch (err) {
-      setError(messageForDepositError(err));
+      const reason = err instanceof ApiError ? err.message : '';
+      if (reason === 'self_excluded' || reason === 'deposit_limit') {
+        setError(t(reason === 'self_excluded' ? 'saferPlay.depositExcluded' : 'saferPlay.depositOver'));
+        void reloadLimits();
+      } else {
+        setError(messageForDepositError(err));
+      }
       if (err instanceof ApiError && err.status === 401) {
         setSessionExpired(true);
         signOutToLogin(REDIRECT_DELAY_MS);
@@ -182,7 +195,7 @@ export default function DepositModal({ open }: { open: boolean }) {
     } finally {
       setLoading(false);
     }
-  }, [amount, amountValid, currency, loading, balance.balance, signOutToLogin]);
+  }, [amount, amountValid, currency, loading, balance.balance, signOutToLogin, t, reloadLimits]);
 
   const copy = useCallback(async (text: string, which: 'address' | 'amount') => {
     try {
@@ -319,6 +332,16 @@ export default function DepositModal({ open }: { open: boolean }) {
       {amount.length > 0 && !amountValid && (
         <p className="wal__error">{t('wallet.wdBadAmount')}</p>
       )}
+      <p className="wal__hint">
+        {saferPlay?.exclusion
+          ? t('saferPlay.depositExcluded')
+          : roomLeft !== undefined
+            ? t('saferPlay.depositLeft', { amount: `$${roomLeft}` })
+            : t('saferPlay.accountNote')}{' '}
+        <Link href="/responsible-gaming" style={{ color: 'var(--mj-accent)' }}>
+          {t('saferPlay.manage')}
+        </Link>
+      </p>
       {error && <p className="wal__error">{error}</p>}
       {sessionExpired && (
         <button
@@ -334,7 +357,7 @@ export default function DepositModal({ open }: { open: boolean }) {
         type="button"
         className="wal__btn wal__btn--primary"
         onClick={createInvoice}
-        disabled={!amountValid || loading}
+        disabled={!amountValid || loading || Boolean(saferPlay?.exclusion)}
       >
         {loading ? 'Creating invoice…' : 'Continue to payment'}
       </button>

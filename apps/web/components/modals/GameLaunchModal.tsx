@@ -83,9 +83,9 @@ export function GameLaunchModal({
   const badge = badgeCategory(entry, category);
   const name = t(`games.${slug}.name`);
 
-  const launch = () => {
+  const launch = (demo = false) => {
     onClose();
-    router.push(`/games/${slug}`);
+    router.push(`/games/${slug}${demo ? '?demo=1' : ''}`);
   };
 
   return createPortal(
@@ -155,8 +155,11 @@ export function GameLaunchModal({
         </div>
 
         <div className="glm__actions">
-          <button type="button" className="glm__play" onClick={launch}>
+          <button type="button" className="glm__play" onClick={() => launch()}>
             {t('launch.play')}
+          </button>
+          <button type="button" className="glm__fair" onClick={() => launch(true)}>
+            {t('demo.try')}
           </button>
           <button
             type="button"

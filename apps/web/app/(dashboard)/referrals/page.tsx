@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useRtpMap } from '@/hooks/useGameRtp';
-import { CATALOGUE } from '@/lib/gameCatalogue';
+import { useCatalogue } from '@/lib/hiddenGames';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
 import { API_URL } from '@/lib/token';
 import { revshareArt } from '@/lib/art/illustrations';
@@ -90,6 +90,7 @@ export default function ReferralsPage() {
   useInjectedStyles(STYLE_ID, CSS);
   const { token, balance } = useGameSocket();
   const { t } = useLanguage();
+  const games = useCatalogue();
   const rtp = useRtpMap();
 
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -382,7 +383,7 @@ export default function ReferralsPage() {
               </tr>
             </thead>
             <tbody>
-              {CATALOGUE.map((game) => {
+              {games.map((game) => {
                 const gameRtp = rtp[game.engine];
                 if (gameRtp === undefined) return null;
                 const edge = Math.max(0, 100 - gameRtp) / 100;

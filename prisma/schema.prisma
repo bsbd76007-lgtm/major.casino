@@ -95,6 +95,10 @@ model User {
 
   deletedAt DateTime?
 
+  /// Self-exclusion: no bets, deposits or bonuses until this moment.
+  selfExcludedAt    DateTime?
+  selfExcludedUntil DateTime?
+
   referralCode       String  @unique @default(cuid())
   referredById       String?
   revSharePercentage Decimal @default(50.00) @db.Decimal(5, 2)
@@ -128,6 +132,7 @@ model User {
   auditTargets   AdminAuditLog[] @relation("AuditTargets")
   supportTickets SupportTicket[]
   promotionWins  PromotionWinner[]
+  depositLimits  DepositLimit[]
 
   @@index([telegramId])
   @@index([referredById])
@@ -158,6 +163,33 @@ model Tournament {
   updatedAt DateTime  @default(now()) @updatedAt
 }
 
+/// What the bonuses page offers. 'deposit' pays rate of that numbered deposit,
+/// up to cap; 'friday' (one row, id 'friday') sets the Friday bonus; 'card' is
+/// information only and pays nothing by itself.
+model Bonus {
+  id        String    @id
+  kind      String
+  deposit   Int?      @unique
+  nameEn    String    @default("")
+  nameRu    String    @default("")
+  textEn    String    @default("")
+  textRu    String    @default("")
+  rate      Decimal?  @db.Decimal(9, 4)
+  cap       Decimal?  @db.Decimal(18, 8)
+  link      String?
+  active    Boolean   @default(true)
+  image     Bytes?
+  imageAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+}
+
+/// A game an admin has taken off the site. New bets on it are refused.
+model HiddenGame {
+  gameType GameType @id
+  hiddenAt DateTime @default(now())
+}
+
 model PromotionDraw {
   id        String   @id @default(cuid())
   title     String
@@ -185,6 +217,21 @@ model PromotionWinner {
 
   @@unique([drawId, place])
   @@index([userId])
+}
+
+/// A player's own deposit limit. `amount` null is no limit. A raise or removal
+/// waits in `pendingAmount` until `pendingAt`.
+model DepositLimit {
+  userId        String
+  period        String // day | week | month, rolling
+  amount        Decimal?  @db.Decimal(18, 8)
+  pendingAmount Decimal?  @db.Decimal(18, 8)
+  pendingAt     DateTime?
+  updatedAt     DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, period])
 }
 
 model Wallet {

@@ -14,7 +14,8 @@ export type ClientActionType =
   | 'STAND'
   | 'DOUBLE'
   | 'RESUME'
-  | 'CHAT';
+  | 'CHAT'
+  | 'DEMO';
 
 export interface ClientMessage {
   type: ClientActionType;
@@ -35,6 +36,7 @@ export type ServerEventType =
   | 'CRASH_ROUND_END'
   | 'CHAT_MESSAGE'
   | 'LIVE_BET'
+  | 'DEMO'
   | 'ERROR';
 
 export interface ServerMessage {
