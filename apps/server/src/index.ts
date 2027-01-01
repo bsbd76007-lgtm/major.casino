@@ -68,12 +68,15 @@ export async function buildApp(options: { logger?: boolean } = {}) {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('X-Frame-Options', 'DENY');
     reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Cross-Origin-Resource-Policy', 'same-site');
+    // A route that set its own (tournament pictures, shown on the web origin) keeps it.
+    if (!reply.hasHeader('Cross-Origin-Resource-Policy')) {
+      reply.header('Cross-Origin-Resource-Policy', 'same-site');
+    }
     reply.header(
       'Content-Security-Policy',
       "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     );
-    reply.header('Cache-Control', 'no-store');
+    if (!reply.hasHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
     if (config.env === 'production') {
       reply.header('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
     }

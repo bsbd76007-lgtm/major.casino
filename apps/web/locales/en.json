@@ -1024,6 +1024,20 @@
     "fridayOpensIn": "Opens in",
     "fridayClosesIn": "Closes in"
   },
+  "megaDraw": {
+    "title": "Mega draw",
+    "drawOn": "Draw on {date}",
+    "lead": "Cross the whole Chicken Road on a bet of {min} or more to get a Mega ticket. One Mega ticket counts as {tickets} regular tickets.",
+    "rulePrize": "One winner takes the whole {prize}.",
+    "ruleStake": "The minimum bet is {min}. Betting more does not improve your chances: every completed road earns the same ticket.",
+    "ruleEarly": "Cashing out before the end of the road does not earn a ticket.",
+    "ruleSeparate": "Mega tickets count only in this draw, not in the Urus giveaway.",
+    "mine": "Your Mega tickets: {mega} ({tickets} regular)",
+    "ended": "Entries are closed.",
+    "play": "Play Chicken Road",
+    "details": "How to enter",
+    "earned": "You crossed the whole road and earned a Mega ticket: {tickets} tickets in the $500,000 draw."
+  },
   "freeMoney": {
     "tag": "Giveaway",
     "titleWin": "Win a",
@@ -1125,8 +1139,10 @@
   },
   "tournaments": {
     "title": "Prize tournaments",
-    "lede": "Win a car, a MacBook or an iPhone. No sign-up: any settled bet in any game counts.",
+    "lede": "Win prizes by playing. No sign-up: any settled bet in any game counts.",
     "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "ended": "Ended",
     "play": "Play now",
     "days": "d",
     "hours": "h",
@@ -1151,25 +1167,9 @@
     "prizeHow1": "Every settled bet scores its stake in USD as points: $1 wagered is 1 point.",
     "prizeHow2": "All games count, wins and losses alike.",
     "prizeHow3": "The period runs on calendar dates in UTC, and the board resets when it closes.",
+    "prizeHow3Fixed": "The tournament runs from {from} to {to}, UTC.",
     "prizeHow4": "The top {winners} at the close win, provided they have scored at least {min} points.",
-    "prizeRule": "The prize is delivered by arrangement with the winner. If delivery to the winner’s country is not possible, its value is paid in USDT.",
-    "list": {
-      "car": {
-        "name": "Car Tournament",
-        "prize": "Sports car",
-        "lede": "A sports car for the top player of the calendar quarter."
-      },
-      "macbook": {
-        "name": "MacBook Tournament",
-        "prize": "MacBook Pro",
-        "lede": "A MacBook Pro for the top player of the calendar month."
-      },
-      "iphone": {
-        "name": "iPhone Tournament",
-        "prize": "iPhone Duo 1TB",
-        "lede": "An iPhone Duo 1TB for each of the top three players of the calendar month."
-      }
-    }
+    "prizeRule": "The prize is delivered by arrangement with the winner. If delivery to the winner’s country is not possible, its value is paid in USDT."
   },
   "rules_ui": {
     "open": "Game rules",

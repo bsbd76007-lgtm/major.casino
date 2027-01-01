@@ -1,18 +1,39 @@
 import type { FastifyInstance } from 'fastify';
-import { tournamentWindow } from '@major/shared';
 
 import { prisma } from '../config/prisma';
 import { identityFromRequest } from '../middleware/auth';
+import { TOURNAMENT_FIELDS, listTournaments, serializeTournament, windowOf } from '../services/tournament.service';
 import { publicHandle } from './games/bets.routes';
 
 const BOARD_PLACES = 100;
 
+// Routes for the public tournament list, pictures and leaderboards.
+//
 // Standings for a tournament's current window: total stake per player, highest
 // first. Players appear under the same public handle the live feed uses, never
 // by email.
 export function registerTournamentRoutes(app: FastifyInstance) {
+  app.get('/api/tournaments', async () => {
+    const rows = (await listTournaments()).filter((row) => row.active).map(serializeTournament);
+    return {
+      tournaments: rows.filter((row) => row.kind === 'leaderboard'),
+      draws: rows.filter((row) => row.kind === 'draw'),
+    };
+  });
+
+  app.get<{ Params: { id: string } }>('/api/tournaments/:id/image', async (req, reply) => {
+    const row = await prisma.tournament.findUnique({ where: { id: req.params.id }, select: { image: true } });
+    if (!row?.image) return reply.code(404).send({ error: 'not_found' });
+    return reply
+      .header('content-type', 'image/jpeg')
+      .header('cross-origin-resource-policy', 'cross-origin')
+      .header('cache-control', 'public, max-age=31536000, immutable')
+      .send(Buffer.from(row.image));
+  });
+
   app.get<{ Params: { id: string } }>('/api/tournaments/:id', async (req, reply) => {
-    const window = tournamentWindow(req.params.id);
+    const row = await prisma.tournament.findUnique({ where: { id: req.params.id }, select: TOURNAMENT_FIELDS });
+    const window = row?.active && row.kind === 'leaderboard' ? windowOf(row) : null;
     if (!window) return reply.code(404).send({ error: 'unknown_tournament' });
     const { startsAt, endsAt } = window;
 

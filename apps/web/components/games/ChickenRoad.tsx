@@ -20,6 +20,8 @@ import { sfx } from '@/lib/sound';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { gameErrorKey, useGameRound } from '@/hooks/useGameRound';
+import { showToast } from '@/lib/toast';
+import { MEGA_DRAW } from '@major/shared/constants';
 import { compareDecimal, formatDecimalString } from '@/lib/decimal';
 
 import {
@@ -77,6 +79,7 @@ export {
 interface ChickenResult {
   bust?: boolean;
   auto?: boolean;
+  megaTicket?: boolean;
   lane?: number;
   multiplier?: number;
   payout?: string;
@@ -448,6 +451,9 @@ function ChickenRoadGame() {
           setLastNet(roundNet(wonStake, settled));
         }
         setPhaseBoth('WON');
+        if (raw.megaTicket) {
+          showToast(t('megaDraw.earned', { tickets: MEGA_DRAW.ticketsPerMega }), 'success', 8000);
+        }
         fxRef.current?.({
           win: true,
           amount: settled,

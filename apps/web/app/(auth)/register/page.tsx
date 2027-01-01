@@ -40,6 +40,7 @@ import { PasswordChecklist } from '@/app/(auth)/PasswordChecklist';
 const MIN_PASSWORD = PASSWORD_POLICY.minLength;
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { AuthBrand } from '@/components/auth/AuthBrand';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { GOOGLE_CLIENT_ID, GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { TelegramSignInButton } from '@/components/auth/TelegramSignInButton';
@@ -194,7 +195,7 @@ function RegisterForm() {
   if (challenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">Major</span>
+        <AuthBrand />
         <h1 className="auth__title">{t('auth.verifyEmailTitle')}</h1>
         <p className="auth__sub">
           {t('auth.verifyEmailSub', { digits: OTP_DIGITS })}{' '}
@@ -266,7 +267,7 @@ function RegisterForm() {
 
   return (
     <div className="auth__card">
-      <span className="auth__brand">Major</span>
+      <AuthBrand />
       <h1 className="auth__title">{t('auth.createAccountTitle')}</h1>
       <p className="auth__sub">
         {t('auth.createAccountSub')}

@@ -5,6 +5,7 @@ import { registerAdminRiskRoutes } from './risk.routes';
 import { registerAdminSessionRoutes } from './session.routes';
 import { registerAdminLiquidityRoutes } from './liquidity.routes';
 import { registerAdminDrawRoutes } from './draws.routes';
+import { registerAdminTournamentRoutes } from './tournaments.routes';
 import { registerAdminPromoCodeRoutes } from './promocodes.routes';
 
 export function registerAdminRoutes(app: FastifyInstance) {
@@ -14,5 +15,6 @@ export function registerAdminRoutes(app: FastifyInstance) {
   registerAdminSessionRoutes(app);
   registerAdminLiquidityRoutes(app);
   registerAdminDrawRoutes(app);
+  registerAdminTournamentRoutes(app);
   registerAdminPromoCodeRoutes(app);
 }

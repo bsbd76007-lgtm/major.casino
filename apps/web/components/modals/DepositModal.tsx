@@ -8,7 +8,7 @@ import { cryptoSpec } from '@major/shared/crypto';
 
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { CurrencyGrid, paymentEndpoint, type CurrencyCode } from '@/components/modals/CurrencyGrid';
-import { RadarLoader } from '@/components/common/RadarLoader';
+import { LogoLoader } from '@/components/common/LogoLoader';
 
 import { apiJson, ApiError } from '@/lib/api';
 import { encodeQr, qrPath } from '@/lib/qr';
@@ -203,7 +203,7 @@ export default function DepositModal({ open }: { open: boolean }) {
           </div>
         ) : (
           <div className="wal__banner" role="status">
-            <RadarLoader size={40} label="Waiting for payment" />
+            <LogoLoader size={32} label="Waiting for payment" />
             <span>{t('wallet.dpWaiting')}</span>
           </div>
         )}

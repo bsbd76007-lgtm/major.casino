@@ -13,6 +13,7 @@ export function DrawForm() {
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [prizes, setPrizes] = useState('');
+  const [kind, setKind] = useState<'wager' | 'mega'>('wager');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -20,7 +21,7 @@ export function DrawForm() {
   const ready = title.trim() && startsAt && endsAt && prizeList.length > 0;
 
   const hold = async () => {
-    if (!window.confirm(`Hold "${title}" now and publish ${prizeList.length} winner(s)? This cannot be undone.`)) return;
+    if (!window.confirm(`Hold "${title}" now with ${kind === 'mega' ? 'Mega tickets' : 'wager tickets'} and publish ${prizeList.length} winner(s)? This cannot be undone.`)) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -28,6 +29,7 @@ export function DrawForm() {
         method: 'POST',
         body: JSON.stringify({
           title,
+          kind,
           startsAt: new Date(`${startsAt}T00:00:00Z`).toISOString(),
           endsAt: new Date(`${endsAt}T00:00:00Z`).toISOString(),
           prizes: prizeList,
@@ -56,6 +58,13 @@ export function DrawForm() {
         <label>
           Title
           <input className="dash__input" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <label>
+          Tickets
+          <select className="dash__input" value={kind} onChange={(e) => setKind(e.target.value as 'wager' | 'mega')}>
+            <option value="wager">By wager (Urus giveaway)</option>
+            <option value="mega">Mega tickets (Chicken Road completions)</option>
+          </select>
         </label>
         <label>
           Period start (UTC)

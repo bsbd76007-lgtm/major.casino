@@ -135,6 +135,29 @@ model User {
 
 /// A promotion draw that has been held. Rows exist only for draws actually
 /// run, so the public winners list can never show a made-up result.
+/// A leaderboard tournament, or the schedule of a built-in draw ('urus', 'mega').
+/// A leaderboard either repeats every calendar `period` or has fixed dates.
+model Tournament {
+  id        String    @id
+  kind      String    @default("leaderboard")
+  nameEn    String
+  nameRu    String
+  prizeEn   String
+  prizeRu   String
+  ledeEn    String    @default("")
+  ledeRu    String    @default("")
+  winners   Int       @default(1)
+  minWager  Decimal   @default(1) @db.Decimal(18, 8)
+  period    String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  active    Boolean   @default(true)
+  image     Bytes?
+  imageAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+}
+
 model PromotionDraw {
   id        String   @id @default(cuid())
   title     String

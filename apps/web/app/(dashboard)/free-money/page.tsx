@@ -5,21 +5,23 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GIVEAWAY } from '@major/shared/constants';
 
+import { MegaPoster, type MegaTickets } from '@/components/freeMoney/MegaPoster';
 import { PrizeTournaments } from '@/components/freeMoney/PrizeTournaments';
 import { useGameSocket } from '@/components/providers/GameSocketProvider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { useTournaments } from '@/hooks/useTournaments';
 import { apiJson } from '@/lib/api';
 import { formatDecimalString } from '@/lib/decimal';
 import { API_URL } from '@/lib/token';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
-const DRAW_AT = GIVEAWAY.drawAt;
 const WAGER_PER_TICKET = GIVEAWAY.wagerPerTicket;
 
 interface GiveawayStatus {
   tickets: number;
   wagered: string;
   toNextTicket: string;
+  mega?: MegaTickets;
 }
 
 const STYLE_ID = 'mj-free-money-styles';
@@ -137,14 +139,14 @@ const CSS = `
 }
 `;
 
-function useCountdown(target: number) {
+function useCountdown(target: number | null) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
-  if (now === null) return null;
+  if (now === null || target === null) return null;
   const left = Math.max(0, target - now);
   return {
     done: left === 0,
@@ -159,7 +161,12 @@ export default function FreeMoneyPage() {
   useInjectedStyles(STYLE_ID, CSS);
   const { t, locale } = useLanguage();
   const { token } = useGameSocket();
-  const clock = useCountdown(DRAW_AT);
+  const list = useTournaments();
+  const urus = list?.draws.find((entry) => entry.id === 'urus');
+  // Hidden only once the list says an admin switched it off.
+  const showUrus = !list || urus !== undefined;
+  const drawAt = urus?.endsAt ? Date.parse(urus.endsAt) : null;
+  const clock = useCountdown(drawAt);
   const [giveaway, setGiveaway] = useState<GiveawayStatus | null>(null);
   const [draws, setDraws] = useState<PastDraw[]>([]);
 
@@ -196,14 +203,14 @@ export default function FreeMoneyPage() {
       ]
     : [];
 
-  const drawDate = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(DRAW_AT);
+  const drawDate =
+    drawAt === null
+      ? null
+      : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(drawAt);
 
   return (
     <div className="fm">
+      {showUrus && (
       <section className="fm__hero">
         <div className="fm__stripe" aria-hidden="true" />
         <div className="fm__media">
@@ -221,7 +228,7 @@ export default function FreeMoneyPage() {
         <div className="fm__copy">
           <div className="fm__meta">
             <span className="fm__tag">{t('freeMoney.tag')}</span>
-            <span>{t('freeMoney.drawOn', { date: drawDate })}</span>
+            {drawDate && <span>{t('freeMoney.drawOn', { date: drawDate })}</span>}
           </div>
           <h1 className="fm__title">
             {t('freeMoney.titleWin')} <b>Lamborghini Urus</b>
@@ -269,7 +276,11 @@ export default function FreeMoneyPage() {
           </div>
         </div>
       </section>
+      )}
 
+      <MegaPoster full mine={giveaway?.mega} />
+
+      {showUrus && (
       <section>
         <h2 className="fm__h2">{t('freeMoney.howTitle')}</h2>
         <div className="fm__steps">
@@ -290,9 +301,11 @@ export default function FreeMoneyPage() {
           </div>
         </div>
       </section>
+      )}
 
       <PrizeTournaments />
 
+      {showUrus && (
       <section className="fm__panel">
         <h2 className="fm__h2">{t('freeMoney.prizeTitle')}</h2>
         <div className="fm__specs">
@@ -314,6 +327,7 @@ export default function FreeMoneyPage() {
           </div>
         </div>
       </section>
+      )}
 
       {draws.length > 0 && (
         <section className="fm__panel">
@@ -338,6 +352,7 @@ export default function FreeMoneyPage() {
         </section>
       )}
 
+      {showUrus && (
       <section className="fm__panel" id="fm-rules">
         <h2 className="fm__h2">{t('freeMoney.rulesTitle')}</h2>
         <ol className="fm__rules">
@@ -349,6 +364,7 @@ export default function FreeMoneyPage() {
           <li>{t('freeMoney.ruleAbuse')}</li>
         </ol>
       </section>
+      )}
     </div>
   );
 }

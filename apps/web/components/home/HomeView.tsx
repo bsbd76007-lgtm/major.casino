@@ -7,6 +7,7 @@ import { HomeDock } from '@/components/feed/HomeDock';
 import { GameGrid } from '@/components/games/GameGrid';
 import { BannerCarousel } from '@/components/home/BannerCarousel';
 import { HomeFacts, HomeHero } from '@/components/home/HomeHero';
+import { MegaPoster } from '@/components/freeMoney/MegaPoster';
 import { HomeIntro } from '@/components/home/HomeIntro';
 import { BottomDock } from '@/components/nav/BottomDock';
 import { GameLaunchModal } from '@/components/modals/GameLaunchModal';
@@ -32,7 +33,12 @@ export function HomeView() {
     <>
       <div className="home__layout">
         <div className="home__main">
-          {category === 'all' && <HomeHero />}
+          {category === 'all' && (
+            <>
+              <HomeHero />
+              <MegaPoster />
+            </>
+          )}
           <GameGrid
             category={category}
             onLaunch={setLaunching}

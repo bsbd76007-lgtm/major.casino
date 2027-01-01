@@ -31,6 +31,9 @@ const ALLOWED: Array<{ pattern: RegExp; upstream?: (suffix: string) => string }>
   { pattern: /^risk$/ },
   { pattern: /^audit-logs$/ },
   { pattern: /^liquidity(\/reserve)?$/ },
+  { pattern: /^draws$/ },
+  { pattern: /^promocodes(\/[A-Za-z0-9_-]+)?$/ },
+  { pattern: /^tournaments(\/[A-Za-z0-9_-]+)?$/ },
   { pattern: /^support\/(tickets|message|close)$/, upstream: (suffix) => `/api/${suffix}` },
 ];
 

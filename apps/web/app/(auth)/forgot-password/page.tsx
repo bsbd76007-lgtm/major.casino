@@ -28,6 +28,7 @@ import {
 const REDIRECT_DELAY_MS = 2200;
 
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { AuthBrand } from '@/components/auth/AuthBrand';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 
 function ForgotPasswordForm() {
@@ -151,7 +152,7 @@ function ForgotPasswordForm() {
   if (done) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">Major</span>
+        <AuthBrand />
         <h1 className="auth__title">{t('auth.pwUpdatedTitle')}</h1>
         <p className="auth__notice" role="status">
           {done}
@@ -166,7 +167,7 @@ function ForgotPasswordForm() {
   if (challenge) {
     return (
       <div className="auth__card">
-        <span className="auth__brand">Major</span>
+        <AuthBrand />
         <h1 className="auth__title">{t('auth.choosePwTitle')}</h1>
         <p className="auth__sub">
           {t('auth.choosePwSubHead')} <strong>{challenge.email}</strong>{' '}
@@ -281,7 +282,7 @@ function ForgotPasswordForm() {
 
   return (
     <div className="auth__card">
-      <span className="auth__brand">Major</span>
+      <AuthBrand />
       <h1 className="auth__title">{t('auth.resetPasswordTitle')}</h1>
       <p className="auth__sub">
         {t('auth.resetPasswordSub', { digits: OTP_DIGITS })}

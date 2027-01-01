@@ -37,6 +37,7 @@ import {
   AuthError,
   type AuthedIdentity,
 } from './auth.middleware';
+import { earnsMegaTicket } from '../services/giveaway.service';
 import { gameState, type ChickenState } from './gameState.store';
 import { publicHandle } from '../routes/games/bets.routes';
 import { CrashRoundManager, type CrashRound } from './crashRound.manager';
@@ -930,12 +931,17 @@ async function settleChickenCashout(ws: WebSocket, state: ChickenState, auto: bo
     },
   });
 
+  // The round is already paid: a failed lookup only costs the notice, since
+  // tickets are counted from the saved round.
+  const megaTicket = auto && (await earnsMegaTicket(state.betAmount).catch(() => false));
+
   send(ws, {
     type: 'GAME_RESULT',
     data: {
       gameType: 'CHICKEN',
       win: true,
       auto,
+      megaTicket,
       lane: state.lane,
       bustLane: state.bustLane,
       multiplier,

@@ -9,6 +9,7 @@ interface DrawBody {
   startsAt?: unknown;
   endsAt?: unknown;
   prizes?: unknown;
+  kind?: unknown;
 }
 
 const MAX_PRIZES = 100;
@@ -20,10 +21,11 @@ export function registerAdminDrawRoutes(app: FastifyInstance) {
     '/api/admin/draws',
     { preHandler: requireFreshAdmin },
     async (req, reply) => {
-      const { title, startsAt, endsAt, prizes } = req.body ?? {};
+      const { title, startsAt, endsAt, prizes, kind = 'wager' } = req.body ?? {};
       const from = new Date(String(startsAt));
       const to = new Date(String(endsAt));
       if (
+        (kind !== 'wager' && kind !== 'mega') ||
         typeof title !== 'string' ||
         !title.trim() ||
         title.length > 120 ||
@@ -38,8 +40,11 @@ export function registerAdminDrawRoutes(app: FastifyInstance) {
       ) {
         return reply.code(400).send({
           error: 'bad_request',
-          detail: 'Needs a title, a period that has already ended, and 1–100 prizes.',
+          detail: 'Needs a ticket type, a title, a period that has already ended, and 1–100 prizes.',
         });
+      }
+      if (kind === 'mega' && prizes.length !== 1) {
+        return reply.code(400).send({ error: 'bad_request', detail: 'The Mega draw has exactly one prize.' });
       }
       try {
         const draw = await holdDraw({
@@ -47,6 +52,7 @@ export function registerAdminDrawRoutes(app: FastifyInstance) {
           title: title.trim(),
           startsAt: from,
           endsAt: to,
+          kind,
           prizes: (prizes as string[]).map((p) => p.trim()),
         });
         return reply.code(201).send({ id: draw.id });

@@ -3,10 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { PRIZE_TOURNAMENTS, tournamentWindow } from '@major/shared/tournament';
-
 import { TournamentPicture } from '@/components/freeMoney/TournamentPicture';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { useTournaments } from '@/hooks/useTournaments';
 import { apiJson } from '@/lib/api';
 import { formatDecimalString } from '@/lib/decimal';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
@@ -16,8 +15,6 @@ interface Standings {
   entries: Array<{ place: number; handle: string; points: string; you: boolean }>;
   you: { place: number | null; points: string } | null;
 }
-
-type TournamentId = (typeof PRIZE_TOURNAMENTS)[number]['id'];
 
 const REFRESH_MS = 30_000;
 
@@ -54,35 +51,41 @@ const CSS = `
 }
 `;
 
-function useCountdown(end: Date) {
+function useCountdown(end: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(id);
   }, []);
-  const left = Math.max(0, end.getTime() - now);
+  const left = Math.max(0, end - now);
   const minutes = Math.floor(left / 60_000);
   return { days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 };
 }
 
-// The three prize tournaments (car, MacBook, iPhone): pick one to see its
+// The prize tournaments an admin has switched on: pick one to see its
 // leaderboard, prize and rules. Standings come from /api/tournaments/:id.
 export function PrizeTournaments() {
   useInjectedStyles(STYLE_ID, CSS);
-  const { t } = useLanguage();
-  const [selected, setSelected] = useState<TournamentId>(PRIZE_TOURNAMENTS[0].id);
+  const { t, locale } = useLanguage();
+  const tournaments = useTournaments()?.tournaments;
+  const [selected, setSelected] = useState<string | null>(null);
   const [standings, setStandings] = useState<Standings | null>(null);
-  const prize = PRIZE_TOURNAMENTS.find((entry) => entry.id === selected) ?? PRIZE_TOURNAMENTS[0];
-  const countdown = useCountdown(tournamentWindow(selected)?.endsAt ?? new Date());
+  const prize = tournaments?.find((entry) => entry.id === selected);
+  const startsAt = Date.parse(prize?.startsAt ?? '') || 0;
+  const endsAt = Date.parse(prize?.endsAt ?? '') || 0;
+  const upcoming = Date.now() < startsAt;
+  const ended = Date.now() >= endsAt;
+  const countdown = useCountdown(upcoming ? startsAt : endsAt);
 
   // The home page links to one tournament as /free-money?t=<id>#tournaments.
   useEffect(() => {
+    if (!tournaments?.length) return;
     const wanted = new URLSearchParams(window.location.search).get('t');
-    const match = PRIZE_TOURNAMENTS.find((entry) => entry.id === wanted);
-    if (match) setSelected(match.id);
-  }, []);
+    setSelected((tournaments.find((entry) => entry.id === wanted) ?? tournaments[0]).id);
+  }, [tournaments]);
 
   useEffect(() => {
+    if (!selected) return;
     let active = true;
     setStandings(null);
     const load = () =>
@@ -99,6 +102,10 @@ export function PrizeTournaments() {
     };
   }, [selected]);
 
+  if (!prize) return null;
+
+  const utcDate = (at: number) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(at);
   const minWager = formatDecimalString(prize.minWager, 0);
 
   return (
@@ -107,7 +114,7 @@ export function PrizeTournaments() {
       <p className="fm__lead">{t('tournaments.lede')}</p>
 
       <div className="ptn-list">
-        {PRIZE_TOURNAMENTS.map(({ id }) => (
+        {(tournaments ?? []).map(({ id, image, name, prize: reward }) => (
           <button
             type="button"
             key={id}
@@ -118,16 +125,17 @@ export function PrizeTournaments() {
             <div className="ptn-card__media">
               <TournamentPicture
                 id={id}
+                image={image}
                 className="ptn-pic"
                 width={640}
                 height={400}
                 sizes="(max-width: 760px) 100vw, 33vw"
-                label={t(`tournaments.list.${id}.prize`)}
+                label={reward[locale]}
               />
             </div>
             <div className="ptn-card__body">
-              <b>{t(`tournaments.list.${id}.name`)}</b>
-              <small>{t(`tournaments.list.${id}.prize`)}</small>
+              <b>{name[locale]}</b>
+              <small>{reward[locale]}</small>
             </div>
           </button>
         ))}
@@ -135,20 +143,19 @@ export function PrizeTournaments() {
 
       <div className="ptn-detail">
         <div>
-          <h3>{t(`tournaments.list.${selected}.name`)}</h3>
-          <p>{t(`tournaments.list.${selected}.lede`)}</p>
+          <h3>{prize.name[locale]}</h3>
+          {prize.lede[locale] && <p>{prize.lede[locale]}</p>}
           <div className="ptn-stats">
             <div className="ptn-stat">
               <span>{t('tournaments.mainPrize')}</span>
-              <b>{t(`tournaments.list.${selected}.prize`)}</b>
+              <b>{prize.prize[locale]}</b>
             </div>
             <div className="ptn-stat">
-              <span>{t('tournaments.endsIn')}</span>
+              <span>{t(upcoming ? 'tournaments.startsIn' : 'tournaments.endsIn')}</span>
               <b>
-                {countdown.days}
-                {t('tournaments.days')} {countdown.hours}
-                {t('tournaments.hours')} {countdown.minutes}
-                {t('tournaments.minutes')}
+                {ended
+                  ? t('tournaments.ended')
+                  : `${countdown.days}${t('tournaments.days')} ${countdown.hours}${t('tournaments.hours')} ${countdown.minutes}${t('tournaments.minutes')}`}
               </b>
             </div>
           </div>
@@ -166,7 +173,11 @@ export function PrizeTournaments() {
           <h3>{t('tournaments.howTitle')}</h3>
           <ul className="ptn-list-rules">
             {[1, 2, 3, 4].map((n) => (
-              <li key={n}>{t(`tournaments.prizeHow${n}`, { min: minWager, winners: prize.winners })}</li>
+              <li key={n}>
+                {n === 3 && !prize.period
+                  ? t('tournaments.prizeHow3Fixed', { from: utcDate(startsAt), to: utcDate(endsAt) })
+                  : t(`tournaments.prizeHow${n}`, { min: minWager, winners: prize.winners })}
+              </li>
             ))}
           </ul>
 
@@ -227,7 +238,7 @@ export function PrizeTournaments() {
               <tr>
                 <td>{prize.winners === 1 ? 1 : t('tournaments.placeRange', { from: 1, to: prize.winners })}</td>
                 <td className="ptn-num">
-                  <b>{t(`tournaments.list.${prize.id}.prize`)}</b>
+                  <b>{prize.prize[locale]}</b>
                 </td>
               </tr>
             </tbody>

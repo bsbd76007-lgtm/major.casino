@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
+import { getGiveawayStatus, megaDrawOpen } from '../services/giveaway.service';
 import { getBalance } from '../services/ledger.service';
 import * as chicken from '../engines/chicken.engine';
 import { connect as open, seedPlayer, startServer, type Frame } from './helpers/socket';
@@ -76,6 +77,30 @@ describe('chicken over the socket', () => {
     expect(await getBalance(userId)).toBe('100');
     p.ws.close();
   });
+
+  it('earns a Mega ticket for the whole road on a $1 bet, and only for that', async () => {
+    const userId = await seedPlayer('1000');
+    const p = await connect(userId);
+    await standOn(p, UNLOCK, '0.10');
+    p.send('CASHOUT');
+    expect((await p.next(isType('GAME_RESULT'))).data).toMatchObject({ auto: false, megaTicket: false });
+
+    const last = chicken.maxLanes('medium');
+    const crossRoad = async (amount: string) => {
+      for (;;) {
+        await standOn(p, last - 1, amount);
+        p.send('STEP');
+        const end = await p.next(isType('GAME_RESULT'));
+        if (end.data.win) return end.data;
+      }
+    };
+    // Under the $1 minimum the road pays out but earns nothing.
+    expect(await crossRoad('0.99')).toMatchObject({ auto: true, lane: last, megaTicket: false });
+    expect(await crossRoad('1.00')).toMatchObject({ auto: true, lane: last, megaTicket: await megaDrawOpen() });
+    const status = await getGiveawayStatus(userId);
+    expect(status.mega.megaTickets).toBe((await megaDrawOpen()) ? 1 : 0);
+    p.ws.close();
+  }, 60_000);
 
   it('plays rounds to the seed: busts pay nothing, cashouts pay the ladder', async () => {
     const userId = await seedPlayer('1000');

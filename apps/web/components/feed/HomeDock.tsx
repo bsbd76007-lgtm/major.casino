@@ -2,11 +2,10 @@
 
 import Link from 'next/link';
 
-import { TOURNAMENT_IDS } from '@major/shared/tournament';
-
 import LiveBetsFeed from '@/components/feed/LiveBetsFeed';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { TournamentPicture } from '@/components/freeMoney/TournamentPicture';
+import { useTournaments } from '@/hooks/useTournaments';
 import { useInjectedStyles } from '@/lib/useInjectedStyles';
 
 const STYLE_ID = 'mj-home-dock-styles';
@@ -24,26 +23,29 @@ const CSS = `
 // The home page's side column: what is running now, and the live feed.
 export function HomeDock() {
   useInjectedStyles(STYLE_ID, CSS);
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const tournaments = useTournaments()?.tournaments ?? [];
 
   return (
     <aside className="dock" aria-label={t('tournaments.title')}>
+      {tournaments.length > 0 && (
       <section className="dock__panel">
         <h2 className="dock__title">{t('tournaments.title')}</h2>
         <div className="dock__trn">
-          {TOURNAMENT_IDS.map((id) => (
+          {tournaments.map(({ id, image, name, prize }) => (
             <Link key={id} className="dock__trn-row" href={`/free-money?t=${id}#tournaments`}>
-              <TournamentPicture id={id} className="dock__trn-pic" width={128} height={80} />
+              <TournamentPicture id={id} image={image} className="dock__trn-pic" width={128} height={80} />
               <span style={{ minWidth: 0 }}>
-                <b>{t(`tournaments.list.${id}.name`)}</b>
+                <b>{name[locale]}</b>
                 <small>
-                  {t(`tournaments.list.${id}.prize`)}
+                  {prize[locale]}
                 </small>
               </span>
             </Link>
           ))}
         </div>
       </section>
+      )}
 
       <LiveBetsFeed compact />
     </aside>

@@ -314,8 +314,17 @@ export function isPasswordAcceptable(password: string): boolean {
 }
 
 
+// Draw dates live in the Tournament table ('urus' and 'mega').
 export const GIVEAWAY = {
-  startsAt: Date.UTC(2026, 9, 29, 0, 0, 0),
-  drawAt: Date.UTC(2026, 11, 31, 20, 0, 0),
   wagerPerTicket: 100,
+} as const;
+
+// The $500,000 draw on the Free Money page. Crossing the whole Chicken Road
+// on a stake of at least minBetUsd earns one Mega ticket, and a bigger stake
+// earns no more. There is a single prize. Wagering earns nothing here, and
+// Mega tickets never enter the Urus giveaway above.
+export const MEGA_DRAW = {
+  prizeUsd: 500_000,
+  ticketsPerMega: 100,
+  minBetUsd: 1,
 } as const;
